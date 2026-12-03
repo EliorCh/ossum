@@ -339,7 +339,7 @@ code.gloss{border-bottom-style:dashed}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים">
   <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–7 ומעבדות 1–4</div>
+  <div class="sub">מדריך לימוד · הרצאות 1–9 ומעבדות 1–5</div>
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
   <a class="ch" href="processes.html">3 · תהליכים</a>
@@ -353,6 +353,7 @@ code.gloss{border-bottom-style:dashed}
   <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
   <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+  <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -362,6 +363,7 @@ code.gloss{border-bottom-style:dashed}
   <h1>תזמון</h1>
   <p class="hook">המנגנון <bdi dir="ltr">(context switch)</bdi> אומר <em>איך</em> מחליפים; המדיניות <bdi dir="ltr">(scheduler)</bdi> אומרת <em>את מי</em> מריצים עכשיו. בגוגל זה כ-<bdi dir="ltr">5%</bdi> מזמן המעבד גם אחרי אופטימיזציה כבדה.</p>
 </div>
+<div class="box theory"><div class="box-title">הערה מהרצאה 8: המתזמן בוחר חוט</div><div class="box-body"><p>בפועל המתזמן בוחר <strong>חוט</strong> שירוץ, לא תהליך. השם „תזמון תהליכים” נשאר מסיבות היסטוריות, מהתקופה שבה לכל תהליך היה חוט אחד. בפרק הזה „עבודה” ו„תהליך” הם אותו דבר. ההסבר המלא בפרק <a href="threads.html#th-what">מקביליות</a>.</p></div></div>
 
 <h2 id="metrics">מדדים</h2>
 <div class="box formula"><div class="box-title">שני המדדים</div><div class="box-body">
@@ -1020,6 +1022,19 @@ document.querySelectorAll('.tree').forEach(el => {
     ['מסגרת — יחידה של הזיכרון הפיזי, בגודל של דף.', 'frame', 'frames', 'מסגרת', 'מסגרות'],
     ['טבלת דפים — טבלה (לכל תהליך) שממפה כל מספר דף וירטואלי (VPN) למספר מסגרת (PFN).', 'page table', 'Page table', 'טבלת דפים', 'טבלת הדפים', 'טבלאות דפים'],
     ['Page Table Entry — כניסה בטבלת הדפים: ה-PFN, וביטים כמו valid, present, dirty והרשאות.', 'PTE'],
+    // --- מקביליות
+    ['חוט — מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים, מזהה ומחסנית משלו; הזיכרון, הקבצים וה-PID משותפים לכל החוטים בתהליך.', 'thread', 'threads', 'Thread', 'חוט', 'חוטים', 'החוט', 'החוטים'],
+    ['Thread Control Block — המבנה שבו הקרנל שומר את המידע על חוט (רגיסטרים, מצב, מזהה). רשימת ה-TCB-ים נמצאת בתוך ה-PCB של התהליך.', 'TCB'],
+    ['יוצר חוט חדש באותו תהליך. מקבל מצביע שאליו נכתב מזהה החוט, attributes (אצלנו NULL), פונקציה מסוג void* f(void*) וארגומנט.', 'pthread_create', 'pthread_create()'],
+    ['מחכה שחוט מסוים יסתיים ואוסף אותו. מותר פעם אחת לכל חוט, ורק חוט אחד יכול לעשות את זה.', 'pthread_join', 'pthread_join()'],
+    ['מצב שבו הנכונות של התוצאה תלויה בתזמון: בסדר שבו המתזמן מריץ את החוטים.', 'race condition', 'Race condition', 'race'],
+    ['קטע קריטי — קוד שניגש למשאב משותף, כשלפחות חוט אחד משנה אותו. רק חוט אחד מותר בו בכל רגע.', 'critical section', 'Critical section', 'קטע קריטי', 'קטע הקריטי', 'הקטע הקריטי', 'קטעים קריטיים'],
+    ['מניעה הדדית — לכל היותר חוט אחד בקטע הקריטי בכל רגע. התכונה הראשונה (וחובה) של מנעול.', 'mutual exclusion', 'Mutual exclusion', 'מניעה הדדית'],
+    ['אם מישהו מנסה לתפוס את המנעול, מישהו מצליח. תכונה שנייה (וחובה) של מנעול.', 'deadlock freedom', 'Deadlock freedom'],
+    ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
+    ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
+    ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
     ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
     ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
     ['Virtual Page Number — הביטים העליונים של הכתובת הווירטואלית: מספר הדף.', 'VPN'],

@@ -332,7 +332,7 @@ code.gloss{border-bottom-style:dashed}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים">
   <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–7 ומעבדות 1–4</div>
+  <div class="sub">מדריך לימוד · הרצאות 1–9 ומעבדות 1–5</div>
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
   <a class="ch" href="processes.html">3 · תהליכים</a>
@@ -341,16 +341,32 @@ code.gloss{border-bottom-style:dashed}
   <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
   <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+  <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
 <div class="hero">
   <div class="ch-num">Operating Systems · Study Guide</div>
   <h1>מערכות הפעלה</h1>
-  <p class="hook">סיכום הרצאות 1–7 ומעבדות 1–4: מבוא, סביבת עבודה, תהליכים, תזמון, זומבים וסיגנלים, הפניות וצינורות, וזיכרון וירטואלי. כל נושא בעמוד משלו – בחרו נושא מהכרטיסים או מהתפריט.</p>
+  <p class="hook">סיכום הרצאות 1–9 ומעבדות 1–5: מבוא, סביבת עבודה, תהליכים, תזמון, זומבים וסיגנלים, הפניות וצינורות, זיכרון וירטואלי, ומקביליות. כל נושא בעמוד משלו – בחרו נושא מהכרטיסים או מהתפריט.</p>
 </div>
-<a class="mta-enrich quiz-cta" href="https://eliorch.github.io/osque/#quiz" target="_blank" rel="noopener"><span class="dir">בוחן 1 בכיתה (וירטואליזציה) · לפי המעבדה ב-18.11, בעוד כשבוע</span><span class="nm">סימולציית בוחן: 5 שאלות אמריקאיות, חצי שעה, בלי מדיניות החלפה ↗</span></a>
-<div class="box warn" id="quiz1"><div class="box-title">בוחן 1: מה ידוע עכשיו (מהרצאות 6–7 ומעבדה 4)</div><div class="box-body"><ul><li><strong>מתי:</strong> במעבדה ב-18.11 נאמר „בעוד שבוע”. את התאריך המדויק כדאי לבדוק במודל.</li><li><strong>מבנה:</strong> 5 שאלות אמריקאיות, חצי שעה. בוחני התרגול במודל ארוכים יותר (10 שאלות), אבל בבוחן עצמו יהיו 5.</li><li><strong>היקף:</strong> כל מה שנלמד עד עכשיו, <strong>כולל התרגולים</strong> („גם דברים שלמדנו בתרגולים יופיעו בבוחן”). בזיכרון וירטואלי: עד <bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">page fault</bdi> כולל, <strong>בלי</strong> מדיניות ההחלפה (<bdi dir="ltr">OPT, FIFO, LRU, Clock</bdi>).</li><li><strong>בוחני תרגול במודל:</strong> לא משפיעים על הציון. בכל אחד יש גם שאלות מחקר שלא חובה לענות עליהן. מי שעונה ברצינות בכל שלושת הבחנים מקבל בונוס.</li><li><strong>מבחני עבר:</strong> במודל יש 30–40 מבחנים, כמעט כולם עם פתרונות. המלצת המרצה: לא להציץ בפתרון מיד.</li><li><strong>במבחן הסופי:</strong> בשאלה פתוחה יש ניקוד על הסבר נכון של הדרך גם כשיש טעות בחישוב („זה לא מבחן בחשבון”). כל שאלה פתוחה שווה בערך 25 נקודות, ובערך 45 דקות.</li><li><strong>דף נוסחאות:</strong> בתמלול זה לא ברור (אולי דף אחד דו-צדדי). כדאי לבדוק במודל. המרצה הוסיף שהדף לא יעזור למי שלא מבין את המעברים.</li></ul></div></div>
+<a class="mta-enrich quiz-cta" href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener"><span class="dir">בוחן 2 בכיתה (מקביליות) · לפי הרצאה 8, בערך שלושה שבועות אחרי 27.11</span><span class="nm">סימולציית בוחן 2: 5 שאלות אמריקאיות על חוטים ומנעולים, חצי שעה ↗</span></a>
+<div class="box warn" id="quiz1"><div class="box-title">הבחנים: מה ידוע עכשיו (עד הרצאה 9 ומעבדה 5)</div><div class="box-body"><ul>
+<li><strong>בוחן 1 (וירטואליזציה):</strong> התקיים בשבוע שאחרי 20.11, על חשבון שעת התרגול. לפי הרצאה 8 התוצאות יפורסמו ביום ראשון, 29.11.</li>
+<li><strong>בוחן 2 (מקביליות):</strong> לפי הרצאה 8 „בעוד שלושה שבועות”, כלומר בערך ב-18.12, ובאותו פורמט כמו בוחן 1: 5 שאלות אמריקאיות, חצי שעה. את התאריך המדויק כדאי לבדוק במודל.</li>
+<li><strong>היקף בוחן 2 עד עכשיו:</strong> חוטים, <bdi dir="ltr">race condition</bdi>, קטע קריטי, מנעולים ו-<bdi dir="ltr">test-and-set</bdi> (הרצאות 8–9). סמפורים, משתני תנאי וקיפאון עוד לא נלמדו. ההיקף הסופי יתברר בהמשך.</li>
+<li><strong>שאלה שתופיע:</strong> המרצה אמר במפורש לזכור את השאלה על מחסנית של חוט אחר (<a href="threads.html#th-mem">חוטים וזיכרון</a>).</li>
+<li><strong>לא לעזוב את הזיכרון הווירטואלי:</strong> המתרגל: „אי אפשר ללמוד את הכל בשבוע לפני המבחן”. כדאי לסגור את הפערים עכשיו.</li>
+<li><strong>מבחני עבר:</strong> במודל יש 30–40 מבחנים, כמעט כולם עם פתרונות. המלצת המרצה: לא להציץ בפתרון מיד.</li>
+<li><strong>דף נוסחאות:</strong> עדיין לא ברור (אולי דף אחד דו-צדדי). כדאי לבדוק במודל.</li>
+</ul></div></div>
+<div class="box theory" id="exam-tips"><div class="box-title">טיפים למבחן הסופי (מהמרצה ומהמתרגל, שבודק את המבחנים)</div><div class="box-body"><ul>
+<li><strong>ניקוד על הדרך:</strong> כל שאלה פתוחה שווה בערך 25 נקודות, ובערך 45 דקות. הסבר נכון של הדרך מקבל ניקוד גם כשיש טעות בחישוב („זה לא מבחן בחשבון”).</li>
+<li><strong>פתרון בנוסחאות בלבד:</strong> מי שכותב את כל הפתרון בנוסחאות, בלי מספרים, ומגיע לתשובה הנכונה, מקבל את כל הנקודות.</li>
+<li><strong>מה שלא כתוב, לא מניחים:</strong> אם נתון לא מופיע בשאלה, לא ממציאים אותו. אם חייבים הנחה, כותבים אותה במפורש.</li>
+<li><strong>„שעון” במבחן:</strong> תמיד הגרסה עם כל השדרוגים (ביטי <bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">D</bdi>), אלא אם כתוב אחרת.</li>
+<li><strong>שפה מעורבבת:</strong> במבחן יש מונחים בעברית ומונחים באנגלית. אם לא בטוחים מה מונח אומר, שואלים בזמן המבחן, ולא מניחים שזה תרגום של משהו אחר.</li>
+</ul></div></div>
 
 <a class="mta-enrich" href="forklab.html"><span class="dir">מעבדה אינטראקטיבית · פרק 3</span><span class="nm">מעבדת עץ תהליכים: fork, exec ו-wait צעד אחרי צעד, עם 10 תרחישים ממבחנים</span></a>
 <div class="cards">
@@ -361,6 +377,7 @@ code.gloss{border-bottom-style:dashed}
 <a class="card" href="signals.html"><span class="num">פרק 5</span><h2>זומבים וסיגנלים</h2><p>התרגול השני: שאלות <bdi dir="ltr">fork</bdi> בסגנון מבחן, למה <bdi dir="ltr">printf</bdi> מודפס פעמיים, מה זה זומבי ואיך סיגנלים עוזרים להיפטר ממנו.</p><ul><li>ספירת תהליכים</li><li>שאלות מבחינות</li><li>באפר ו-<bdi dir="ltr">setbuf</bdi></li><li>יתומים וזומבים</li><li>סיגנלים</li><li>ניהול שגיאות</li><li>תרגיל סיגנלים</li></ul><span class="tag">5 הרצות יבשות ושאלות מבחינות</span></a>
 <a class="card" href="redir.html"><span class="num">פרק 6</span><h2>הפניות וצינורות</h2><p>איך ה-shell מממש את <bdi dir="ltr">></bdi> ו-<bdi dir="ltr">|</bdi>: קבצים, <bdi dir="ltr">file descriptors</bdi>, <bdi dir="ltr">dup2</bdi> ו-<bdi dir="ltr">pipe</bdi>, ושאלות <bdi dir="ltr">exec</bdi> מבחינות.</p><ul><li>exec – מה נשמר</li><li>פעולות על קבצים</li><li>הפניות ו-dup2</li><li>FIFO ו-pipe</li><li>תרגיל הפניה ושרשור</li></ul><span class="tag">טבלת FD אינטראקטיבית ו-3 הרצות יבשות</span></a>
 <a class="card" href="vmem.html"><span class="num">פרק 7</span><h2>זיכרון וירטואלי</h2><p>איך עשרה תהליכים, שכל אחד "חושב" שיש לו <bdi dir="ltr">4GB</bdi>, רצים על מחשב עם הרבה פחות זיכרון: תרגום כתובות, <bdi dir="ltr">TLB</bdi>, טבלאות רב-שלביות ומדיניות החלפה.</p><ul><li>למה צריך וירטואליזציה</li><li>Base and Bounds</li><li>Segmentation</li><li>ניהול מקום פנוי</li><li>Paging</li><li>תרגום כתובת</li><li>טבלת דפים ו-<bdi dir="ltr">TLB</bdi></li><li>טבלה רב-שלבית</li><li><bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">Page Fault</bdi></li><li>מדיניות החלפת דפים</li></ul><span class="tag">מחשבוני תרגום, רשימה חופשית וסימולטור החלפה</span></a>
+<a class="card" href="threads.html"><span class="num">פרק 8</span><h2>מקביליות: חוטים ומנעולים</h2><p>החלק השני של הקורס. למה צריך כמה חוטים, מה הם חולקים ומה לא, למה <bdi dir="ltr">counter++</bdi> נשבר, ואיך בונים מנעול שעובד. שאלה 7 כמעט בכל מבחן היא על מנעול.</p><ul><li>למה מקביליות</li><li>תהליך מול חוט</li><li>pthread_create ו-join</li><li>חוטים וזיכרון</li><li>race condition</li><li>קטע קריטי ומנעול</li><li>ארבעה ניסיונות, פטרסון ו-TAS</li></ul><span class="tag">הרצה יבשה של A/B וסימולטור מנעולים</span></a>
 </div>
 <div class="box theory"><div class="box-title">איך להשתמש באתר</div><div class="box-body">
 <ul>
@@ -458,6 +475,19 @@ code.gloss{border-bottom-style:dashed}
     ['מסגרת — יחידה של הזיכרון הפיזי, בגודל של דף.', 'frame', 'frames', 'מסגרת', 'מסגרות'],
     ['טבלת דפים — טבלה (לכל תהליך) שממפה כל מספר דף וירטואלי (VPN) למספר מסגרת (PFN).', 'page table', 'Page table', 'טבלת דפים', 'טבלת הדפים', 'טבלאות דפים'],
     ['Page Table Entry — כניסה בטבלת הדפים: ה-PFN, וביטים כמו valid, present, dirty והרשאות.', 'PTE'],
+    // --- מקביליות
+    ['חוט — מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים, מזהה ומחסנית משלו; הזיכרון, הקבצים וה-PID משותפים לכל החוטים בתהליך.', 'thread', 'threads', 'Thread', 'חוט', 'חוטים', 'החוט', 'החוטים'],
+    ['Thread Control Block — המבנה שבו הקרנל שומר את המידע על חוט (רגיסטרים, מצב, מזהה). רשימת ה-TCB-ים נמצאת בתוך ה-PCB של התהליך.', 'TCB'],
+    ['יוצר חוט חדש באותו תהליך. מקבל מצביע שאליו נכתב מזהה החוט, attributes (אצלנו NULL), פונקציה מסוג void* f(void*) וארגומנט.', 'pthread_create', 'pthread_create()'],
+    ['מחכה שחוט מסוים יסתיים ואוסף אותו. מותר פעם אחת לכל חוט, ורק חוט אחד יכול לעשות את זה.', 'pthread_join', 'pthread_join()'],
+    ['מצב שבו הנכונות של התוצאה תלויה בתזמון: בסדר שבו המתזמן מריץ את החוטים.', 'race condition', 'Race condition', 'race'],
+    ['קטע קריטי — קוד שניגש למשאב משותף, כשלפחות חוט אחד משנה אותו. רק חוט אחד מותר בו בכל רגע.', 'critical section', 'Critical section', 'קטע קריטי', 'קטע הקריטי', 'הקטע הקריטי', 'קטעים קריטיים'],
+    ['מניעה הדדית — לכל היותר חוט אחד בקטע הקריטי בכל רגע. התכונה הראשונה (וחובה) של מנעול.', 'mutual exclusion', 'Mutual exclusion', 'מניעה הדדית'],
+    ['אם מישהו מנסה לתפוס את המנעול, מישהו מצליח. תכונה שנייה (וחובה) של מנעול.', 'deadlock freedom', 'Deadlock freedom'],
+    ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
+    ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
+    ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
     ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
     ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
     ['Virtual Page Number — הביטים העליונים של הכתובת הווירטואלית: מספר הדף.', 'VPN'],

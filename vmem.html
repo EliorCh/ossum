@@ -430,7 +430,7 @@ code.gloss{border-bottom-style:dashed}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים">
   <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–7 ומעבדות 1–4</div>
+  <div class="sub">מדריך לימוד · הרצאות 1–9 ומעבדות 1–5</div>
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
   <a class="ch" href="processes.html">3 · תהליכים</a>
@@ -450,6 +450,7 @@ code.gloss{border-bottom-style:dashed}
   <a class="sec" href="#vm-size" data-id="vm-size">חישובי גדלים</a>
   <a class="sec" href="#vm-swap" data-id="vm-swap">Swapping ו-Page Fault</a>
   <a class="sec" href="#vm-repl" data-id="vm-repl">מדיניות החלפת דפים</a>
+  <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -814,6 +815,29 @@ int main(int argc, char *argv[]) {
 <span class="fline">2^21 / 2^7 = 2^14 = 16384 PD entries</span>
 <p>16384 כניסות לא נכנסות בדף אחד – הן מתפרסות על 128 דפים. הפתרון: <strong>מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi></strong>. הכתובת מתחלקת ל-7 + 7 + 7 ביטים של אינדקסים ועוד 9 של <bdi dir="ltr">offset</bdi>.</p>
 </div></div>
+<div class="box theory"><div class="box-title">עוד כללים על טבלה היררכית (מעבדה 5, חלק 2)</div><div class="box-body"><ul>
+<li><strong>שמות:</strong> הרמה העליונה היא <bdi dir="ltr">PD0</bdi>, מתחתיה <bdi dir="ltr">PD1</bdi>, <bdi dir="ltr">PD2</bdi> וכן הלאה, והרמה התחתונה היא טבלת הדפים (<bdi dir="ltr">PT</bdi>). דימוי מהמתרגל: מספר כיתה 3217 הוא בניין, קומה וחדר. כל ספרה בוחרת חלק בתוך החלק שבחרה הספרה הקודמת.</li>
+<li><strong>ל-<bdi dir="ltr">PDE</bdi> יש אותם ביטי סטטוס כמו ל-<bdi dir="ltr">PTE</bdi>:</strong> <bdi dir="ltr">V = 0</bdi> ב-<bdi dir="ltr">PDE</bdi> אומר שכל הטבלה שמתחתיו לא קיימת. <bdi dir="ltr">P = 0</bdi> אומר שהטבלה שמתחתיו קיימת, אבל נמצאת עכשיו בדיסק.</li>
+<li><strong>הטבלה העליונה תמיד בזיכרון,</strong> ואף פעם לא מפונה לדיסק: אין שום טבלה שמצביעה עליה, ולכן אין איפה לרשום שהיא בדיסק. רמות נמוכות יותר יכולות להיות בדיסק.</li>
+<li><strong>ברמה העליונה יש תמיד טבלה אחת בדיוק.</strong> כל הרמות מקבלות אותו מספר ביטים, חוץ מהעליונה, שיכולה לקבל פחות (את השארית), אבל אף פעם לא יותר.</li>
+<li><strong>„כל טבלה בדף אחד בדיוק”:</strong> הניסוח הזה אומר שגם הטבלה העליונה תופסת דף שלם, ולכן בכל הרמות יש אותו מספר רשומות. בלי הניסוח הזה, הטבלה העליונה יכולה להיות קטנה מדף.</li>
+<li><strong><bdi dir="ltr">PTE</bdi> ו-<bdi dir="ltr">PDE</bdi> תמיד באותו גודל,</strong> גם כשהשאלה לא אומרת את זה.</li>
+<li><strong>מספר הרמות וחלוקת הביטים קבועים בחומרה,</strong> במפרט של המעבד וה-<bdi dir="ltr">MMU</bdi>. ה-<bdi dir="ltr">MMU</bdi> לא מחשב אותם בזמן ריצה.</li>
+</ul></div></div>
+<div class="box example"><div class="box-title">דף קטן יותר, יותר רמות (מעבדה 5, הדוגמה הפותחת)</div><div class="box-body">
+<p>טבלה לינארית של 32 רשומות, כל <bdi dir="ltr">PTE</bdi> של 4 בתים. מקטינים את הדף ורואים איך מספר הרמות גדל:</p>
+<div class="tbl"><table>
+<tr><th>דף</th><th>רשומות בדף</th><th>ביטים לרמה</th><th>חלוקת 5 ביטי ה-<bdi dir="ltr">VPN</bdi></th><th>רמות</th><th>רשומות בטבלה העליונה</th></tr>
+<tr><td class="mono">64B</td><td class="mono">16</td><td class="mono">4</td><td class="mono">1 + 4</td><td class="mono">2</td><td class="mono">2</td></tr>
+<tr><td class="mono">32B</td><td class="mono">8</td><td class="mono">3</td><td class="mono">2 + 3</td><td class="mono">2</td><td class="mono">4</td></tr>
+<tr><td class="mono">16B</td><td class="mono">4</td><td class="mono">2</td><td class="mono">1 + 2 + 2</td><td class="mono">3</td><td class="mono">2</td></tr>
+</table></div>
+<p>החישוב לדף של <bdi dir="ltr">64B</bdi>:</p>
+<span class="fline">table = 32 × 4B = 128B = 2 pages</span>
+<span class="fline">64B / 4B = 16 → 4 bits</span>
+<span class="fline">VPN = log₂ 32 = 5 → 5 − 4 = 1 bit → 2 entries</span>
+<p>שלוש השורות נמצאות גם כדוגמאות מוכנות במחשבון שמתחת.</p>
+</div></div>
 <p>המחשבון מחשב לכל גודל כמה רמות צריך ואיך הכתובת מתחלקת:</p>
 <div class="vmw" data-vm="splitter"></div>
 <div class="box warn"><div class="box-title">ה-<bdi dir="ltr">TLB</bdi> לא היררכי (הרצאה 6: „דגש חשוב מאוד מאוד מאוד”)</div><div class="box-body"><p>גם כשטבלת הדפים רב-שלבית, ב-<bdi dir="ltr">TLB</bdi> יש רק שורות שטוחות: מספר דף מלא, מספר מסגרת, מזהה תהליך וביטים. הרמות קיימות רק בטבלה שבזיכרון, ועוברים עליהן רק ב-<bdi dir="ltr">TLB miss</bdi>. המרצה אמר שבזה מתבלבלים הרבה.</p><p>ועוד כלל: כל חלק בכל רמה צריך להיכנס בדף אחד בדיוק. ממשיכים להוסיף רמות „עד שגם טבלת העל נכנסת למסגרת אחת”.</p></div></div>
@@ -923,6 +947,9 @@ for (int t = 0; t &lt; 1000; ++t)
 <span class="fline">2^20 × 4B = 4MB</span>
 <p>הטבלה בגודל <bdi dir="ltr">4MB</bdi> – בלי קשר לכמה התהליך משתמש. כניסות <bdi dir="ltr">valid</bdi> יש רק לדפים שבשימוש:</p>
 <span class="fline">128KB / 4KB = 32</span>
+<p><strong>ואם הנתונים לא מתחילים בתחילת דף? (מעבדה 5)</strong> דף שיש בו אפילו בית אחד בשימוש הוא <bdi dir="ltr">valid</bdi>. אם אותם <bdi dir="ltr">128KB</bdi> מתחילים בכתובת 1 במקום 0, הם נגמרים בבית הראשון של דף 32:</p>
+<span class="fline">bytes 1 … 2^17 → pages 0 … 32 → 33 pages</span>
+<p>לכן מספר הכניסות ה-<bdi dir="ltr">valid</bdi> תלוי גם במקום שבו הנתונים מתחילים, ולא רק בכמות שלהם.</p>
 </details></div></div>
 
 <h3>טבלה היררכית</h3>
@@ -1060,6 +1087,22 @@ for (int i = 0; i &lt; N; i += step)
 <li><strong>מקסימום 4090:</strong> עם <bdi dir="ltr">M = 2045</bdi> ניגשים רק לאיברים 0 ו-2045. הגישה הבאה, לאיבר 4090, לא קרתה – ולכן <bdi dir="ltr">N ≤ 4090</bdi>.</li>
 </ul>
 <p>בפתרון הרשמי כתוב מינימום 2 ומקסימום 4093: הוא מניח שהמערך מתחיל בסוף דף (למינימום) ובתחילת דף (למקסימום), בלי להתחשב בכתובת <bdi dir="ltr">0x2008</bdi> שנתונה בסעיף (ב). התוצאות כאן נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>.</p>
+<div class="box warn"><div class="box-title">סתירה: שלוש תשובות לסעיף (ג)</div><div class="box-body">
+<p>המתרגל (שבודק את המבחנים) פתר את הסעיף במעבדה 5 בלי להתחשב ב-<bdi dir="ltr">0x2008</bdi>, וקיבל תשובה שלישית. כל השורות נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>:</p>
+<div class="tbl"><table>
+<tr><th>מקור</th><th>איפה מתחיל המערך</th><th>מינימום</th><th>מקסימום</th></tr>
+<tr><td>האתר</td><td>ב-<bdi dir="ltr">0x2008</bdi>, כמו בסעיף (ב)</td><td class="mono">1023</td><td class="mono">4090</td></tr>
+<tr><td>הפתרון הרשמי</td><td>בסוף דף 2 (למינימום), בתחילת דף 2 (למקסימום)</td><td class="mono">2</td><td class="mono">4093</td></tr>
+<tr><td>המתרגל, מעבדה 5</td><td>כמו בפתרון הרשמי</td><td class="mono">2 (גם 1 התקבל)</td><td class="mono">4094</td></tr>
+</table></div>
+<p>החישוב של המתרגל למקסימום, כשהמערך מתחיל בתחילת דף 2:</p>
+<span class="fline">8KB / 4B = 2048 → indices 0 … 2047</span>
+<span class="fline">M = 2047 → accesses i = 0, i = 2047</span>
+<span class="fline">next access: i = 4094 must not happen → N ≤ 4094</span>
+<p>לפי הסקריפט, בהנחה הזו המקסימום הוא באמת 4094, כך שב-4093 של הפתרון הרשמי יש כנראה טעות של 1. המתרגל הוסיף שאם <bdi dir="ltr">M = 1</bdi>, המקסימום הוא 2048.</p>
+<p><strong>יישור:</strong> המינימום 2 מניח שהמערך מתחיל 4 בתים לפני סוף דף 2. מינימום 1 היה אפשרי רק אם <bdi dir="ltr">int</bdi> אחד נחצה בין שני דפים, והמתרגל אמר שזה לא קורה: משתנים מיושרים, ו-<bdi dir="ltr">int</bdi> של 4 בתים מתחיל תמיד בכתובת שמתחלקת ב-4, ולכן לא יכול להתפרס על שני דפים.</p>
+<p><strong>במבחן:</strong> כתבו במפורש איזו הנחה בחרתם על תחילת המערך.</p>
+</div></div>
 </details></div></div>
 
 <h2 id="vm-swap"><bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">Page Fault</bdi></h2>
@@ -1091,6 +1134,7 @@ for (int i = 0; i &lt; N; i += step)
   </ul></li>
 </ol>
 </div></div>
+<div class="box theory"><div class="box-title">כש-<bdi dir="ltr">V = 0</bdi>, כל שאר השורה לא רלוונטי (מעבדה 5)</div><div class="box-body"><p>ברגע שביט ה-<bdi dir="ltr">valid</bdi> הוא 0, הדף לא שייך לתהליך, ושום ביט אחר בשורה (<bdi dir="ltr">P, A, D</bdi>, מספר המסגרת) לא אומר כלום. גם אם כתוב שם <bdi dir="ltr">P = 1</bdi>, הדף <strong>לא</strong> בזיכרון. לכן גם אלגוריתם השעון עובר רק על שורות עם <bdi dir="ltr">V = 1</bdi> ו-<bdi dir="ltr">P = 1</bdi>.</p><p>ומאותה סיבה: <strong>ב-<bdi dir="ltr">TLB</bdi> יש רק דפים שנמצאים ב-<bdi dir="ltr">RAM</bdi>.</strong> תרגום נכנס ל-<bdi dir="ltr">TLB</bdi> רק אחרי שהדף נטען למסגרת, וכשדף מפונה לדיסק, התרגום שלו נמחק מה-<bdi dir="ltr">TLB</bdi>.</p></div></div>
 <div class="box warn"><div class="box-title"><bdi dir="ltr">Page fault</bdi> הוא לא שגיאה</div><div class="box-body"><ul><li><strong><bdi dir="ltr">Invalid</bdi></strong> (✗): גישה לכתובת שלא שייכת לתהליך. זו שגיאת זיכרון, והתהליך נהרג.</li><li><strong><bdi dir="ltr">Valid</bdi> אבל <bdi dir="ltr">Present = 0</bdi>:</strong> הדף שייך לתהליך, רק נמצא כרגע בדיסק. זה <bdi dir="ltr">page fault</bdi>, ו„התהליך לא עושה שום דבר לא חוקי”.</li><li>ב-<bdi dir="ltr">TLB</bdi> יש תרגומים <strong>רק לדפים שנמצאים ב-<bdi dir="ltr">RAM</bdi></strong>. מערכת ההפעלה דואגת שלא יישאר בו תרגום לדף שעבר לדיסק. לכן <bdi dir="ltr">TLB hit</bdi> אומר שהדף בזיכרון.</li></ul></div></div>
 <figure>
 <svg viewBox="0 0 600 270" width="600" role="img" aria-label="זרימת page fault">
@@ -1791,7 +1835,10 @@ document.querySelectorAll('.tree').forEach(el => {
   const MPRE = [
     { label: 'שקפים 46–47', as: '16KB', pg: '32B', pte: '2B', va: '6362' },
     { label: 'שקפים 49–50', as: '1GB', pg: '512B', pte: '4B', va: '' },
-    { label: '32 ביט, דף 4KB', as: '4GB', pg: '4KB', pte: '4B', va: '' }
+    { label: '32 ביט, דף 4KB', as: '4GB', pg: '4KB', pte: '4B', va: '' },
+    { label: 'מעבדה 5 · דף 64B', as: '2KB', pg: '64B', pte: '4B', va: '' },
+    { label: 'מעבדה 5 · דף 32B', as: '1KB', pg: '32B', pte: '4B', va: '' },
+    { label: 'מעבדה 5 · דף 16B', as: '512B', pg: '16B', pte: '4B', va: '' }
   ];
   function splitter(el) {
     el.innerHTML = `<div class="w-head"><span class="w-title">פירוק כתובת לטבלה רב-שלבית</span><span class="chips"></span></div>
@@ -2118,6 +2165,19 @@ document.querySelectorAll('.tree').forEach(el => {
     ['מסגרת — יחידה של הזיכרון הפיזי, בגודל של דף.', 'frame', 'frames', 'מסגרת', 'מסגרות'],
     ['טבלת דפים — טבלה (לכל תהליך) שממפה כל מספר דף וירטואלי (VPN) למספר מסגרת (PFN).', 'page table', 'Page table', 'טבלת דפים', 'טבלת הדפים', 'טבלאות דפים'],
     ['Page Table Entry — כניסה בטבלת הדפים: ה-PFN, וביטים כמו valid, present, dirty והרשאות.', 'PTE'],
+    // --- מקביליות
+    ['חוט — מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים, מזהה ומחסנית משלו; הזיכרון, הקבצים וה-PID משותפים לכל החוטים בתהליך.', 'thread', 'threads', 'Thread', 'חוט', 'חוטים', 'החוט', 'החוטים'],
+    ['Thread Control Block — המבנה שבו הקרנל שומר את המידע על חוט (רגיסטרים, מצב, מזהה). רשימת ה-TCB-ים נמצאת בתוך ה-PCB של התהליך.', 'TCB'],
+    ['יוצר חוט חדש באותו תהליך. מקבל מצביע שאליו נכתב מזהה החוט, attributes (אצלנו NULL), פונקציה מסוג void* f(void*) וארגומנט.', 'pthread_create', 'pthread_create()'],
+    ['מחכה שחוט מסוים יסתיים ואוסף אותו. מותר פעם אחת לכל חוט, ורק חוט אחד יכול לעשות את זה.', 'pthread_join', 'pthread_join()'],
+    ['מצב שבו הנכונות של התוצאה תלויה בתזמון: בסדר שבו המתזמן מריץ את החוטים.', 'race condition', 'Race condition', 'race'],
+    ['קטע קריטי — קוד שניגש למשאב משותף, כשלפחות חוט אחד משנה אותו. רק חוט אחד מותר בו בכל רגע.', 'critical section', 'Critical section', 'קטע קריטי', 'קטע הקריטי', 'הקטע הקריטי', 'קטעים קריטיים'],
+    ['מניעה הדדית — לכל היותר חוט אחד בקטע הקריטי בכל רגע. התכונה הראשונה (וחובה) של מנעול.', 'mutual exclusion', 'Mutual exclusion', 'מניעה הדדית'],
+    ['אם מישהו מנסה לתפוס את המנעול, מישהו מצליח. תכונה שנייה (וחובה) של מנעול.', 'deadlock freedom', 'Deadlock freedom'],
+    ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
+    ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
+    ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
     ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
     ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
     ['Virtual Page Number — הביטים העליונים של הכתובת הווירטואלית: מספר הדף.', 'VPN'],
