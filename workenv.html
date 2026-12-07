@@ -339,7 +339,7 @@ code.gloss{border-bottom-style:dashed}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים">
   <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–9 ומעבדות 1–5</div>
+  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch here" href="workenv.html" aria-current="page">2 · סביבת העבודה</a>
   <a class="sec" href="#admin" data-id="admin">מבנה הקורס</a>
@@ -356,6 +356,7 @@ code.gloss{border-bottom-style:dashed}
   <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
   <a class="ch" href="threads.html">8 · מקביליות</a>
+  <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -1313,6 +1314,19 @@ document.querySelectorAll('.tree').forEach(el => {
     ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
     ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
     ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['compare-and-set — פקודה אטומית: כותבת ערך חדש רק אם הערך הנוכחי שווה לערך הצפוי, ותמיד מחזירה את הערך הקודם (בחלק מהמבחנים: בוליאני, האם נכתב).', 'CAS', 'compare-and-set', 'compare-and-swap'],
+    ['fetch-and-add — פקודה אטומית שמגדילה ב-1 ומחזירה את הערך הקודם.', 'fetch-and-add', 'Fetch-and-add', 'F&A'],
+    ['מנעול שבו כל חוט לוקח מספר עם fetch-and-add ומחכה עד ש-turn מגיע למספר שלו. מקיים את שלוש התכונות.', 'ticket lock', 'Ticket lock'],
+    ['קריאת מערכת שמוותרת על שארית ה-quantum, כדי לא לשרוף את המעבד בהמתנה.', 'yield'],
+    ['מנגנון של Linux: החוט הולך לישון עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול.', 'futex'],
+    ['test-and-test-and-set — מנסים TAS, ואם נכשלו מסתחררים על קריאה מה-cache עד שהמנעול נראה פנוי.', 'TTAS', 'test-and-test-and-set'],
+    ['מנעול תור של Anderson: מערך עם תא לכל חוט, וכל חוט מסתחרר רק על התא שלו. מערך קטן ממספר החוטים שובר אותו.', 'ALock', 'Anderson'],
+    ['שמירה על עותקים עקביים של אותו נתון ב-cache של כמה מעבדים: לפני כתיבה שולחים invalidate, וכולם זורקים את העותק שלהם.', 'cache coherence', 'invalidate'],
+    ['מנעול שמאפשר כמה קוראים יחד, או כותב אחד לבד.', 'מנעול קוראים-כותבים', 'קוראים-כותבים', 'readers-writers'],
+    ['משתנה תנאי — אובייקט סנכרון לקביעת סדר בין חוטים: wait (משחרר את המנעול ונרדם בבת אחת), signal (מעיר אחד), broadcast (מעיר את כולם).', 'condition variable', 'משתנה תנאי', 'משתני תנאי', 'CV'],
+    ['signal שנשלח כשאף חוט לא מחכה בתור הולך לאיבוד: ל-CV אין זיכרון.', 'lost signal'],
+    ['בעיית יצרן-צרכן עם מקום מוגבל (MAX). פותרים עם שני משתני תנאי: full ו-empty.', 'bounded buffer'],
+    ['אובייקט סנכרון כללי עם מונה ושתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.', 'semaphore', 'סמפור', 'סמפורים'],
     ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
     ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
     ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],

@@ -364,7 +364,7 @@ td.no{color:var(--warn);font-weight:700;text-align:center}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים">
   <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–9 ומעבדות 1–5</div>
+  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
   <a class="ch" href="processes.html">3 · תהליכים</a>
@@ -383,6 +383,11 @@ td.no{color:var(--warn);font-weight:700;text-align:center}
   <a class="sec" href="#th-props" data-id="th-props">שלוש התכונות</a>
   <a class="sec" href="#th-tries" data-id="th-tries">ארבעה ניסיונות ופטרסון</a>
   <a class="sec" href="#th-tas" data-id="th-tas">Test-and-set</a>
+  <a class="sec" href="#th-cas" data-id="th-cas">CAS, F&amp;A ו-ticket lock</a>
+  <a class="sec" href="#th-wait" data-id="th-wait">yield, futex, היברידי</a>
+  <a class="sec" href="#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
+  <a class="sec" href="#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
+  <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -390,10 +395,10 @@ td.no{color:var(--warn);font-weight:700;text-align:center}
 <div class="ch-head">
   <div class="ch-num">Chapter 8 · Concurrency: Threads &amp; Locks</div>
   <h1>מקביליות: חוטים ומנעולים</h1>
-  <p class="hook">הרצאות 8–9 פותחות את החלק השני של הקורס. למה צריך כמה חוטים בתהליך אחד, מה הם חולקים ומה לא, למה <bdi dir="ltr">counter++</bdi> נשבר כשיש שני חוטים, ואיך בונים מנעול שבאמת עובד. שאלה 7 כמעט בכל מבחן היא על מימוש מנעול, ובוחן 2 יהיה על הפרק הזה.</p>
+  <p class="hook">הרצאות 8–10 ומעבדה 6. הרצאות 8–9 פותחות את החלק השני של הקורס. למה צריך כמה חוטים בתהליך אחד, מה הם חולקים ומה לא, למה <bdi dir="ltr">counter++</bdi> נשבר כשיש שני חוטים, ואיך בונים מנעול שבאמת עובד. שאלה 7 כמעט בכל מבחן היא על מימוש מנעול, ובוחן 2 יהיה על הפרק הזה.</p>
 </div>
 
-<div class="box warn"><div class="box-title">בוחן 2</div><div class="box-body"><p>לפי הרצאה 8, בוחן 2 יהיה על מקביליות, בערך שלושה שבועות אחרי 27.11, ובאותו פורמט כמו בוחן 1: 5 שאלות אמריקאיות בחצי שעה. עד עכשיו נלמדו חוטים, <bdi dir="ltr">race condition</bdi>, מנעולים ו-<bdi dir="ltr">test-and-set</bdi>. יש <a href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener">סימולציית בוחן 2 באתר התרגול ↗</a>.</p></div></div>
+<div class="box warn"><div class="box-title">בוחן 2</div><div class="box-body"><p>לפי הרצאה 8, בוחן 2 יהיה על מקביליות, בערך שלושה שבועות אחרי 27.11, ובאותו פורמט כמו בוחן 1: 5 שאלות אמריקאיות בחצי שעה. עד הרצאה 11 נלמדו: חוטים, <bdi dir="ltr">race condition</bdi>, מנעולים, <bdi dir="ltr">TAS</bdi>, <bdi dir="ltr">CAS</bdi>, <bdi dir="ltr">fetch-and-add</bdi>, <bdi dir="ltr">ticket lock</bdi>, <bdi dir="ltr">yield</bdi> ו-<bdi dir="ltr">futex</bdi>, <bdi dir="ltr">cache coherence</bdi>, <bdi dir="ltr">TTAS</bdi>, <bdi dir="ltr">ALock</bdi>, ובפרק הבא מנעול קוראים-כותבים ומשתני תנאי. סמפורים רק נפתחו, וקיפאון עוד לא נלמד. יש <a href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener">סימולציית בוחן 2 באתר התרגול ↗</a>.</p></div></div>
 
 <h2 id="th-why">למה מקביליות</h2>
 <div class="box theory"><div class="box-title">הנסיעה החינמית נגמרה</div><div class="box-body">
@@ -499,6 +504,7 @@ int main() {
 }</code></pre>
 <details class="sol"><summary>פתרון</summary>
 <p>התוכנית מדפיסה 42. <code>x</code> הוא משתנה מקומי במחסנית של החוט הראשי, אבל החוט <code>worker</code> קיבל את הכתובת שלו, ושתי המחסניות נמצאות באותו מרחב כתובות. לכן הכתיבה דרך <code>p</code> משנה את <code>x</code> עצמו.</p>
+<p>ה-<code>join</code> כאן הכרחי: בלעדיו <code>main</code> יכול להדפיס לפני שהחוט כתב, ו-<code>x</code> חייב להישאר חי כל זמן שהחוט משתמש בכתובת שלו.</p>
 <p>אם במקום חוט היה כאן <code>fork</code>, הבן היה משנה עותק משלו, וההורה היה מדפיס 7. נבדק בהרצה.</p>
 </details></div></div>
 
@@ -523,6 +529,51 @@ int main() {
 <li><strong>רק פעם אחת לכל חוט,</strong> ורק חוט אחד יכול לעשות לו <code>join</code>. <code>join</code> לעצמך תוקע את החוט.</li>
 <li><strong>עד ה-<code>join</code>:</strong> חוט שסיים נשמר „כמו זומבי”, כדי שאפשר יהיה לקבל את ערך ההחזרה שלו (בפרמטר השני).</li>
 </ul></div></div>
+<h3 id="th-lab6">סיום חוט, ערך החזרה ושגיאות (מעבדה 6)</h3>
+<div class="tbl"><table>
+<tr><th>דרך לסיים חוט</th><th>מה קורה</th></tr>
+<tr><td><code>return p;</code> מהפונקציה של החוט</td><td>החוט מסתיים, ו-<code>p</code> הוא ערך ההחזרה שלו.</td></tr>
+<tr><td><code>pthread_exit(p);</code> מכל מקום בחוט</td><td>אותו דבר, גם מתוך פונקציה פנימית.</td></tr>
+<tr><td><code>pthread_cancel(tid);</code> מחוט אחר</td><td>„המקבילה של <code>kill</code>” לחוט באותו תהליך. ערך ההחזרה של חוט שבוטל הוא <code>PTHREAD_CANCELED</code>.</td></tr>
+</table></div>
+<div class="box formula"><div class="box-title">ערך ההחזרה מגיע בפרמטר השני של <bdi dir="ltr">pthread_join</bdi></div><div class="box-body">
+<pre><code class="language-c">void* worker(void* arg) { return arg; }      /* each thread returns the string it got */
+
+void* ret;
+pthread_create(&amp;t1, NULL, worker, "A");
+pthread_cancel(t1);                          /* may or may not stop it in time */
+pthread_join(t1, &amp;ret);                      /* the second parameter is a void** */
+if (ret == PTHREAD_CANCELED) printf("A was cancelled\n");
+else                         printf("A returned %s\n", (char*)ret);</code></pre>
+<p>בדקתי בהרצה: חוט שבוטל באמצע מחזיר <code>PTHREAD_CANCELED</code> (ב-<bdi dir="ltr">glibc</bdi> ערכו 1−), וחוט שכבר סיים מחזיר את מה שהוא החזיר.</p>
+<p><code>pthread_self()</code> מחזירה את המזהה של החוט הנוכחי, כמו <code>getpid()</code> לתהליך.</p>
+</div></div>
+<div class="box warn"><div class="box-title">שגיאות: <bdi dir="ltr">strerror</bdi>, לא <bdi dir="ltr">perror</bdi></div><div class="box-body">
+<p>כל פונקציות <code>pthread_*</code> מחזירות 0 בהצלחה, ובכישלון את <strong>קוד השגיאה עצמו</strong>. הן לא מחזירות 1− ולא מעדכנות את <code>errno</code>, ולכן <code>perror</code> ידפיס הודעה לא נכונה:</p>
+<pre><code class="language-c">int ret = pthread_create(&amp;t, NULL, worker, NULL);
+if (ret != 0) {
+    fprintf(stderr, "pthread_create: %s\n", strerror(ret));   /* not perror */
+    exit(1);
+}</code></pre>
+<p>בלי הדגל <code>-pthread</code> בקומפילציה מקבלים שגיאות <bdi dir="ltr">link</bdi> מוזרות. בתרגיל הבית השלישי (על חוטים) המתרגל ביקש לבדוק כל ערך החזרה, להדפיס שגיאה ולצאת, ולסיים את <code>main</code> ב-<code>pthread_exit</code>.</p>
+</div></div>
+<div class="box theory"><div class="box-title">חוטים זומבים ו-<bdi dir="ltr">detach</bdi></div><div class="box-body">
+<p>חוט שסיים ושלא עשו לו <code>join</code> נשמר עם ערך ההחזרה שלו, כמו זומבי. יש שתי דרכים לא להשאיר זומבים:</p>
+<ul>
+<li><strong><code>join</code></strong> לכל חוט.</li>
+<li><strong>חוט <bdi dir="ltr">detached</bdi>:</strong> יוצרים אותו עם <bdi dir="ltr">attributes</bdi> בפרמטר השני של <code>pthread_create</code>. הוא אף פעם לא זומבי, אבל אי אפשר לעשות לו <code>join</code>. אין „גם וגם”.</li>
+</ul>
+<pre><code class="language-c">pthread_attr_t attr;
+pthread_attr_init(&amp;attr);
+pthread_attr_setdetachstate(&amp;attr, PTHREAD_CREATE_DETACHED);
+pthread_create(&amp;t, &amp;attr, worker, NULL);     /* pthread_join(t, ...) now fails with EINVAL */</code></pre>
+<p>בדקתי בהרצה: <code>join</code> לחוט <bdi dir="ltr">detached</bdi> מחזיר <code>EINVAL</code>.</p>
+</div></div>
+<div class="box warn"><div class="box-title">כתובת של משתנה מקומי</div><div class="box-body"><ul>
+<li><strong>אסור להחזיר מפונקציית חוט כתובת של משתנה מקומי</strong>, בדיוק כמו בפונקציה רגילה: המחסנית של החוט נעלמת כשהוא מסתיים.</li>
+<li><strong>אסור להעביר לחוט כתובת של משתנה מקומי,</strong> אלא אם בטוח שהמשתנה חי כל זמן שהחוט משתמש בו. בתרגיל שלמעלה (<code>&amp;x</code>) זה תקין רק בגלל ה-<code>join</code>: <code>main</code> לא חוזר לפני שהחוט סיים. אם פונקציה יוצרת חוט, מעבירה לו <code>&amp;a</code> וחוזרת בלי <code>join</code>, החוט יכול לקרוא כל ערך, ואפילו לגרום לקריסה.</li>
+</ul></div></div>
+
 
 <div class="box warn"><div class="box-title">מה מסיים את כל התהליך</div><div class="box-body">
 <div class="tbl"><table>
@@ -530,8 +581,17 @@ int main() {
 <tr><td>החוט הראשי חוזר מ-<code>main</code></td><td><strong>כל התהליך מסתיים</strong>, גם אם חוטים אחרים באמצע העבודה.</td></tr>
 <tr><td>חוט כלשהו קורא ל-<code>exit()</code></td><td><strong>כל התהליך מסתיים.</strong> „לא משנה מי קרא לאקזיט.”</td></tr>
 <tr><td>חוט רגיל חוזר מהפונקציה שלו</td><td>רק החוט הזה מסתיים.</td></tr>
+<tr class="hl"><td>החוט הראשי קורא ל-<code>pthread_exit</code></td><td><strong>רק החוט הראשי מסתיים.</strong> התהליך ממשיך עד שכל החוטים מסיימים (מעבדה 6, 24SC שאלה 2).</td></tr>
 </table></div>
-<p>זה ההפך מתהליכים: כשתהליך-אב מסתיים, הבנים ממשיכים לרוץ (הם הופכים ליתומים). כשהחוט הראשי מסתיים, כל החוטים נעצרים.</p>
+<p>זה ההפך מתהליכים: כשתהליך-אב מסתיים, הבנים ממשיכים לרוץ (הם הופכים ליתומים). כשהחוט הראשי <strong>חוזר מ-<code>main</code></strong> (או קורא ל-<code>exit</code>), כל החוטים נעצרים. רק <code>pthread_exit</code> בחוט הראשי משאיר אותם רצים.</p>
+<pre><code class="language-c">void* worker(void* arg) { sleep(1); printf("%s done\n", (char*)arg); return arg; }
+int main() {
+    pthread_t t1, t2;
+    pthread_create(&amp;t1, NULL, worker, "A");
+    pthread_create(&amp;t2, NULL, worker, "B");
+    pthread_exit(NULL);      /* with "return 0;" here, nothing is printed */
+}</code></pre>
+<p>בדקתי בהרצה: עם <code>pthread_exit</code> מודפסים <code>A done</code> ו-<code>B done</code>, והתהליך מסתיים אחרי שניהם. עם <code>return 0</code> לא מודפס כלום.</p>
 </div></div>
 
 <div class="box theory"><div class="box-title"><bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> בתוכנית עם כמה חוטים</div><div class="box-body"><ul>
@@ -734,12 +794,169 @@ void unlock() { flag = 0; }</code></pre>
 <p>המנעול צריך ביט אחד בלבד, לכל מספר של חוטים. בקורס יילמדו שלוש פקודות כאלה (אחת מהן מגדילה ב-1 בצורה אטומית). בדקתי בהרצה: 4 חוטים, כל אחד מגדיל מונה מיליון פעמים בתוך מנעול <bdi dir="ltr">TAS</bdi>, ויצא בדיוק 4,000,000.</p>
 <div class="box warn"><div class="box-title">למה הקומפיילר לא הופך כל <bdi dir="ltr">counter++</bdi> לפקודה אטומית</div><div class="box-body"><p>פקודות אטומיות איטיות בערך פי 2 מ-<code>load</code>, <code>add</code> ו-<code>store</code> רגילים, כי המעבד חוסם את הגישה לאותו תא מכל הליבות. הקומפיילר מניח שהקוד רץ בחוט אחד, ולכן אף פעם לא משתמש בהן מעצמו. את הקטעים הקריטיים המתכנת צריך לזהות ולהגן עליהם.</p></div></div>
 
-<div class="box theory"><div class="box-title">מה הלאה</div><div class="box-body"><p>בהרצאות הבאות: עוד מנעולים ועוד פקודות אטומיות, ושיעור שלם על קיפאון (<bdi dir="ltr">deadlock</bdi>). שאלות ממבחנים על חוטים ומנעולים יש ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a>, כולל סימולציה של בוחן 2.</p></div></div>
+
+<h2 id="th-cas"><bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">fetch-and-add</bdi> (הרצאה 10)</h2>
+<p>בקורס לומדים שלוש פקודות מעבד אטומיות. <bdi dir="ltr">TAS</bdi> הייתה הראשונה. שתי האחרות:</p>
+<div class="box formula"><div class="box-title"><bdi dir="ltr">Compare-and-set</bdi> (<bdi dir="ltr">CAS</bdi>)</div><div class="box-body">
+<p>מקבלת ערך צפוי (<code>expected</code>) וערך חדש (<code>new</code>). כותבת את <code>new</code> <strong>רק אם</strong> הערך הנוכחי שווה ל-<code>expected</code>, ותמיד מחזירה את הערך הקודם. הקריאה, ההשוואה והכתיבה קורות בבת אחת:</p>
+<pre><code class="language-c">int CAS(int* addr, int expected, int new) {   /* executed atomically by the CPU */
+    int old = *addr;
+    if (old == expected)
+        *addr = new;
+    return old;
+}
+
+int flag = 0;                                  /* 0 = free, 1 = taken */
+void lock()   { while (CAS(&amp;flag, 0, 1) == 1) ; }
+void unlock() { flag = 0; }</code></pre>
+<p>אם <code>flag = 0</code>, נכתב 1 ומוחזר 0, והחוט יוצא מהלולאה. אם <code>flag = 1</code>, לא נכתב כלום ומוחזר 1, והחוט ממשיך לחכות. מנעול <bdi dir="ltr">CAS</bdi> מתנהג בדיוק כמו מנעול <bdi dir="ltr">TAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות.</p>
+</div></div>
+<div class="box warn"><div class="box-title">שתי גרסאות של <bdi dir="ltr">CAS</bdi></div><div class="box-body"><p>בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה <strong>בוליאני</strong> („האם הכתיבה בוצעה”) ולא את הערך הקודם (למשל 24SA שאלה 1). שתי הגרסאות שקולות: כתיבה בוצעה בדיוק כשהערך הקודם היה <code>expected</code>. במבחן משתמשים בגרסה שנתונה בשאלה.</p></div></div>
+<div class="box formula"><div class="box-title"><bdi dir="ltr">Fetch-and-add</bdi> (<bdi dir="ltr">F&amp;A</bdi>)</div><div class="box-body">
+<p>מגדילה ב-1 בצורה אטומית ומחזירה את הערך <strong>הקודם.</strong> קודם <bdi dir="ltr">fetch</bdi>, אחר כך <bdi dir="ltr">add</bdi>. יש גרסאות שמגדילות בכל מספר. זו הפקודה האטומית השלישית והאחרונה בקורס.</p>
+<pre><code class="language-c">int FetchAndAdd(int* addr) {    /* executed atomically by the CPU */
+    int old = *addr;
+    *addr = old + 1;
+    return old;
+}</code></pre>
+</div></div>
+
+<h3><bdi dir="ltr">Ticket lock</bdi>: כמו מספרים בתור לקופת חולים</h3>
+<pre><code class="language-c">int ticket = 0, turn = 0;
+void lock()   { int my = FetchAndAdd(&amp;ticket);  while (turn != my) ; }
+void unlock() { turn = turn + 1; }     /* only the holder writes turn, so no atomic op is needed */</code></pre>
+<p>כל חוט לוקח מספר עם <bdi dir="ltr">F&amp;A</bdi>, ומחכה עד שהתור (<code>turn</code>) מגיע למספר שלו. מעקב עם שלושה חוטים (בדקתי אותו בסקריפט):</p>
+<div class="tbl"><table>
+<tr><th class="num">צעד</th><th>פעולה</th><th class="num">ticket</th><th class="num">turn</th><th>מצב</th></tr>
+<tr><td class="num">1</td><td>A לוקח מספר: <span class="mono">my = 0</span></td><td class="num mono">1</td><td class="num mono">0</td><td>התור של 0, ולכן A נכנס.</td></tr>
+<tr><td class="num">2</td><td>B לוקח מספר: <span class="mono">my = 1</span></td><td class="num mono">2</td><td class="num mono">0</td><td>B מחכה.</td></tr>
+<tr><td class="num">3</td><td>C לוקח מספר: <span class="mono">my = 2</span></td><td class="num mono">3</td><td class="num mono">0</td><td>C מחכה.</td></tr>
+<tr><td class="num">4</td><td>A משחרר</td><td class="num mono">3</td><td class="num mono">1</td><td>התור של 1, ולכן B נכנס.</td></tr>
+<tr class="hl"><td class="num">5</td><td>A מנסה שוב: <span class="mono">my = 3</span></td><td class="num mono">4</td><td class="num mono">1</td><td>A מחכה <strong>אחרי</strong> C. הוא לא יכול לעקוף.</td></tr>
+<tr><td class="num">6</td><td>B משחרר</td><td class="num mono">4</td><td class="num mono">2</td><td>התור של 2, ולכן C נכנס.</td></tr>
+</table></div>
+<p><strong>מקיים את שלוש התכונות, לכל מספר של חוטים.</strong> „ברגע שלקחתי מספר, אי אפשר לעקוף אותי”, ולכן הוא הוגן. ההנחה: כל קריאה ל-<code>lock</code> לוקחת מספר אחד בלבד. אם המשתמש מבזבז מספרים, זה באג שלו ולא של המנעול.</p>
+
+<h2 id="th-wait">לא לבזבז את המעבד: <bdi dir="ltr">yield</bdi>, <bdi dir="ltr">futex</bdi> ומנעול היברידי</h2>
+<p>בכל המנעולים עד עכשיו, חוט שמחכה <strong>מסתחרר</strong> (<bdi dir="ltr">spinning</bdi>): הוא מריץ את לולאת ה-<code>while</code> ושורף את כל ה-<bdi dir="ltr">quantum</bdi> שלו, למרות שעד שהמחזיק ישחרר שום דבר לא ישתנה. כשיש מספיק ליבות לכל החוטים זה לא מפריע. כשיש פחות ליבות מחוטים, זה בזבוז.</p>
+<div class="tbl"><table>
+<tr><th>פתרון</th><th>מה הוא עושה</th><th>המחיר</th></tr>
+<tr><td><strong><bdi dir="ltr">yield</bdi></strong></td><td>קריאת מערכת שמוותרת על שארית ה-<bdi dir="ltr">quantum</bdi> (בקשה, לא חובה). שמים אותה בגוף לולאת ההמתנה של כל מנעול. פועלת ברמת החוט.</td><td>„פותר 90 אחוז מהבעיה”. אבל עם 100 חוטים שמחכים, עדיין יש 100 החלפות הקשר מיותרות.</td></tr>
+<tr><td><strong><bdi dir="ltr">futex</bdi></strong></td><td>החוט הולך לישון (נחסם) עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול. מעירים חוט אחד. ב-<bdi dir="ltr">Linux</bdi> מעירים לפי סדר ההירדמות, ולכן זה הוגן.</td><td>קריאות מערכת, ושינה והתעוררות יקרות. משתלם רק כשההמתנה ארוכה.</td></tr>
+<tr><td><strong>מנעול היברידי</strong> (<bdi dir="ltr">two-phase</bdi>)</td><td>קודם מסתחררים זמן קצר (מוגבל בזמן או במספר בדיקות). רק אם המנעול עדיין תפוס, הולכים לישון עם <bdi dir="ltr">futex</bdi>.</td><td>„כמעט כל מנעול” בפועל בנוי כך.</td></tr>
+</table></div>
+<p class="muted-note">המרצה: בשאלות שמניחות „מספיק מעבדים לכל החוטים”, ל-<bdi dir="ltr">yield</bdi> ול-<bdi dir="ltr">futex</bdi> אין משמעות, כי אף חוט לא מחכה למעבד.</p>
+
+<h2 id="th-grain">נעילה גסה ועדינה, ומנעול הוא רק מנגנון</h2>
+<div class="box theory"><div class="box-title"><bdi dir="ltr">Coarse-grained</bdi> מול <bdi dir="ltr">fine-grained locking</bdi></div><div class="box-body">
+<p><strong>נעילה גסה:</strong> מנעול אחד לכל הרשימה. זה כמו רמזור שנותן ירוק רק לנתיב אחד בכל פעם, גם כשהמכוניות לא היו מתנגשות.</p>
+<p><strong>נעילה עדינה:</strong> מנעולים נפרדים לחלקים שלא מתנגשים. למשל בתור: מנעול לראש ומנעול לזנב, כי מי שמוסיף לזנב ומי שמוציא מהראש לא נוגעים באותם תאים. יותר מקביליות, אבל יותר קשה לכתוב נכון.</p>
+</div></div>
+<div class="box warn"><div class="box-title">אותו משאב, אותו מנעול</div><div class="box-body">
+<pre><code class="language-c">/* thread 1 */  lock(&amp;L1);  counter++;  unlock(&amp;L1);
+/* thread 2 */  counter--;                            /* no lock: not protected */
+/* thread 3 */  lock(&amp;L2);  counter--;  unlock(&amp;L2);  /* a different lock: not protected either */</code></pre>
+<p>מנעול הוא רק מנגנון. הוא מגן על <code>counter</code> רק אם <strong>כל</strong> גישה אליו עוברת דרך <strong>אותו</strong> מנעול. כאן חוט 2 ניגש בלי מנעול, וחוט 3 תופס את <code>L2</code>, ששום דבר לא מונע ממנו להיות תפוס באותו זמן שחוט 1 מחזיק ב-<code>L1</code>.</p>
+</div></div>
+
+<h2 id="th-perf">ביצועים: למה <bdi dir="ltr">TAS</bdi> נהיה איטי עם הרבה חוטים</h2>
+<div class="box example"><div class="box-title">הניסוי מההרצאה</div><div class="box-body">
+<p>מיליון פעמים <code>lock</code>, <code>counter++</code>, <code>unlock</code>, מחולקים בין החוטים (בסך הכל תמיד מיליון), על מחשב עם יותר ליבות מחוטים. המטרה של מקביליות היא <bdi dir="ltr">speedup</bdi>, אבל כל מנעול פוגע בה, כי רק חוט אחד בקטע הקריטי בכל רגע.</p>
+<ul>
+<li><strong>האידיאל:</strong> קו ישר. אם חוט אחד עושה מיליון פעמים בשנייה, גם 2 חוטים עם חצי מיליון כל אחד לוקחים שנייה, ולא חצי שנייה. המנעול מסדר את כל מיליון הקטעים הקריטיים אחד אחרי השני.</li>
+<li><strong>מתחת לקו:</strong> אי אפשר. אם יצא באופן עקבי זמן קטן מזמן של חוט אחד, יש באג.</li>
+<li><strong><bdi dir="ltr">TAS</bdi>:</strong> הזמן עולה בחדות עם מספר החוטים.</li>
+<li><strong><bdi dir="ltr">TTAS</bdi>:</strong> טוב יותר, אבל עדיין עולה.</li>
+</ul>
+<span class="fline">ideal time(1 thread) = 1 s</span>
+<span class="fline">ideal time(2 threads × 500,000) = 1 s</span>
+<p>כדי להבין את הגרף צריך להבין איך הזיכרון בנוי. „זה החלק שבו אנחנו לגמרי זזים הצידה”: הארכיטקטורה נלמדת רק כדי להסביר את הגרף, ושאלות המבחן עליה הן ברמה של קריאה מול כתיבה ו-<bdi dir="ltr">invalidate</bdi> (22BB שאלה 2, 23AA שאלה 2, 24BB שאלה 5).</p>
+</div></div>
+
+<h3 id="th-cache">איך נראה הזיכרון: <bdi dir="ltr">cache</bdi>, <bdi dir="ltr">bus</bdi> ו-<bdi dir="ltr">invalidate</bdi></h3>
+<figure>
+<svg viewBox="0 0 620 210" width="620" role="img" aria-label="שלושה מעבדים עם cache פרטי, bus משותף וזיכרון">
+  <g font-size="13" text-anchor="middle">
+    <g>
+      <rect x="40" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="110" y="32" class="mono">CPU 1</text>
+      <rect x="40" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="110" y="74" class="mono">cache 1</text>
+      <line x1="110" y1="86" x2="110" y2="130" stroke="var(--muted)" stroke-width="2"/>
+    </g>
+    <g>
+      <rect x="240" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="310" y="32" class="mono">CPU 2</text>
+      <rect x="240" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="74" class="mono">cache 2</text>
+      <line x1="310" y1="86" x2="310" y2="130" stroke="var(--muted)" stroke-width="2"/>
+    </g>
+    <g>
+      <rect x="440" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="510" y="32" class="mono">CPU 3</text>
+      <rect x="440" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="510" y="74" class="mono">cache 3</text>
+      <line x1="510" y1="86" x2="510" y2="130" stroke="var(--muted)" stroke-width="2"/>
+    </g>
+    <rect x="20" y="130" width="580" height="18" rx="4" fill="var(--warn-bg, var(--sunk))" stroke="var(--warn)"/><text x="310" y="144" font-size="12">bus</text>
+    <line x1="310" y1="148" x2="310" y2="168" stroke="var(--muted)" stroke-width="2"/>
+    <rect x="220" y="168" width="180" height="34" rx="5" fill="var(--surface)" stroke="var(--line)"/><text x="310" y="190" class="mono">RAM</text>
+  </g>
+</svg>
+<figcaption>לכל מעבד <bdi dir="ltr">cache</bdi> פרטי (מחזור שעון או שניים). ה-<bdi dir="ltr">RAM</bdi> איטי (עשרות מחזורים). כולם מחוברים ל-<bdi dir="ltr">bus</bdi> אחד.</figcaption>
+</figure>
+<div class="box theory"><div class="box-title">החוקים של הציור</div><div class="box-body"><ul>
+<li><strong>ה-<bdi dir="ltr">bus</bdi> מעביר הודעה אחת בכל רגע.</strong> מי שרוצה לשלוח הודעה עומד בתור.</li>
+<li><strong><bdi dir="ltr">Snooping</bdi>:</strong> כל המעבדים מאזינים ל-<bdi dir="ltr">bus</bdi> כל הזמן, בלי לעצור את הריצה שלהם.</li>
+<li><strong><bdi dir="ltr">Cache hit</bdi> ו-<bdi dir="ltr">miss</bdi>:</strong> אם הנתון ב-<bdi dir="ltr">cache</bdi>, הקריאה מהירה. אם לא, מבקשים אותו ב-<bdi dir="ltr">bus</bdi>. אם יש אותו למעבד אחר, הוא עונה במקום הזיכרון, וזה מהיר יותר.</li>
+<li><strong><bdi dir="ltr">Write-through</bdi> לא עובד:</strong> אם כל כתיבה נשלחת לכולם, ה-<bdi dir="ltr">bus</bdi> מוצף. „המחשבים לא היו עובדים.”</li>
+<li><strong><bdi dir="ltr">Write-back</bdi> עם <bdi dir="ltr">invalidate</bdi>:</strong> לפני כתיבה, המעבד שולח הודעה אחת: „תזרקו את העותק שלכם”. מעכשיו יש לו הרשאת כתיבה, והוא יכול לכתוב מיליון פעמים בלי עוד הודעות. „שלחנו הודעה אחת במקום מיליון.” הזיכרון מתעדכן רק כשהשורה מפונה מה-<bdi dir="ltr">cache</bdi>.</li>
+<li><strong>כשמעבד אחר מבקש את הנתון,</strong> הבעלים שולח לו אותו ומאבד את הרשאת הכתיבה.</li>
+</ul>
+<p><strong>המסקנה:</strong> קריאה מזיכרון משותף זולה (מה-<bdi dir="ltr">cache</bdi>, בלי הודעות). <strong>כתיבה</strong> לזיכרון משותף יקרה: היא שולחת <bdi dir="ltr">invalidate</bdi>, ומי שקרא את הנתון יצטרך לבקש אותו מחדש. זו גם הסיבה שמנעול עם „תא זיכרון לכל חוט”, כמו פטרסון, יקר.</p></div></div>
+
+<h3>למה <bdi dir="ltr">TAS</bdi> גרוע, ומה <bdi dir="ltr">TTAS</bdi> משפר</h3>
+<p><strong>כל <bdi dir="ltr">TAS</bdi> הוא כתיבה</strong>, גם כשהמנעול תפוס והכתיבה לא משנה כלום. לכן כל ניסיון שולח <bdi dir="ltr">invalidate</bdi> ב-<bdi dir="ltr">bus</bdi>. החוט שמחזיק במנעול צריך גם הוא את ה-<bdi dir="ltr">bus</bdi> כדי לשחרר, והוא עומד בתור <strong>אחרי</strong> כל המנסים. „הוא צריך שהם ייכשלו בתפיסת המנעול בשביל שהוא יצליח לשחרר.” ככל שיש יותר חוטים ממתינים, השחרור מתעכב יותר.</p>
+<pre><code class="language-c">void lock_ttas() {
+    while (TAS(&amp;flag, 1) == 1)       /* failed to take it: */
+        while (flag == 1) ;          /* spin on a read from my own cache */
+}</code></pre>
+<p><strong><bdi dir="ltr">Test-and-test-and-set</bdi>:</strong> מנסים <bdi dir="ltr">TAS</bdi>. אם נכשלו, מסתחררים על <strong>קריאה</strong> של <code>flag</code> מה-<bdi dir="ltr">cache</bdi> הפרטי (<bdi dir="ltr">local spinning</bdi>). „קריאה לא מפריעה לאף אחד.” שלושה חוטים ממתינים, ו-G מחזיק במנעול:</p>
+<div class="tbl"><table>
+<tr><th>שלב</th><th><bdi dir="ltr">TAS</bdi></th><th><bdi dir="ltr">TTAS</bdi></th></tr>
+<tr><td>G בקטע הקריטי</td><td>כל ממתין שולח <bdi dir="ltr">invalidate</bdi> בכל סיבוב.</td><td>כל ממתין קרא את <code>flag</code> פעם אחת ומסתחרר על העותק שלו. ה-<bdi dir="ltr">bus</bdi> שקט.</td></tr>
+<tr><td>G משחרר</td><td>ה-<bdi dir="ltr">invalidate</bdi> של G מחכה בתור אחרי כל ה-<bdi dir="ltr">TAS</bdi>.</td><td><bdi dir="ltr">invalidate</bdi> אחד. כולם מבקשים את <code>flag</code> מחדש ורואים 0.</td></tr>
+<tr><td>אחרי השחרור</td><td>שוב סערה.</td><td>כולם מנסים <bdi dir="ltr">TAS</bdi> כמעט יחד (סערה קצרה), ואז חוזרים לקרוא בשקט.</td></tr>
+</table></div>
+<p>לכן הגרף של <bdi dir="ltr">TTAS</bdi> עולה פחות: השחרור הבא מחכה רק לחלק מהחוטים. הוא עדיין עולה, בגלל הסערה הקצרה אחרי כל שחרור.</p>
+
+<div class="box theory"><div class="box-title"><bdi dir="ltr">Exponential backoff</bdi></div><div class="box-body"><p>אחרי ניסיון שנכשל, מחכים זמן <strong>אקראי</strong>, ובכל כישלון נוסף מגדילים את טווח ההמתנה (למשל פי 2). כך החוטים מתפזרים בזמן ולא מסתערים על ה-<bdi dir="ltr">bus</bdi> יחד. מתאים לכל מנעול, אבל „מטפל בתסמינים”: הבעיה עצמה, שכולם מסתחררים על אותו תא, נשארת.</p></div></div>
+
+<h3><bdi dir="ltr">ALock</bdi> (<bdi dir="ltr">Anderson</bdi>): מנעול תור שבו כל חוט מחכה על תא משלו</h3>
+<pre><code class="language-c">int slots[N] = {1, 0, 0, ...};     /* 1 = free, 0 = taken: the opposite of the earlier locks */
+int next = 0;
+int lock()   { int idx = FetchAndAdd(&amp;next) % N;  while (slots[idx] == 0) ;  return idx; }
+void unlock(int idx) { slots[idx] = 0;  slots[(idx + 1) % N] = 1; }</code></pre>
+<ul>
+<li><strong>למה הוא מהיר:</strong> כל חוט מסתחרר רק על התא שלו, מה-<bdi dir="ltr">cache</bdi> הפרטי. המשחרר כותב רק לתא של החוט הבא, ולכן רק הוא מקבל <bdi dir="ltr">invalidate</bdi>. אין סערות, והביצועים כמעט אידיאליים. הוא גם הוגן, כמו <bdi dir="ltr">ticket lock</bdi>.</li>
+<li><strong>החסרונות:</strong> הרבה זיכרון. עם 100 חוטים ו-100 מנעולים צריך 100 × 100 = 10,000 תאים. וצריך לדעת מראש את המספר המקסימלי של חוטים.</li>
+</ul>
+<div class="box warn"><div class="box-title">מערך קטן ממספר החוטים: המנעול שבור (24SC שאלה 5, 25AB שאלה 5)</div><div class="box-body">
+<p>המרצה אמר שהייתה על זה שאלת מבחן לפני כשנתיים, ושזה עשוי להופיע בבוחן. מערך של 2 תאים ו-3 חוטים:</p>
+<span class="fline">slots = [1, 0], next = 0</span>
+<span class="fline">A: idx = 0 % 2 = 0 → slots[0] = 1 → enters</span>
+<span class="fline">B: idx = 1 % 2 = 1 → slots[1] = 0 → waits</span>
+<span class="fline">C: idx = 2 % 2 = 0 → slots[0] = 1 → enters</span>
+<p>A ו-C קיבלו את אותו תא, ושניהם בקטע הקריטי: אין מניעה הדדית. בדקתי בסקריפט על כל השזירות: עם 2 תאים ו-3 חוטים יש ריצה שבה שני חוטים בקטע הקריטי, ועם 3 תאים אין.</p>
+</div></div>
+<div class="box theory"><div class="box-title">אין מנעול שהכי טוב בהכל</div><div class="box-body"><p>„לא המציאו עדיין מנעול שהכי טוב בהכל.” כל מנעול טוב במצב אחר (מעט או הרבה חוטים, המתנה קצרה או ארוכה, זיכרון). ספריות (<bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">C</bdi>, <bdi dir="ltr">Python</bdi>) נותנות מנעול שטוב בממוצע, בדרך כלל היברידי.</p></div></div>
+<div class="tbl"><table class="locks">
+<tr><th>מנעול</th><th><bdi dir="ltr">Mutual exclusion</bdi></th><th><bdi dir="ltr">Deadlock freedom</bdi></th><th><bdi dir="ltr">Fairness</bdi></th><th>ביצועים עם הרבה חוטים</th></tr>
+<tr><td><bdi dir="ltr">TAS</bdi> / <bdi dir="ltr">CAS</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td>גרועים: כל ניסיון הוא כתיבה.</td></tr>
+<tr><td><bdi dir="ltr">TTAS</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td>טובים יותר: מחכים בקריאה.</td></tr>
+<tr><td><bdi dir="ltr">Ticket</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>כולם מסתחררים על <code>turn</code>, וכל שחרור מעדכן את כולם.</td></tr>
+<tr><td><bdi dir="ltr">ALock</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>כמעט אידיאליים. רק כשיש תא לכל חוט.</td></tr>
+</table></div>
+<div class="box theory"><div class="box-title">מה הלאה</div><div class="box-body"><p>הפרק הבא, <a href="sync.html">סנכרון</a>, ממשיך עם מנעול קוראים-כותבים, משתני תנאי ובעיית יצרן-צרכן (הרצאה 11). בהמשך יש עוד סמפורים, ושיעור שלם על קיפאון (<bdi dir="ltr">deadlock</bdi>). שאלות ממבחנים על חוטים ומנעולים יש ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a>, כולל סימולציה של בוחן 2.</p></div></div>
 </section>
 
 <nav class="pager" aria-label="מעבר בין נושאים">
 <a class="prev" href="vmem.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 7 · זיכרון וירטואלי</span></a>
-<a class="next" href="codes.html"><span class="dir">העשרה</span><span class="nm">מעבדת קוד</span></a>
+<a class="next" href="sync.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 9 · סנכרון</span></a>
 </nav>
 </main>
 </div>
@@ -1041,6 +1258,19 @@ try { hljs.highlightAll(); } catch (e) {}
     ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
     ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
     ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['compare-and-set — פקודה אטומית: כותבת ערך חדש רק אם הערך הנוכחי שווה לערך הצפוי, ותמיד מחזירה את הערך הקודם (בחלק מהמבחנים: בוליאני, האם נכתב).', 'CAS', 'compare-and-set', 'compare-and-swap'],
+    ['fetch-and-add — פקודה אטומית שמגדילה ב-1 ומחזירה את הערך הקודם.', 'fetch-and-add', 'Fetch-and-add', 'F&A'],
+    ['מנעול שבו כל חוט לוקח מספר עם fetch-and-add ומחכה עד ש-turn מגיע למספר שלו. מקיים את שלוש התכונות.', 'ticket lock', 'Ticket lock'],
+    ['קריאת מערכת שמוותרת על שארית ה-quantum, כדי לא לשרוף את המעבד בהמתנה.', 'yield'],
+    ['מנגנון של Linux: החוט הולך לישון עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול.', 'futex'],
+    ['test-and-test-and-set — מנסים TAS, ואם נכשלו מסתחררים על קריאה מה-cache עד שהמנעול נראה פנוי.', 'TTAS', 'test-and-test-and-set'],
+    ['מנעול תור של Anderson: מערך עם תא לכל חוט, וכל חוט מסתחרר רק על התא שלו. מערך קטן ממספר החוטים שובר אותו.', 'ALock', 'Anderson'],
+    ['שמירה על עותקים עקביים של אותו נתון ב-cache של כמה מעבדים: לפני כתיבה שולחים invalidate, וכולם זורקים את העותק שלהם.', 'cache coherence', 'invalidate'],
+    ['מנעול שמאפשר כמה קוראים יחד, או כותב אחד לבד.', 'מנעול קוראים-כותבים', 'קוראים-כותבים', 'readers-writers'],
+    ['משתנה תנאי — אובייקט סנכרון לקביעת סדר בין חוטים: wait (משחרר את המנעול ונרדם בבת אחת), signal (מעיר אחד), broadcast (מעיר את כולם).', 'condition variable', 'משתנה תנאי', 'משתני תנאי', 'CV'],
+    ['signal שנשלח כשאף חוט לא מחכה בתור הולך לאיבוד: ל-CV אין זיכרון.', 'lost signal'],
+    ['בעיית יצרן-צרכן עם מקום מוגבל (MAX). פותרים עם שני משתני תנאי: full ו-empty.', 'bounded buffer'],
+    ['אובייקט סנכרון כללי עם מונה ושתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.', 'semaphore', 'סמפור', 'סמפורים'],
     ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
     ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
     ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
