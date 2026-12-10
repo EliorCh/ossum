@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+</head>
+<body>
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>פקודות אטומיות: TAS, CAS ו-F&A · מערכות הפעלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --sunk:#eceff3; --fg:#1b2430; --muted:#5b6676; --line:#d6dbe2;
+  --ink:#1d5f8f;           /* course blue, from the slides */
+  --amber:#b86a00;         /* highlight / keypoint */
+  --theory:#1d5f8f; --theory-bg:#e8f1f8;
+  --formula:#6b3fa0; --formula-bg:#f1ebf8;
+  --example:#1f7a4d; --example-bg:#e7f4ed;
+  --warn:#b3261e; --warn-bg:#fbebea;
+  --exercise:#8a5a00; --exercise-bg:#fbf2df;
+  --summary:#3c4757; --summary-bg:#eef0f3;
+  --code-bg:#f2f4f7; --code-fg:#1b2430;
+  --hl-kw:#a4237a; --hl-str:#1f7a4d; --hl-num:#b86a00; --hl-com:#7a8494; --hl-fn:#1d5f8f; --hl-type:#6b3fa0;
+  --f-display:"Secular One","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Hebrew",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#171e27; --sunk:#1f2833; --fg:#e3e8ef; --muted:#9aa5b4; --line:#2c3744;
+  --ink:#6db3e6; --amber:#f0a83c;
+  --theory:#6db3e6; --theory-bg:#16283a; --formula:#b892ea; --formula-bg:#241b36;
+  --example:#5ccb93; --example-bg:#13291f; --warn:#f08079; --warn-bg:#331816;
+  --exercise:#e8b04f; --exercise-bg:#2e2412; --summary:#b6c0cd; --summary-bg:#1e2630;
+  --code-bg:#0d1218; --code-fg:#dde3ea;
+  --hl-kw:#e48ac6; --hl-str:#7fd6a6; --hl-num:#f0b45c; --hl-com:#7d8898; --hl-fn:#7cc0ef; --hl-type:#c3a3f0;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#171e27; --sunk:#1f2833; --fg:#e3e8ef; --muted:#9aa5b4; --line:#2c3744;
+  --ink:#6db3e6; --amber:#f0a83c;
+  --theory:#6db3e6; --theory-bg:#16283a; --formula:#b892ea; --formula-bg:#241b36;
+  --example:#5ccb93; --example-bg:#13291f; --warn:#f08079; --warn-bg:#331816;
+  --exercise:#e8b04f; --exercise-bg:#2e2412; --summary:#b6c0cd; --summary-bg:#1e2630;
+  --code-bg:#0d1218; --code-fg:#dde3ea;
+  --hl-kw:#e48ac6; --hl-str:#7fd6a6; --hl-num:#f0b45c; --hl-com:#7d8898; --hl-fn:#7cc0ef; --hl-type:#c3a3f0;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{direction:rtl;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16.5px;line-height:1.75;margin:0}
+.wrap{display:flex;gap:32px;max-width:1240px;margin:0 auto;padding-block:24px 80px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.side{flex:0 0 250px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:flex-start;
+  max-height:calc(100vh - 32px);overflow-y:auto;font-size:14.5px;padding-inline-end:8px}
+nav.side .brand{font-family:var(--f-display);font-size:22px;color:var(--ink);line-height:1.3;margin-bottom:4px}
+nav.side .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+nav.side a{display:block;color:var(--fg);text-decoration:none;padding:3px 10px;border-inline-start:2px solid transparent}
+nav.side a:hover{color:var(--ink)}
+nav.side a.ch{font-weight:700;margin-top:14px}
+nav.side a.xlink{margin:26px 0 8px;border:1.5px solid var(--theory);border-radius:8px;padding:6px 10px;color:var(--theory);font-weight:600}
+nav.side a.sec{color:var(--muted);font-size:13.5px}
+nav.side a.active{border-inline-start-color:var(--ink);color:var(--ink)}
+main{flex:1;min-width:0;max-width:820px}
+main p, main li, .box-body p, .box-body li{direction:rtl;unicode-bidi:isolate;text-align:right}
+main strong, .box-body strong{margin-inline-end:.15em}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;line-height:1.3}
+.chapter{margin-top:56px;padding-top:8px}
+.chapter:first-of-type{margin-top:8px}
+.ch-head{border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:8px}
+.ch-num{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+h1{font-size:34px;margin:4px 0 6px;color:var(--fg)}
+.hook{color:var(--muted);margin:0}
+h2{font-size:24px;margin:40px 0 10px;color:var(--ink)}
+h3{font-size:19px;margin:26px 0 6px}
+.t,.ltr{direction:ltr;unicode-bidi:isolate}
+code{direction:ltr;unicode-bidi:isolate}
+main :not(pre) > code{white-space:nowrap}
+svg{direction:ltr}
+code,.t{font-family:var(--f-mono);font-size:.9em}
+p code, li code, td code, .box-body code{background:var(--sunk);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+pre{direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:14px;line-height:1.6;margin:12px 0}
+main pre code, .box-body pre code{background:none;padding:0;font-size:inherit;border-radius:0}
+.hljs-keyword,.hljs-built_in{color:var(--hl-kw)} .hljs-string{color:var(--hl-str)} .hljs-number,.hljs-literal{color:var(--hl-num)}
+.hljs-comment{color:var(--hl-com);font-style:italic} .hljs-title,.hljs-function .hljs-title{color:var(--hl-fn)} .hljs-type,.hljs-meta{color:var(--hl-type)}
+.hljs-variable,.hljs-params{color:inherit}
+
+/* boxes */
+.box{border:1px solid var(--line);border-inline-start:4px solid var(--c);background:var(--cb);border-radius:6px;padding:12px 16px;margin:16px 0}
+.box-title{font-weight:700;color:var(--c);font-size:14px;letter-spacing:.02em;margin-bottom:4px}
+.box-body > :first-child{margin-top:0} .box-body > :last-child{margin-bottom:0}
+.theory{--c:var(--theory);--cb:var(--theory-bg)} .formula{--c:var(--formula);--cb:var(--formula-bg)}
+.example{--c:var(--example);--cb:var(--example-bg)} .warn{--c:var(--warn);--cb:var(--warn-bg)}
+.exercise{--c:var(--exercise);--cb:var(--exercise-bg)} .summary{--c:var(--summary);--cb:var(--summary-bg)}
+.keypoint{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--amber) 28%, transparent) 60%);font-weight:500}
+.fline{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:var(--f-mono);font-size:15px;margin:8px 0;padding:6px;background:var(--surface);border-radius:4px}
+
+/* function cards */
+.fn{border:1px solid var(--line);background:var(--surface);border-radius:8px;margin:14px 0;overflow:hidden}
+.fn-sig{direction:ltr;text-align:left;font-family:var(--f-mono);font-size:14.5px;background:var(--sunk);padding:8px 14px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.fn-body{padding:10px 14px}
+.fn-body dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.fn-body dt{color:var(--muted);font-size:14px;font-weight:700}
+.fn-body dd{margin:0;min-width:0}
+
+/* tables */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:right;vertical-align:top}
+th{background:var(--sunk);font-weight:700}
+td.mono,td.num{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:var(--f-mono);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* figures */
+figure{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figure svg{display:block;margin:0 auto;max-width:100%}
+figcaption{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
+svg text{font-family:var(--f-body)}
+svg .mono{font-family:var(--f-mono)}
+
+/* reveal */
+details.sol{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;color:var(--exercise);font-weight:700;list-style:none}
+details.sol summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(-90deg)}
+details.sol summary:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* simulator */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin:18px 0}
+.sim-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.sim label{font-size:14px;color:var(--muted)}
+.sim select,.sim input,.sim button{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.sim input[type=number]{width:64px;direction:ltr}
+.sim button{cursor:pointer;background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sim button.ghost{background:transparent;color:var(--ink)}
+.jobs{display:flex;flex-wrap:wrap;gap:8px}
+.job{display:flex;gap:6px;align-items:center;background:var(--sunk);padding:4px 8px;border-radius:6px;font-family:var(--f-mono);font-size:13px}
+.gantt{overflow-x:auto}
+.legend{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sim .chip{font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer}
+
+
+/* dry-run tracer */
+.trace{border:1px solid var(--line);background:var(--surface);border-radius:10px;margin:18px 0;overflow:hidden}
+.trace:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tr-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.tr-title{font-family:var(--f-display);color:var(--ink);font-size:17px}
+.tr-vars{display:flex;flex-wrap:wrap;gap:6px}
+.trace .chip{font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer;font-family:var(--f-body)}
+.trace .chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tr-body{display:flex;flex-direction:column}
+.tr-vis{min-width:0}
+.tr-note{padding:12px 14px;background:var(--theory-bg);border-top:1px solid var(--line);direction:rtl;unicode-bidi:isolate;text-align:right;line-height:1.7}
+.tr-grid{display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px}
+.tr-code{flex:1 1 330px;min-width:0}
+.tr-side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tr-pre{margin:0;padding:8px 0;font-size:13.5px;overflow-x:auto}
+.tr-pre > code{display:block;min-width:max-content}
+.tr-ln{display:flex;gap:10px;align-items:center;padding:1px 10px;min-height:1.7em}
+.tr-ln.act{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.tr-num{color:var(--muted);min-width:1.6em;text-align:right;user-select:none}
+.tr-src{flex:1;white-space:pre}
+.tr-mk{display:flex;gap:4px}
+.tr-pid{font-size:11px;font-weight:600;border:1.5px solid var(--pc);color:var(--pc);border-radius:999px;padding:0 6px;line-height:1.5;background:var(--surface)}
+.tr-pid.on{background:var(--pc);color:var(--surface)}
+.tr-table{font-size:13.5px}
+.tr-table th,.tr-table td{padding:4px 8px}
+.tr-table tr.act td{background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.tr-table tr.st-reaped td{color:var(--muted);text-decoration:line-through}
+.tr-table tr.st-zombie .tr-st{color:var(--warn);font-weight:700}
+.tr-table tr.st-blocked .tr-st{color:var(--exercise);font-weight:700}
+.tr-table tr.st-running .tr-st,.tr-table tr.st-kernel .tr-st{color:var(--example);font-weight:700}
+.tr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-inline-end:6px;vertical-align:middle}
+.tr-buf{white-space:pre-wrap;font-size:12.5px;min-width:11em}
+.tr-table td.num{white-space:nowrap}
+.tr-tree{overflow-x:auto}
+.tr-tree svg{display:block;margin:0 auto}
+.tr-outwrap{padding:0 14px 10px}
+.tr-label{font-size:13px;color:var(--muted);margin-bottom:4px}
+.tr-out{margin:0;min-height:2.4em;white-space:pre-wrap}
+.tr-o{color:var(--pc);font-weight:600}
+.tr-o.new{background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.tr-empty{color:var(--muted);font-family:var(--f-body);direction:rtl;unicode-bidi:isolate}
+.tr-ctrl{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--sunk)}
+.tr-ctrl button{font:inherit;font-size:14px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
+.tr-ctrl button.ghost{background:transparent;color:var(--ink)}
+.tr-ctrl button:disabled{opacity:.4;cursor:default}
+.tr-count{font-size:13px;color:var(--muted);margin-inline-start:auto}
+
+@media (max-width:860px){
+  .wrap{flex-direction:column;gap:8px}
+  nav.side{position:static;max-height:none;flex:none;border-bottom:1px solid var(--line);padding-bottom:12px}
+  nav.side a.sec{display:none}
+  h1{font-size:28px}
+}
+
+/* ---- wide screens: the page widens, prose keeps its reading width, dry runs sit side by side ---- */
+@media (min-width:1400px){
+  .wrap{max-width:1700px}
+  main{max-width:none}
+  main > section > *, main .box, main details > *{max-width:820px}
+  main > section > .trace, main .box:has(.trace), main details:has(.trace) > *, main .box .trace, main > section > .sim{max-width:none}
+  main .box:has(.trace) > .box-body > :not(details):not(.trace){max-width:788px}
+  .tr-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"vis note";align-items:stretch}
+  .tr-vis{grid-area:vis}
+  .tr-note{grid-area:note;border-top:none;border-inline-start:1px solid var(--line);font-size:16px}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav.side a.brand{display:block;font-family:var(--f-display);font-size:22px;color:var(--ink);line-height:1.3;margin-bottom:4px;padding:0;border:0;text-decoration:none}
+nav.side a.ch.here{color:var(--ink);border-inline-start-color:var(--ink)}
+.pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:56px;padding-top:18px;border-top:2px solid var(--line)}
+.pager a{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 16px}
+.pager a:hover{border-color:var(--ink)}
+.pager a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pager .dir{font-size:13px;color:var(--muted)}
+.pager .nm{font-family:var(--f-display);font-size:19px;color:var(--ink)}
+.pager a.next{text-align:left}
+a.drill{display:flex;flex-direction:column;gap:2px;margin-top:48px;text-decoration:none;border:1.5px solid var(--theory);background:var(--theory-bg);border-radius:10px;padding:14px 18px}
+a.drill .dir{font-size:13px;color:var(--muted)}
+a.drill .nm{font-family:var(--f-display);font-size:19px;color:var(--theory)}
+a.drill:hover{filter:brightness(.97)}
+a.drill+.pager{margin-top:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+@media (min-width:1100px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.card{grid-column:span 2}.card:nth-child(4){grid-column:2 / span 2}}
+main bdi, .tr-note bdi{white-space:nowrap}
+.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card:hover{border-color:var(--ink)}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card .num{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.card h2{margin:0;font-size:22px;color:var(--ink)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;color:var(--fg)}
+.card .tag{font-size:12.5px;color:var(--exercise);font-weight:700;margin-top:auto;padding-top:6px}
+.hero{padding:8px 0 4px;border-bottom:2px solid var(--line)}
+.hero h1{font-size:38px;margin:4px 0 8px}
+</style>
+
+
+<style id="theme2">
+/* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
+:root{
+  --bg:#fbf9f3; --surface:#fffefa; --sunk:#f3f0e8; --fg:#1c1917; --muted:#6f6863; --line:#e7e5e0;
+  --ink:#4338ca; --amber:#b45309;
+  --theory:#1d4ed8; --theory-bg:#eff6ff; --theory-edge:#bfdbfe;
+  --formula:#6d28d9; --formula-bg:#f5f3ff; --formula-edge:#ddd6fe;
+  --example:#047857; --example-bg:#ecfdf5; --example-edge:#a7f3d0;
+  --warn:#be123c; --warn-bg:#fff1f2; --warn-edge:#fecdd3;
+  --exercise:#b45309; --exercise-bg:#fef9e7; --exercise-edge:#fcd34d;
+  --summary:#334155; --summary-bg:#f1f5f9; --summary-edge:#cbd5e1;
+  --code-bg:#f5f3ee; --code-fg:#1c1917;
+  --chip-fg:#be185d; --chip-bg:#f5f5f4; --chip-edge:#e7e5e4;
+  --rail-1:#1e1b4b; --rail-2:#312e81; --rail-fg:#c7d2fe; --rail-hi:#fbbf24;
+  --shadow-sm:0 1px 2px rgba(28,25,23,.04),0 1px 3px rgba(28,25,23,.06);
+  --f-display:"Frank Ruhl Libre",Georgia,serif;
+  --f-body:"Assistant","IBM Plex Sans Hebrew",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15131d; --surface:#1c1a26; --sunk:#24212f; --fg:#ece9f4; --muted:#a29db3; --line:#34304a;
+  --ink:#a5b4fc; --amber:#fbbf24;
+  --theory:#93c5fd; --theory-bg:#16213a; --theory-edge:#2a4373;
+  --formula:#c4b5fd; --formula-bg:#221b3b; --formula-edge:#40346b;
+  --example:#6ee7b7; --example-bg:#0f2a23; --example-edge:#1f5646;
+  --warn:#fda4af; --warn-bg:#33151d; --warn-edge:#6b2535;
+  --exercise:#fcd34d; --exercise-bg:#2c230f; --exercise-edge:#5d4815;
+  --summary:#cbd5e1; --summary-bg:#1f2431; --summary-edge:#3b4357;
+  --code-bg:#100e17; --code-fg:#e6e3ee;
+  --chip-fg:#f9a8d4; --chip-bg:#2a2236; --chip-edge:#46395a;
+  --rail-1:#12102b; --rail-2:#1f1b4d; --shadow-sm:none;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15131d; --surface:#1c1a26; --sunk:#24212f; --fg:#ece9f4; --muted:#a29db3; --line:#34304a;
+  --ink:#a5b4fc; --amber:#fbbf24;
+  --theory:#93c5fd; --theory-bg:#16213a; --theory-edge:#2a4373;
+  --formula:#c4b5fd; --formula-bg:#221b3b; --formula-edge:#40346b;
+  --example:#6ee7b7; --example-bg:#0f2a23; --example-edge:#1f5646;
+  --warn:#fda4af; --warn-bg:#33151d; --warn-edge:#6b2535;
+  --exercise:#fcd34d; --exercise-bg:#2c230f; --exercise-edge:#5d4815;
+  --summary:#cbd5e1; --summary-bg:#1f2431; --summary-edge:#3b4357;
+  --code-bg:#100e17; --code-fg:#e6e3ee;
+  --chip-fg:#f9a8d4; --chip-bg:#2a2236; --chip-edge:#46395a;
+  --rail-1:#12102b; --rail-2:#1f1b4d; --shadow-sm:none;
+  color-scheme:dark }
+body{font-size:17px;background-image:radial-gradient(circle at 20% 0%,rgba(99,102,241,.05),transparent 40%),radial-gradient(circle at 80% 100%,rgba(245,158,11,.05),transparent 40%);background-attachment:fixed}
+/* indigo side rail */
+nav.side{background:linear-gradient(180deg,var(--rail-1),var(--rail-2));color:var(--rail-fg);border-radius:16px;padding:22px 14px 18px;box-shadow:0 6px 24px rgba(30,27,75,.18);max-height:calc(100vh - 32px)}
+nav.side a{color:var(--rail-fg);border-radius:7px;border-inline-start:3px solid transparent}
+nav.side a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav.side a.brand,nav.side .brand{color:#fff;font-weight:700;padding:0 10px}
+nav.side .sub{color:#a5b4fc;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:14px}
+nav.side a.ch{color:#e0e7ff}
+nav.side a.ch.here,nav.side a.active{color:#fff;background:rgba(255,255,255,.12);border-inline-start-color:var(--rail-hi)}
+nav.side a.sec{color:#a5b4fc}
+nav.side a.xlink{border:1.5px solid var(--rail-hi);color:var(--rail-hi);text-align:center}
+nav.side a.xlink:hover{background:var(--rail-hi);color:var(--rail-1)}
+nav.side::-webkit-scrollbar{width:6px} nav.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+/* headings */
+h1,h2,h3{font-family:var(--f-display);font-weight:700}
+h1{font-size:44px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:29px;color:var(--fg);position:relative;padding-inline-start:18px}
+h2::before{content:"";position:absolute;inset-inline-start:0;top:.32em;bottom:.32em;width:4px;border-radius:2px;background:var(--ink)}
+h3{font-family:var(--f-body);font-weight:700;font-size:20px}
+.ch-num{display:inline-block;font-family:var(--f-body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,var(--surface));padding:5px 12px;border-radius:99px}
+.ch-head{border-bottom:1px solid var(--line)}
+.hook{font-size:18.5px}
+/* role boxes: full coloured edge, tinted paper, strong title */
+.theory{--ce:var(--theory-edge)} .formula{--ce:var(--formula-edge)} .example{--ce:var(--example-edge)}
+.warn{--ce:var(--warn-edge)} .exercise{--ce:var(--exercise-edge)} .summary{--ce:var(--summary-edge)}
+.box{border:1px solid var(--ce,var(--line));border-inline-start:5px solid var(--c);border-radius:10px;box-shadow:var(--shadow-sm);padding:14px 18px}
+.box-title{font-size:15px;letter-spacing:0;font-weight:800}
+/* inline code as a coloured chip */
+:not(pre)>code{color:var(--chip-fg);background:var(--chip-bg);border:1px solid var(--chip-edge);border-radius:5px;padding:0 6px}
+/* glossary tooltips */
+.gloss{border-bottom:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent);cursor:help;text-decoration:none}
+code.gloss{border-bottom-style:dashed}
+.gloss:hover,.gloss:focus{background:color-mix(in srgb,var(--ink) 10%,transparent);outline:none;border-radius:3px}
+#gloss-tip{position:fixed;z-index:9999;max-width:340px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:9px;font:400 13.5px/1.6 var(--f-body);direction:rtl;text-align:right;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s}
+#gloss-tip.show{opacity:1}
+#gloss-tip b{display:block;font-size:14px;margin-bottom:2px;color:var(--rail-hi);unicode-bidi:isolate;text-align:right}
+#gloss-tip bdi{unicode-bidi:isolate;font-weight:600}
+#gloss-tip .arrow{position:absolute;width:0;height:0;border:6px solid transparent}
+#gloss-tip.above .arrow{top:100%;border-top-color:var(--fg)}
+#gloss-tip.below .arrow{bottom:100%;border-bottom-color:var(--fg)}
+@media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
+@media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
+/* ---- chapter 8 ---- */
+.muted-note{color:var(--muted);font-size:14px}
+.tbl tr.hl td{background:color-mix(in srgb,var(--warn) 14%,var(--surface));font-weight:700}
+td.ok{color:var(--example);font-weight:700;text-align:center}
+td.no{color:var(--warn);font-weight:700;text-align:center}
+.thr .tr-st{font-weight:600}
+.lsim .ls-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;padding:12px 14px}
+.lsim .ls-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.lsim .ls-col{display:flex;flex-direction:column;gap:6px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.lsim .ls-h{font-weight:700;display:flex;align-items:center;gap:4px}
+.lsim .ls-me{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-inline-start:auto;direction:ltr}
+.lsim .tr-pre{direction:ltr;text-align:left;min-height:9.5em}
+.lsim .tr-ln.cs .tr-src{color:var(--example);font-weight:700}
+.lsim .ls-step{align-self:stretch;font:inherit;font-size:14px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
+.lsim .ls-step:disabled{opacity:.4;cursor:default}
+.lsim .ls-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lsim .ls-vars{direction:ltr;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:14px}
+.lsim .ls-status{min-height:4.4em;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.5;background:var(--sunk)}
+.lsim .ls-status.bad{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--fg);border-inline-start:4px solid var(--warn)}
+.lsim .ls-status.ok{background:var(--example-bg);border-inline-start:4px solid var(--example)}
+.lsim .ls-log{margin:0;padding-inline-start:22px;max-height:11em;overflow:auto;font-size:13px;line-height:1.6}
+.lsim .ls-empty{list-style:none;color:var(--muted);margin-inline-start:-22px}
+.lsim .ls-note:empty{display:none}
+.lsim .tr-ctrl button:not(.ghost){background:var(--ink);color:var(--surface)}
+@media (max-width:860px){.lsim .ls-body{grid-template-columns:1fr}.lsim .ls-cols{grid-template-columns:1fr}}
+</style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+<nav class="side" aria-label="תוכן העניינים">
+  <a class="brand" href="index.html">מערכות הפעלה</a>
+  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+  <a class="ch" href="intro.html">1 · מבוא</a>
+  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+  <a class="ch" href="processes.html">3 · תהליכים</a>
+  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+  <a class="ch" href="scheduling.html">4 · תזמון</a>
+  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+  <a class="ch here" href="threads.html" aria-current="page">8 · מקביליות</a>
+  <a class="sec" href="condvars.html#th-why" data-id="th-why">למה מקביליות</a>
+  <a class="sec" href="condvars.html#th-what" data-id="th-what">תהליך מול חוט</a>
+  <a class="sec" href="condvars.html#th-mem" data-id="th-mem">חוטים וזיכרון</a>
+  <a class="sec" href="pthreads.html#th-api" data-id="th-api">pthread_create ו-join</a>
+  <a class="sec" href="locks.html#th-race" data-id="th-race">Race condition</a>
+  <a class="sec" href="locks.html#th-cs" data-id="th-cs">קטע קריטי ומנעול</a>
+  <a class="sec" href="locks.html#th-props" data-id="th-props">שלוש התכונות</a>
+  <a class="sec" href="locks.html#th-tries" data-id="th-tries">ארבעה ניסיונות ופטרסון</a>
+  <a class="sec" href="#th-tas" data-id="th-tas">Test-and-set</a>
+  <a class="sec" href="#th-cas" data-id="th-cas">CAS, F&amp;A ו-ticket lock</a>
+  <a class="sec" href="#th-wait" data-id="th-wait">yield, futex, היברידי</a>
+  <a class="sec" href="#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
+  <a class="sec" href="lockperf.html#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
+  <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+</nav>
+<main>
+<section class="chapter" id="ch8" style="margin-top:8px">
+<div class="ch-head">
+  <div class="ch-num">פרק 8 · מקביליות · חלק 4 מתוך 5</div>
+  <h1>פקודות אטומיות: <bdi dir="ltr">TAS</bdi>, <bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">F&amp;A</bdi></h1>
+  <p class="hook">המעבד נותן פקודות שקוראות וכותבות בבת אחת, ואיתן קל לבנות מנעול לכל מספר של חוטים. בעמוד הזה: שלוש הפקודות, המנעולים שבונים מהן, ואיך לא לבזבז מעבד בזמן שמחכים למנעול.</p>
+  <nav class="subnav" aria-label="חלקי הפרק"><a href="threads.html">8.1 · חוטים</a><a href="pthreads.html">8.2 · יצירה, join וסיום חוט</a><a href="locks.html">8.3 · Race condition ומנעולים</a><a href="atomic.html" class="here">8.4 · פקודות אטומיות ו-ticket lock</a><a href="lockperf.html">8.5 · ביצועים: cache, TTAS ו-ALock</a></nav>
+</div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt><bdi dir="ltr">Test-and-set</bdi></dt><dd>כותבת ערך חדש לתא ומחזירה את הערך הקודם, בפקודה אטומית אחת.</dd>
+<dt><bdi dir="ltr">Compare-and-set</bdi></dt><dd>כותבת ערך חדש רק אם הערך הנוכחי שווה לערך צפוי, ומחזירה את הערך הקודם.</dd>
+<dt><bdi dir="ltr">Fetch-and-add</bdi></dt><dd>מגדילה תא ב-1 ומחזירה את הערך הקודם, בפקודה אטומית אחת.</dd>
+<dt><bdi dir="ltr">Ticket lock</bdi></dt><dd>מנעול שבו כל חוט לוקח מספר עם <bdi dir="ltr">fetch-and-add</bdi> ומחכה עד שהתור מגיע למספר שלו.</dd>
+<dt>הסתחררות (<bdi dir="ltr">spinning</bdi>)</dt><dd>המתנה בלולאת <code>while</code> שבודקת את המנעול שוב ושוב, ושורפת זמן מעבד.</dd>
+<dt><bdi dir="ltr">futex</bdi></dt><dd>מנגנון שבו חוט שמחכה הולך לישון, ומי שמשחרר את המנעול מעיר אותו.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: הרצאות <bdi dir="ltr">9–10</bdi></summary><p><bdi dir="ltr">TAS</bdi> נלמדה בהרצאה 9, ו-<bdi dir="ltr">CAS</bdi>, <bdi dir="ltr">fetch-and-add</bdi>, <bdi dir="ltr">ticket lock</bdi>, <bdi dir="ltr">yield</bdi> ו-<bdi dir="ltr">futex</bdi> בהרצאה 10. בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה בוליאני (למשל 24SA שאלה 1). על <bdi dir="ltr">yield</bdi> המרצה אמר שהוא „פותר 90 אחוז מהבעיה”.</p></details>
+<h2 id="th-tas"><bdi dir="ltr">Test-and-set</bdi>: פקודה אטומית של המעבד</h2>
+<div class="box formula"><div class="box-title">מה הפקודה עושה</div><div class="box-body">
+<p>כותבת ערך חדש ומחזירה את הערך הקודם, <strong>בבת אחת</strong>. החומרה מבטיחה שאף ליבה אחרת לא ניגשת לאותו תא באמצע. כקוד C (אבל במעבד זו פקודה אחת):</p>
+<pre><code class="language-c">int TAS(int* addr, int new) {    /* executed atomically by the CPU */
+    int old = *addr;
+    *addr = new;
+    return old;
+}</code></pre>
+<p>מנעול עם <bdi dir="ltr">TAS</bdi>:</p>
+<pre><code class="language-c">int flag = 0;
+void lock()   { while (TAS(&amp;flag, 1) == 1) ; }   /* got 0: it was free, and now it is mine */
+void unlock() { flag = 0; }</code></pre>
+</div></div>
+<div class="tbl"><table>
+<tr><th>תכונה</th><th>מתקיימת?</th><th>למה</th></tr>
+<tr><td><bdi dir="ltr">Mutual exclusion</bdi></td><td class="ok">✓</td><td>רק חוט אחד יכול לקבל 0 מ-<bdi dir="ltr">TAS</bdi>: הוא כותב 1 באותה פקודה, וכל מי שבא אחריו מקבל 1.</td></tr>
+<tr><td><bdi dir="ltr">Deadlock freedom</bdi></td><td class="ok">✓</td><td>כשהמנעול פנוי, ה-<bdi dir="ltr">TAS</bdi> הבא של מישהו מחזיר 0.</td></tr>
+<tr><td><bdi dir="ltr">Fairness</bdi></td><td class="no">✗</td><td>אין תור. חוט „חסר מזל” יכול להפסיד בכל פעם (הרעבה).</td></tr>
+</table></div>
+<p>המנעול צריך ביט אחד בלבד, לכל מספר של חוטים. בקורס יילמדו שלוש פקודות כאלה (אחת מהן מגדילה ב-1 בצורה אטומית). בדקתי בהרצה: 4 חוטים, כל אחד מגדיל מונה מיליון פעמים בתוך מנעול <bdi dir="ltr">TAS</bdi>, ויצא בדיוק 4,000,000.</p>
+<div class="box warn"><div class="box-title">למה הקומפיילר לא הופך כל <bdi dir="ltr">counter++</bdi> לפקודה אטומית</div><div class="box-body"><p>פקודות אטומיות איטיות בערך פי 2 מ-<code>load</code>, <code>add</code> ו-<code>store</code> רגילים, כי המעבד חוסם את הגישה לאותו תא מכל הליבות. הקומפיילר מניח שהקוד רץ בחוט אחד, ולכן אף פעם לא משתמש בהן מעצמו. את הקטעים הקריטיים המתכנת צריך לזהות ולהגן עליהם.</p></div></div>
+
+
+<h2 id="th-cas"><bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">fetch-and-add</bdi></h2>
+<p>יש שלוש פקודות מעבד אטומיות. <bdi dir="ltr">TAS</bdi> הייתה הראשונה. שתי האחרות:</p>
+<div class="box formula"><div class="box-title"><bdi dir="ltr">Compare-and-set</bdi> (<bdi dir="ltr">CAS</bdi>)</div><div class="box-body">
+<p>מקבלת ערך צפוי (<code>expected</code>) וערך חדש (<code>new</code>). כותבת את <code>new</code> <strong>רק אם</strong> הערך הנוכחי שווה ל-<code>expected</code>, ותמיד מחזירה את הערך הקודם. הקריאה, ההשוואה והכתיבה קורות בבת אחת:</p>
+<pre><code class="language-c">int CAS(int* addr, int expected, int new) {   /* executed atomically by the CPU */
+    int old = *addr;
+    if (old == expected)
+        *addr = new;
+    return old;
+}
+
+int flag = 0;                                  /* 0 = free, 1 = taken */
+void lock()   { while (CAS(&amp;flag, 0, 1) == 1) ; }
+void unlock() { flag = 0; }</code></pre>
+<p>אם <code>flag = 0</code>, נכתב 1 ומוחזר 0, והחוט יוצא מהלולאה. אם <code>flag = 1</code>, לא נכתב כלום ומוחזר 1, והחוט ממשיך לחכות. מנעול <bdi dir="ltr">CAS</bdi> מתנהג בדיוק כמו מנעול <bdi dir="ltr">TAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות.</p>
+</div></div>
+<div class="box warn"><div class="box-title">שתי גרסאות של <bdi dir="ltr">CAS</bdi></div><div class="box-body"><p>בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה <strong>בוליאני</strong> („האם הכתיבה בוצעה”) ולא את הערך הקודם (למשל 24SA שאלה 1). שתי הגרסאות שקולות: כתיבה בוצעה בדיוק כשהערך הקודם היה <code>expected</code>. במבחן משתמשים בגרסה שנתונה בשאלה.</p></div></div>
+<div class="box formula"><div class="box-title"><bdi dir="ltr">Fetch-and-add</bdi> (<bdi dir="ltr">F&amp;A</bdi>)</div><div class="box-body">
+<p>מגדילה ב-1 בצורה אטומית ומחזירה את הערך <strong>הקודם.</strong> קודם <bdi dir="ltr">fetch</bdi>, אחר כך <bdi dir="ltr">add</bdi>. יש גרסאות שמגדילות בכל מספר. זו הפקודה האטומית השלישית והאחרונה בקורס.</p>
+<pre><code class="language-c">int FetchAndAdd(int* addr) {    /* executed atomically by the CPU */
+    int old = *addr;
+    *addr = old + 1;
+    return old;
+}</code></pre>
+</div></div>
+
+<h3><bdi dir="ltr">Ticket lock</bdi>: כמו מספרים בתור לקופת חולים</h3>
+<pre><code class="language-c">int ticket = 0, turn = 0;
+void lock()   { int my = FetchAndAdd(&amp;ticket);  while (turn != my) ; }
+void unlock() { turn = turn + 1; }     /* only the holder writes turn, so no atomic op is needed */</code></pre>
+<p>כל חוט לוקח מספר עם <bdi dir="ltr">F&amp;A</bdi>, ומחכה עד שהתור (<code>turn</code>) מגיע למספר שלו. מעקב עם שלושה חוטים (בדקתי אותו בסקריפט):</p>
+<div class="tbl"><table>
+<tr><th class="num">צעד</th><th>פעולה</th><th class="num">ticket</th><th class="num">turn</th><th>מצב</th></tr>
+<tr><td class="num">1</td><td>A לוקח מספר: <span class="mono">my = 0</span></td><td class="num mono">1</td><td class="num mono">0</td><td>התור של 0, ולכן A נכנס.</td></tr>
+<tr><td class="num">2</td><td>B לוקח מספר: <span class="mono">my = 1</span></td><td class="num mono">2</td><td class="num mono">0</td><td>B מחכה.</td></tr>
+<tr><td class="num">3</td><td>C לוקח מספר: <span class="mono">my = 2</span></td><td class="num mono">3</td><td class="num mono">0</td><td>C מחכה.</td></tr>
+<tr><td class="num">4</td><td>A משחרר</td><td class="num mono">3</td><td class="num mono">1</td><td>התור של 1, ולכן B נכנס.</td></tr>
+<tr class="hl"><td class="num">5</td><td>A מנסה שוב: <span class="mono">my = 3</span></td><td class="num mono">4</td><td class="num mono">1</td><td>A מחכה <strong>אחרי</strong> C. הוא לא יכול לעקוף.</td></tr>
+<tr><td class="num">6</td><td>B משחרר</td><td class="num mono">4</td><td class="num mono">2</td><td>התור של 2, ולכן C נכנס.</td></tr>
+</table></div>
+<p><strong>מקיים את שלוש התכונות, לכל מספר של חוטים.</strong> „ברגע שלקחתי מספר, אי אפשר לעקוף אותי”, ולכן הוא הוגן. ההנחה: כל קריאה ל-<code>lock</code> לוקחת מספר אחד בלבד. אם המשתמש מבזבז מספרים, זה באג שלו ולא של המנעול.</p>
+
+<h2 id="th-wait">לא לבזבז את המעבד: <bdi dir="ltr">yield</bdi>, <bdi dir="ltr">futex</bdi> ומנעול היברידי</h2>
+<p>בכל המנעולים עד עכשיו, חוט שמחכה <strong>מסתחרר</strong> (<bdi dir="ltr">spinning</bdi>): הוא מריץ את לולאת ה-<code>while</code> ושורף את כל ה-<bdi dir="ltr">quantum</bdi> שלו, למרות שעד שהמחזיק ישחרר שום דבר לא ישתנה. כשיש מספיק ליבות לכל החוטים זה לא מפריע. כשיש פחות ליבות מחוטים, זה בזבוז.</p>
+<div class="tbl"><table>
+<tr><th>פתרון</th><th>מה הוא עושה</th><th>המחיר</th></tr>
+<tr><td><strong><bdi dir="ltr">yield</bdi></strong></td><td>קריאת מערכת שמוותרת על שארית ה-<bdi dir="ltr">quantum</bdi> (בקשה, לא חובה). שמים אותה בגוף לולאת ההמתנה של כל מנעול. פועלת ברמת החוט.</td><td>„פותר 90 אחוז מהבעיה”. אבל עם 100 חוטים שמחכים, עדיין יש 100 החלפות הקשר מיותרות.</td></tr>
+<tr><td><strong><bdi dir="ltr">futex</bdi></strong></td><td>החוט הולך לישון (נחסם) עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול. מעירים חוט אחד. ב-<bdi dir="ltr">Linux</bdi> מעירים לפי סדר ההירדמות, ולכן זה הוגן.</td><td>קריאות מערכת, ושינה והתעוררות יקרות. משתלם רק כשההמתנה ארוכה.</td></tr>
+<tr><td><strong>מנעול היברידי</strong> (<bdi dir="ltr">two-phase</bdi>)</td><td>קודם מסתחררים זמן קצר (מוגבל בזמן או במספר בדיקות). רק אם המנעול עדיין תפוס, הולכים לישון עם <bdi dir="ltr">futex</bdi>.</td><td>„כמעט כל מנעול” בפועל בנוי כך.</td></tr>
+</table></div>
+<p class="muted-note">המרצה: בשאלות שמניחות „מספיק מעבדים לכל החוטים”, ל-<bdi dir="ltr">yield</bdi> ול-<bdi dir="ltr">futex</bdi> אין משמעות, כי אף חוט לא מחכה למעבד.</p>
+
+<h2 id="th-grain">נעילה גסה ועדינה, ומנעול הוא רק מנגנון</h2>
+<div class="box theory"><div class="box-title"><bdi dir="ltr">Coarse-grained</bdi> מול <bdi dir="ltr">fine-grained locking</bdi></div><div class="box-body">
+<p><strong>נעילה גסה:</strong> מנעול אחד לכל הרשימה. זה כמו רמזור שנותן ירוק רק לנתיב אחד בכל פעם, גם כשהמכוניות לא היו מתנגשות.</p>
+<p><strong>נעילה עדינה:</strong> מנעולים נפרדים לחלקים שלא מתנגשים. למשל בתור: מנעול לראש ומנעול לזנב, כי מי שמוסיף לזנב ומי שמוציא מהראש לא נוגעים באותם תאים. יותר מקביליות, אבל יותר קשה לכתוב נכון.</p>
+</div></div>
+<div class="box warn"><div class="box-title">אותו משאב, אותו מנעול</div><div class="box-body">
+<pre><code class="language-c">/* thread 1 */  lock(&amp;L1);  counter++;  unlock(&amp;L1);
+/* thread 2 */  counter--;                            /* no lock: not protected */
+/* thread 3 */  lock(&amp;L2);  counter--;  unlock(&amp;L2);  /* a different lock: not protected either */</code></pre>
+<p>מנעול הוא רק מנגנון. הוא מגן על <code>counter</code> רק אם <strong>כל</strong> גישה אליו עוברת דרך <strong>אותו</strong> מנעול. כאן חוט 2 ניגש בלי מנעול, וחוט 3 תופס את <code>L2</code>, ששום דבר לא מונע ממנו להיות תפוס באותו זמן שחוט 1 מחזיק ב-<code>L1</code>.</p>
+</div></div>
+
+
+<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<li>מנעול <bdi dir="ltr">TAS</bdi> או <bdi dir="ltr">CAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות. ביט אחד לכל מספר של חוטים.</li>
+<li><bdi dir="ltr">CAS</bdi> מופיעה בשתי גרסאות (מחזירה ערך קודם או בוליאני), והן שקולות. במבחן משתמשים בגרסה שבשאלה.</li>
+<li><bdi dir="ltr">Ticket lock</bdi> הוגן לכל מספר של חוטים: מי שלקח מספר לא יכול להיעקף.</li>
+<li>הסתחררות מבזבזת מעבד כשיש פחות ליבות מחוטים. הפתרונות: <bdi dir="ltr">yield</bdi>, <bdi dir="ltr">futex</bdi>, ומנעול היברידי שמסתחרר קצת ואז ישן.</li>
+<li>מנעול מגן על משאב רק אם כל גישה למשאב עוברת דרך אותו מנעול. נעילה עדינה נותנת יותר מקביליות, אבל קשה יותר לכתוב אותה נכון.</li>
+</ul></div></div>
+
+</section>
+<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="prev" href="locks.html"><span class="dir">הנושא הקודם</span><span class="nm">8.3 · Race condition ומנעולים</span></a>
+<a class="next" href="lockperf.html"><span class="dir">הנושא הבא</span><span class="nm">8.5 · ביצועים: cache, TTAS ו-ALock</span></a>
+</nav>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script>
+try { hljs.highlightAll(); } catch (e) {}
+
+/* ---------- dry run: two threads print A and B ---------- */
+(function () {
+  var root = document.getElementById('abtrace'); if (!root) return;
+  var CODE = {
+    nojoin: ['void* my_print(void* arg) {', '    printf("%s", (char*)arg);', '    return NULL;', '}', 'int main() {', '    pthread_t t1, t2;', '    pthread_create(&t1, NULL, my_print, "A");', '    pthread_create(&t2, NULL, my_print, "B");', '    return 0;', '}'],
+    join: ['void* my_print(void* arg) {', '    printf("%s", (char*)arg);', '    return NULL;', '}', 'int main() {', '    pthread_t t1, t2;', '    pthread_create(&t1, NULL, my_print, "A");', '    pthread_create(&t2, NULL, my_print, "B");', '    pthread_join(t1, NULL);', '    pthread_join(t2, NULL);', '    return 0;', '}']
+  };
+  var RUNS = {
+    nojoin: [['AB', 'c1 c2 p1 r1 p2 r2 ret'], ['BA', 'c1 c2 p2 r2 p1 r1 ret'], ['A', 'c1 p1 r1 c2 ret'], ['B', 'c1 c2 p2 r2 ret'], ['ריק', 'c1 c2 ret']],
+    join: [['AB', 'c1 c2 j1 p1 r1 j2 p2 r2 ret'], ['BA', 'c1 c2 p2 r2 j1 p1 r1 j2 ret']]
+  };
+  var mode = 'nojoin', run = 0, step = 0, frames = [];
+  var COL = { main: 'var(--ink)', t1: 'var(--theory)', t2: 'var(--exercise)' };
+  var NAME = { main: 'main', t1: 'T1', t2: 'T2' };
+  function build() {
+    var J = mode === 'join', L = J ? { c1: 7, c2: 8, j1: 9, j2: 10, ret: 11 } : { c1: 7, c2: 8, ret: 9 };
+    var s = { m: { ln: L.c1, st: 'רץ' }, t1: null, t2: null, out: '', newOut: '' };
+    var clone = function () { return JSON.parse(JSON.stringify(s)); };
+    var fr = [{ s: clone(), who: 'main', note: 'התהליך מתחיל עם חוט אחד, החוט הראשי, שמריץ את <code>main</code>. ' + (J ? 'בגרסה הזו יש <code>join</code> לשני החוטים.' : 'בגרסה הזו אין <code>join</code>.') }];
+    var nextMain = function (from) { var order = J ? [L.c1, L.c2, L.j1, L.j2, L.ret] : [L.c1, L.c2, L.ret]; return order[order.indexOf(from) + 1]; };
+    RUNS[mode][run][1].split(' ').forEach(function (ev) {
+      var who = 'main', note = '';
+      s.newOut = '';
+      if (ev === 'c1' || ev === 'c2') {
+        var t = ev === 'c1' ? 't1' : 't2', ch = ev === 'c1' ? 'A' : 'B';
+        s[t] = { ln: 2, st: 'מוכן לרוץ' }; s.m.ln = nextMain(s.m.ln);
+        note = '<code>main</code> יוצר את ' + NAME[t] + ' עם הארגומנט <code>"' + ch + '"</code>. החוט קיים, אבל עוד לא רץ: המתזמן יחליט מתי.';
+      } else if (ev === 'p1' || ev === 'p2') {
+        var t2 = ev === 'p1' ? 't1' : 't2', c2 = ev === 'p1' ? 'A' : 'B';
+        who = t2; s[t2].st = 'רץ'; s[t2].ln = 3; s.out += c2; s.newOut = c2;
+        note = 'המתזמן מריץ את ' + NAME[t2] + ', והוא מדפיס ' + c2 + '.';
+      } else if (ev === 'r1' || ev === 'r2') {
+        var t3 = ev === 'r1' ? 't1' : 't2';
+        who = t3; s[t3].st = J ? 'סיים, מחכה ל-join' : 'סיים'; s[t3].ln = null;
+        note = NAME[t3] + ' חוזר מהפונקציה, ולכן מסתיים.' + (J ? ' הוא נשמר „כמו זומבי” עד שמישהו יעשה לו <code>join</code>.' : '');
+        var want = ev === 'r1' ? L.j1 : L.j2;
+        if (J && s.m.st === 'ממתין ב-join' && s.m.ln === want) { s.m.st = 'רץ'; s[t3].st = 'נאסף'; s.m.ln = nextMain(want); note += ' <code>main</code> חיכה לו ב-<code>join</code>, ועכשיו ממשיך.'; }
+      } else if (ev === 'j1' || ev === 'j2') {
+        var t4 = ev === 'j1' ? 't1' : 't2';
+        if (s[t4].st.indexOf('סיים') === 0) { s[t4].st = 'נאסף'; s.m.ln = nextMain(s.m.ln); note = NAME[t4] + ' כבר סיים, ולכן ה-<code>join</code> חוזר מיד.'; }
+        else { s.m.st = 'ממתין ב-join'; note = '<code>main</code> מחכה ש-' + NAME[t4] + ' יסתיים. הוא חסום, ולא יגיע ל-<code>return</code> לפני זה.'; }
+      } else if (ev === 'ret') {
+        var killed = ['t1', 't2'].filter(function (t) { return s[t] && s[t].st.indexOf('סיים') < 0 && s[t].st !== 'נאסף'; });
+        killed.forEach(function (t) { s[t].st = 'נהרג'; s[t].ln = null; });
+        s.m.st = 'סיים'; s.m.ln = null;
+        note = '<code>main</code> חוזר, ולכן <strong>כל התהליך מסתיים</strong>' + (killed.length ? ', כולל ' + killed.map(function (t) { return NAME[t]; }).join(' ו-') + ', שלא ' + (killed.length > 1 ? 'הספיקו' : 'הספיק') + ' להדפיס' : '') + '. הפלט הסופי: ' + (s.out ? '<code>' + s.out + '</code>' : 'ריק') + '.';
+      }
+      fr.push({ s: clone(), who: who, note: note });
+    });
+    return fr;
+  }
+  function render() {
+    var f = frames[step], s = f.s, code = CODE[mode];
+    var marks = {};
+    ['main', 't1', 't2'].forEach(function (k) { var o = k === 'main' ? s.m : s[k]; if (o && o.ln) (marks[o.ln] = marks[o.ln] || []).push(k); });
+    var act = { main: s.m.ln, t1: s.t1 && s.t1.ln, t2: s.t2 && s.t2.ln }[f.who];
+    var pre = code.map(function (c, i) {
+      var n = i + 1, mk = (marks[n] || []).map(function (k) { return '<span class="tr-pid' + (k === f.who ? ' on' : '') + '" style="--pc:' + COL[k] + '">' + NAME[k] + '</span>'; }).join('');
+      return '<div class="tr-ln' + (n === act ? ' act' : '') + '"><span class="tr-num">' + n + '</span><span class="tr-src">' + c.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span><span class="tr-mk">' + mk + '</span></div>';
+    }).join('');
+    var row = function (k) { var o = k === 'main' ? s.m : s[k]; return '<tr' + (k === f.who && step ? ' class="act"' : '') + '><td><span class="tr-dot" style="--pc:' + COL[k] + '"></span>' + NAME[k] + '</td><td class="tr-st">' + (o ? o.st : 'עוד לא נוצר') + '</td><td class="num">' + (o && o.ln ? o.ln : '–') + '</td></tr>'; };
+    var out = s.out ? s.out.split('').map(function (c, i) { return '<span class="tr-o' + (i === s.out.length - 1 && s.newOut ? ' new' : '') + '" style="--pc:' + (c === 'A' ? COL.t1 : COL.t2) + '">' + c + '</span>'; }).join('') : '<span class="tr-empty">(עוד לא הודפס כלום)</span>';
+    root.querySelector('.tr-code').innerHTML = '<pre class="tr-pre"><code>' + pre + '</code></pre>';
+    root.querySelector('.tr-thr').innerHTML = '<table class="tr-table"><tr><th>חוט</th><th>מצב</th><th class="num">שורה</th></tr>' + row('main') + row('t1') + row('t2') + '</table>';
+    root.querySelector('.tr-out').innerHTML = out;
+    root.querySelector('.tr-note').innerHTML = f.note;
+    root.querySelector('.tr-count').textContent = 'צעד ' + step + ' מתוך ' + (frames.length - 1);
+    root.querySelector('.tr-prev').disabled = step === 0; root.querySelector('.tr-reset').disabled = step === 0;
+    root.querySelector('.tr-next').disabled = step === frames.length - 1;
+    root.querySelectorAll('.ab-mode .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.m === mode); });
+    root.querySelector('.ab-runs').innerHTML = RUNS[mode].map(function (r, i) { return '<button type="button" class="chip' + (i === run ? ' on' : '') + '" data-r="' + i + '">פלט ' + (r[0] === 'ריק' ? 'ריק' : r[0]) + '</button>'; }).join('');
+  }
+  root.innerHTML = '<div class="tr-head"><span class="tr-title">שני חוטים: A ו-B</span><div class="tr-vars ab-mode"><button type="button" class="chip" data-m="nojoin">בלי <bdi dir="ltr">join</bdi>: 5 פלטים</button><button type="button" class="chip" data-m="join">עם <bdi dir="ltr">join</bdi>: 2 פלטים</button></div><div class="tr-vars ab-runs"></div></div>' +
+    '<div class="tr-grid"><div class="tr-code"></div><div class="tr-side"><div class="tr-thr"></div><div class="tr-outwrap"><div class="tr-label">פלט</div><pre class="tr-out"></pre></div></div></div>' +
+    '<div class="tr-note"></div><div class="tr-ctrl"><button type="button" class="ghost tr-reset">מההתחלה</button><button type="button" class="ghost tr-prev">הקודם</button><button type="button" class="tr-next">הבא</button><span class="tr-count"></span></div>';
+  function load() { frames = build(); step = 0; render(); }
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.m) { mode = b.dataset.m; run = 0; load(); }
+    else if (b.dataset.r) { run = +b.dataset.r; load(); }
+    else if (b.classList.contains('tr-next')) { step = Math.min(step + 1, frames.length - 1); render(); }
+    else if (b.classList.contains('tr-prev')) { step = Math.max(step - 1, 0); render(); }
+    else if (b.classList.contains('tr-reset')) { step = 0; render(); }
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft') { step = Math.min(step + 1, frames.length - 1); render(); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { step = Math.max(step - 1, 0); render(); e.preventDefault(); }
+  });
+  load();
+})();
+
+/* ---------- lock simulator: step thread A or B one instruction at a time ---------- */
+(function () {
+  var root = document.getElementById('lsim'); if (!root) return;
+  var REM = '/* remainder: not trying */', CS = '/* critical section */';
+  /* each line: [text, run(state, me, other) -> next pc, or -1 to stay (spin)] ; line 0 = outside, the CS line is marked */
+  var LOCKS = {
+    flag1: { name: 'דגל אחד', init: { flag: 0 }, cs: 3, lines: [
+      [REM, function () { return 1; }],
+      ['while (flag == 1) ;', function (s) { return s.flag === 1 ? -1 : 2; }],
+      ['flag = 1;', function (s) { s.flag = 1; return 3; }],
+      [CS, function () { return 4; }],
+      ['flag = 0;', function (s) { s.flag = 0; return 0; }]],
+      bad: 'ABABAB', badNote: 'שני החוטים עוברים את ה-while לפני שמישהו כותב 1.' },
+    flag2: { name: 'דגל לכל חוט', init: { flag: [0, 0] }, cs: 3, lines: [
+      [REM, function () { return 1; }],
+      ['flag[me] = 1;', function (s, me) { s.flag[me] = 1; return 2; }],
+      ['while (flag[other] == 1) ;', function (s, me, o) { return s.flag[o] === 1 ? -1 : 3; }],
+      [CS, function () { return 4; }],
+      ['flag[me] = 0;', function (s, me) { s.flag[me] = 0; return 0; }]],
+      bad: 'ABABAB', badNote: 'שניהם מרימים דגל, ואז כל אחד מחכה לשני.' },
+    turn: { name: 'turn', init: { turn: 0 }, cs: 2, lines: [
+      [REM, function () { return 1; }],
+      ['while (turn != me) ;', function (s, me) { return s.turn !== me ? -1 : 2; }],
+      [CS, function () { return 3; }],
+      ['turn = other;', function (s, me, o) { s.turn = o; return 0; }]],
+      bad: 'BBB', badNote: 'התור של A, אבל רק B מנסה להיכנס.' },
+    peterson: { name: 'פטרסון', init: { flag: [0, 0], turn: 0 }, cs: 4, lines: [
+      [REM, function () { return 1; }],
+      ['flag[me] = 1;', function (s, me) { s.flag[me] = 1; return 2; }],
+      ['turn = other;', function (s, me, o) { s.turn = o; return 3; }],
+      ['while (flag[other] == 1 && turn == other) ;', function (s, me, o) { return s.flag[o] === 1 && s.turn === o ? -1 : 4; }],
+      [CS, function () { return 5; }],
+      ['flag[me] = 0;', function (s, me) { s.flag[me] = 0; return 0; }]],
+      bad: 'ABABABABAAB', badNote: 'אין ריצה שמפילה את המנעול. כאן שני החוטים מנסים יחד: B כתב את turn אחרון, ולכן B מחכה ו-A נכנס. כש-A משחרר, B נכנס.' },
+    tas: { name: 'TAS', init: { flag: 0 }, cs: 2, lines: [
+      [REM, function () { return 1; }],
+      ['while (TAS(&flag, 1) == 1) ;', function (s) { var old = s.flag; s.flag = 1; return old === 1 ? -1 : 2; }],
+      [CS, function () { return 3; }],
+      ['flag = 0;', function (s) { s.flag = 0; return 0; }]],
+      bad: 'AABBAAAABAAAAB', badNote: 'A משחרר ותופס שוב לפני ש-B מספיק לנסות. זה יכול לחזור לנצח: אין הוגנות.' }
+  };
+  var key = 'flag1', L, S, pc, log, timer = null;
+  var NM = ['A', 'B'];
+  var show = function (t, me) { return t.replace(/\bme\b/g, String(me)).replace(/\bother\b/g, String(1 - me)); };
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  function reset() { L = LOCKS[key]; S = clone(L.init); pc = [0, 0]; log = []; stop(); render(); }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function canMove(me) { var s2 = clone(S); return L.lines[pc[me]][1](s2, me, 1 - me) !== -1; }
+  function stepT(me) {
+    var line = L.lines[pc[me]], before = show(line[0], me);
+    var nx = line[1](S, me, 1 - me);
+    log.push({ who: me, txt: pc[me] === 0 ? 'מתחיל לנסות לתפוס את המנעול' : pc[me] === L.cs ? 'יוצא מהקטע הקריטי' : before, spin: nx === -1, vars: vars() });
+    if (nx !== -1) pc[me] = nx;
+    render();
+  }
+  function vars() { return Object.keys(S).map(function (k) { return Array.isArray(S[k]) ? S[k].map(function (v, i) { return k + '[' + i + '] = ' + v; }).join(', ') : k + ' = ' + S[k]; }).join(', '); }
+  function status() {
+    var inCS = [0, 1].filter(function (m) { return pc[m] === L.cs; });
+    if (inCS.length === 2) return ['bad', 'שני החוטים בקטע הקריטי ביחד. המנעול לא מקיים mutual exclusion.'];
+    var trying = [0, 1].filter(function (m) { return pc[m] !== 0 && pc[m] !== L.cs; });
+    var stuck = trying.filter(function (m) { return !canMove(m); });
+    if (!inCS.length && trying.length === 2 && stuck.length === 2) return ['bad', 'קיפאון: שני החוטים מחכים, ואף אחד לא בקטע הקריטי. זה ימשיך לנצח. אין deadlock freedom.'];
+    if (!inCS.length && trying.length === 1 && stuck.length === 1) { var w = stuck[0]; return ['bad', NM[w] + ' מחכה, אבל אף אחד לא בקטע הקריטי. אם ' + NM[1 - w] + ' לא ינסה להיכנס, ' + NM[w] + ' יחכה לנצח. אין deadlock freedom.']; }
+    if (inCS.length === 1) return ['ok', NM[inCS[0]] + ' בקטע הקריטי' + (stuck.length ? ', ו-' + NM[1 - inCS[0]] + ' מחכה. זה בסדר.' : '.')];
+    return ['', 'בחרו איזה חוט מתקדם עכשיו.'];
+  }
+  function col(me) {
+    var c = me ? 'var(--exercise)' : 'var(--theory)';
+    var rows = L.lines.map(function (ln, i) {
+      return '<div class="tr-ln' + (pc[me] === i ? ' act' : '') + (i === L.cs ? ' cs' : '') + '"><span class="tr-src">' + show(ln[0], me).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span><span class="tr-mk">' + (pc[me] === i ? '<span class="tr-pid on" style="--pc:' + c + '">' + NM[me] + '</span>' : '') + '</span></div>';
+    }).join('');
+    return '<div class="ls-col"><div class="ls-h"><span class="tr-dot" style="--pc:' + c + '"></span>חוט ' + NM[me] + ' <span class="ls-me">me = ' + me + '</span></div><pre class="tr-pre"><code>' + rows + '</code></pre><button type="button" class="btn ls-step" data-me="' + me + '"' + (timer ? ' disabled' : '') + '>צעד של ' + NM[me] + '</button></div>';
+  }
+  function render() {
+    var st = status();
+    root.querySelector('.ls-cols').innerHTML = col(0) + col(1);
+    root.querySelector('.ls-vars').textContent = vars();
+    var sEl = root.querySelector('.ls-status'); sEl.className = 'ls-status ' + st[0]; sEl.textContent = st[1];
+    root.querySelector('.ls-log').innerHTML = log.length ? log.map(function (l, i) { return '<li><b style="color:' + (l.who ? 'var(--exercise)' : 'var(--theory)') + '">' + NM[l.who] + '</b> ' + (/[a-z]/i.test(l.txt) ? '<code>' + l.txt.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</code>' : l.txt) + (l.spin ? ' (התנאי מתקיים, ממשיך לחכות)' : '') + '</li>'; }).join('') : '<li class="ls-empty">עוד לא בוצע אף צעד.</li>';
+    var lg = root.querySelector('.ls-log'); lg.scrollTop = lg.scrollHeight;
+    root.querySelectorAll('.ls-pick .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.k === key); });
+    root.querySelector('.ls-bad').textContent = key === 'peterson' ? 'שניהם מנסים יחד' : 'הראו ריצה שמפילה';
+  }
+  root.className += ' trace';
+  root.innerHTML = '<div class="tr-head"><span class="tr-title">סימולטור מנעולים</span><div class="tr-vars ls-pick">' + Object.keys(LOCKS).map(function (k) { return '<button type="button" class="chip" data-k="' + k + '">' + LOCKS[k].name + '</button>'; }).join('') + '</div></div>' +
+    '<div class="ls-body"><div class="ls-cols"></div><div class="ls-side"><div class="tr-label">משתנים משותפים</div><div class="ls-vars mono"></div><div class="ls-status"></div><div class="tr-label">מה קרה עד עכשיו</div><ol class="ls-log"></ol></div></div>' +
+    '<div class="tr-note ls-note"></div><div class="tr-ctrl"><button type="button" class="ghost ls-reset">מההתחלה</button><button type="button" class="ls-bad">הראו ריצה שמפילה</button></div>';
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k) { key = b.dataset.k; reset(); root.querySelector('.ls-note').textContent = ''; }
+    else if (b.dataset.me) stepT(+b.dataset.me);
+    else if (b.classList.contains('ls-reset')) { reset(); root.querySelector('.ls-note').textContent = ''; }
+    else if (b.classList.contains('ls-bad')) {
+      reset(); var seq = L.bad.split(''), i = 0;
+      root.querySelector('.ls-note').textContent = L.badNote;
+      var tick = function () { if (i >= seq.length) { stop(); render(); return; } stepT(seq[i++] === 'A' ? 0 : 1); };
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { while (i < seq.length) tick(); }
+      else { timer = setInterval(tick, 550); render(); }
+    }
+  });
+  reset();
+})();
+</script>
+
+<script id="gloss2">
+/* ===== glossary tooltips =====
+   Hovering (or tapping) a course term shows a short definition.
+   Only the first occurrence of each term in every section (h2) is marked, so the text stays calm.
+   One floating tip on <body> (position:fixed), clamped to the viewport. */
+(function () {
+  const DEFS = [
+    // [definition, ...term variants]   — Hebrew variants may take prefixes ו/ה/ב/ל/כ/מ/ש
+    // --- מבוא ומצבי מעבד
+    ['Central Processing Unit — המעבד: מריץ את הפקודות של התהליכים, אחת אחרי השנייה.', 'CPU'],
+    ['Random Access Memory — הזיכרון הראשי (הפיזי) של המחשב. מהיר, אבל נמחק כשהמחשב כבוי.', 'RAM'],
+    ['Input/Output — קלט ופלט: גישה לדיסק, למקלדת, לרשת וכו׳. איטי מאוד ביחס למעבד.', 'I/O'],
+    ['Kernel — הגרעין של מערכת ההפעלה: רץ ב-kernel mode ומנהל את החומרה, הזיכרון והתהליכים.', 'kernel', 'Kernel', 'קרנל'],
+    ['מצב מעבד עם הרשאות מלאות: אפשר לגשת לחומרה ולבצע פקודות מוגנות. רק הקרנל רץ בו.', 'kernel mode', 'Kernel mode', 'Kernel Mode'],
+    ['מצב מעבד מוגבל: אין גישה ישירה לחומרה. פעולה רגישה דורשת קריאת מערכת.', 'user mode', 'User mode', 'User Mode'],
+    ['קריאת מערכת — בקשה של תהליך מהקרנל לבצע פעולה מוגנת (למשל read או fork). המעבר לקרנל נעשה בפקודת trap.', 'system call', 'syscall', 'System call', 'קריאת מערכת', 'קריאות מערכת', 'קריאות המערכת'],
+    ['פקודה שמעבירה את המעבד ל-kernel mode וקופצת לקוד קרנל שנקבע מראש (לפי טבלת ה-trap). כך מתבצעת קריאת מערכת.', 'trap', 'Trap'],
+    ['החזרה מהקרנל לתהליך: משחזרת את הרגיסטרים ומחזירה את המעבד ל-user mode.', 'return-from-trap'],
+    ['פסיקה — אות מהחומרה (טיימר, דיסק, מקלדת) שעוצר את מה שרץ ומעביר את השליטה לקרנל.', 'interrupt', 'Interrupt', 'פסיקה', 'פסיקות', 'פסיקת טיימר'],
+    ['התהליך רץ ישירות על המעבד (מהיר), אבל עם שתי הגבלות: user mode, ופסיקת טיימר שמחזירה את השליטה לקרנל.', 'Limited Direct Execution'],
+    ['החלפת הקשר — שמירת המצב של התהליך הנוכחי (רגיסטרים) ב-PCB שלו, וטעינת המצב של תהליך אחר כדי להריץ אותו.', 'context switch', 'Context Switch', 'Context switch', 'החלפת הקשר', 'החלפות הקשר'],
+    // --- תהליכים
+    ['תהליך — תוכנית בזמן ריצה: עם מרחב כתובות, רגיסטרים וקבצים פתוחים משלו.', 'Process'],
+    ['Process Control Block — המבנה שבו הקרנל שומר את כל המידע על תהליך: מצב, PID, רגיסטרים שמורים, קבצים פתוחים.', 'PCB'],
+    ['Process ID — מספר מזהה ייחודי של תהליך.', 'PID'],
+    ['יוצר תהליך בן שהוא העתק של ההורה. מחזיר 0 לבן ואת ה-PID של הבן להורה; בכישלון מחזיר מספר שלילי.', 'fork', 'fork()'],
+    ['מחליף את התוכנית שרצה בתהליך בתוכנית חדשה. ה-PID נשאר. אם הצליח – לא חוזר.', 'exec', 'execvp', 'exec()', 'execvp()'],
+    ['ההורה מחכה שבן יסתיים ואוסף את סטטוס היציאה שלו (כך הבן לא נשאר זומבי). אם אין בנים – מחזיר מיד מספר שלילי.', 'wait', 'waitpid', 'wait()', 'waitpid()'],
+    ['מסיים את התהליך עם קוד יציאה, שההורה יכול לקבל ב-wait.', 'exit', 'exit()'],
+    ['זומבי — תהליך שהסתיים, אבל ההורה עוד לא אסף אותו ב-wait. נשארת ממנו רק רשומה בטבלת התהליכים.', 'zombie', 'Zombie', 'זומבי', 'זומבים'],
+    ['יתום — תהליך שההורה שלו הסתיים לפניו. init מאמץ אותו, ויאסוף אותו כשיסתיים.', 'orphan', 'יתום', 'יתומים'],
+    ['התהליך הראשון במערכת (PID 1). מאמץ יתומים ואוסף אותם.', 'init'],
+    ['תהליך שרץ ברקע, בלי טרמינל, ומספק שירות (למשל שרת).', 'daemon'],
+    ['תוכנית שקוראת פקודות מהמשתמש ומריצה אותן – בעזרת fork, exec ו-wait.', 'shell', 'Shell'],
+    ['מצב של תהליך: מוכן לרוץ, ומחכה שהמתזמן ייתן לו את המעבד.', 'Ready'],
+    ['מצב של תהליך: רץ עכשיו על המעבד.', 'Running'],
+    ['מצב של תהליך: מחכה לאירוע (למשל סיום I/O) ולא יכול לרוץ עד שיקרה.', 'Blocked'],
+    // --- תזמון
+    ['מתזמן — החלק בקרנל שמחליט איזה תהליך ירוץ עכשיו על המעבד.', 'scheduler', 'מתזמן', 'המתזמן'],
+    ['First In First Out — מי שהגיע ראשון מטופל ראשון. בתזמון: לפי סדר ההגעה, כל עבודה עד הסוף. בהחלפת דפים: מפנים את הדף שנטען הכי מוקדם.', 'FIFO'],
+    ['First Come First Served — שם נוסף ל-FIFO בתזמון: מריצים לפי סדר ההגעה, כל עבודה עד הסוף.', 'FCFS'],
+    ['Shortest Job First — מריצים קודם את העבודה הקצרה ביותר מבין אלה שכבר הגיעו. לא מפקיע.', 'SJF'],
+    ['Shortest Remaining Time First — כמו SJF, אבל מפקיע: כשמגיעה עבודה שנשאר לה פחות זמן, היא מקבלת את המעבד.', 'SRTF', 'STCF'],
+    ['Round Robin — כל עבודה רצה quantum אחד ועוברת לסוף התור. זמן תגובה טוב, turnaround גרוע.', 'Round Robin', 'RR'],
+    ['Multi-Level Feedback Queue — כמה תורים בעדיפויות שונות. עבודה שמנצלת quantum שלם יורדת בעדיפות, וכל פרק זמן מעלים את כולן למעלה (boost) כדי למנוע הרעבה.', 'MLFQ'],
+    ['פרק הזמן שתהליך רץ לפני שהמתזמן מחליף אותו (ב-RR וב-MLFQ). נקרא גם time slice.', 'quantum', 'time slice', 'קוונטום'],
+    ['הזמן מהגעת העבודה ועד שהיא מסתיימת: T_completion − T_arrival.', 'Turnaround', 'turnaround'],
+    ['הזמן מהגעת העבודה ועד שהיא רצה בפעם הראשונה: T_firstrun − T_arrival.', 'Response', 'response time'],
+    ['מפקיע — אלגוריתם שיכול לעצור עבודה באמצע ולתת את המעבד לעבודה אחרת.', 'preemptive', 'מפקיע'],
+    ['הרעבה — עבודה שמחכה בלי סוף, כי תמיד יש עבודה אחרת שקודמת לה.', 'starvation', 'הרעבה'],
+    ['תרשים זמנים: איזו עבודה רצה על המעבד בכל רגע.', 'Gantt'],
+    // --- סיגנלים
+    ['סיגנל — הודעה אסינכרונית לתהליך על אירוע. התהליך מגיב לפי ה-handler שרשם, או לפי ברירת המחדל.', 'signal', 'סיגנל', 'סיגנלים'],
+    ['פונקציה שהתהליך רושם (ב-signal או ב-sigaction) כדי לטפל בסיגנל מסוים.', 'handler'],
+    ['נשלח להורה כשבן שלו מסתיים (או נעצר). ברירת המחדל: התעלמות.', 'SIGCHLD'],
+    ['הורג את התהליך מיד. אי אפשר לתפוס, לחסום או להתעלם ממנו.', 'SIGKILL'],
+    ['נשלח כשלוחצים Ctrl+C בטרמינל. ברירת המחדל: סיום התהליך.', 'SIGINT'],
+    ['משהה את התהליך (עד SIGCONT). אי אפשר לתפוס או להתעלם ממנו.', 'SIGSTOP'],
+    ['קריאת מערכת שרושמת handler לסיגנל, עם שליטה מלאה (מסכה ודגלים).', 'sigaction'],
+    ['שליחת סיגנל לתהליך – לא בהכרח כדי להרוג אותו.', 'kill'],
+    // --- הפניות וצינורות
+    ['File Descriptor — מספר שמייצג קובץ פתוח בתהליך: אינדקס בטבלת הקבצים הפתוחים שלו. 0 = stdin, 1 = stdout, 2 = stderr.', 'fd', 'FD', 'file descriptor', 'descriptors'],
+    ['קלט סטנדרטי – fd 0. כברירת מחדל: המקלדת.', 'stdin'],
+    ['פלט סטנדרטי – fd 1. כברירת מחדל: הטרמינל.', 'stdout'],
+    ['פלט שגיאות – fd 2. כברירת מחדל: הטרמינל. בלי חוצץ.', 'stderr'],
+    ['dup2(oldfd, newfd) — סוגר את newfd (אם פתוח) וגורם לו להצביע לאותו קובץ כמו oldfd. כך עושים הפניה.', 'dup2', 'dup2()'],
+    ['יוצר עותק של fd, במספר הפנוי הנמוך ביותר.', 'dup', 'dup()'],
+    ['צינור — ערוץ חד-כיווני בין תהליכים, עם fd לקריאה ו-fd לכתיבה. read חוסם כשאין נתונים, ומחזיר 0 (EOF) רק כשכל צדי הכתיבה סגורים.', 'pipe', 'pipe()', 'צינור', 'צינורות'],
+    ['End Of File — read מחזיר 0: אין יותר מה לקרוא.', 'EOF'],
+    ['חוצץ — printf כותב קודם לחוצץ בזיכרון של התהליך. לטרמינל הוא נשפך בכל ירידת שורה; לקובץ או ל-pipe רק כשהוא מתמלא. fork משכפל גם את החוצץ.', 'buffer', 'חוצץ'],
+    ['קובע איך יעבוד החוצץ של stream. setbuf(stdout, NULL) מבטל אותו – כל printf נכתב מיד.', 'setbuf'],
+    ['מזיז את מיקום הקריאה/הכתיבה בקובץ פתוח.', 'lseek'],
+    // --- זיכרון וירטואלי
+    ['זיכרון וירטואלי — לכל תהליך נראה שיש לו מרחב כתובות פרטי ורציף משלו; החומרה והקרנל מתרגמים כל כתובת וירטואלית לפיזית.', 'VM', 'virtual memory', 'זיכרון וירטואלי'],
+    ['מרחב כתובות — כל הכתובות שתהליך רואה: קוד, נתונים, ערימה ומחסנית.', 'address space', 'מרחב כתובות', 'מרחב הכתובות'],
+    ['Memory Management Unit — רכיב חומרה שמתרגם כל כתובת וירטואלית לכתובת פיזית.', 'MMU'],
+    ['לכל תהליך רגיסטר base שמוסיפים לכל כתובת, ורגיסטר bounds שבודק שהכתובת בתחום.', 'Base and Bounds'],
+    ['חלוקת מרחב הכתובות לסגמנטים (קוד, ערימה, מחסנית), לכל אחד base ו-bounds משלו.', 'Segmentation', 'סגמנטציה'],
+    ['מקום פנוי שמפוזר בחורים קטנים בין הקצאות: בסך הכל יש מספיק, אבל אין רצף גדול מספיק.', 'External fragmentation', 'external fragmentation'],
+    ['מקום מבוזבז בתוך יחידה שהוקצתה (למשל סוף דף שלא נוצל).', 'Internal fragmentation', 'internal fragmentation'],
+    ['חלוקת הזיכרון הווירטואלי לדפים בגודל קבוע, והפיזי למסגרות באותו גודל. כל דף יכול לשבת בכל מסגרת.', 'Paging'],
+    ['דף — יחידה בגודל קבוע של הזיכרון הווירטואלי.', 'page', 'Page'],
+    ['מסגרת — יחידה של הזיכרון הפיזי, בגודל של דף.', 'frame', 'frames', 'מסגרת', 'מסגרות'],
+    ['טבלת דפים — טבלה (לכל תהליך) שממפה כל מספר דף וירטואלי (VPN) למספר מסגרת (PFN).', 'page table', 'Page table', 'טבלת דפים', 'טבלת הדפים', 'טבלאות דפים'],
+    ['Page Table Entry — כניסה בטבלת הדפים: ה-PFN, וביטים כמו valid, present, dirty והרשאות.', 'PTE'],
+    // --- מקביליות
+    ['חוט — מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים, מזהה ומחסנית משלו; הזיכרון, הקבצים וה-PID משותפים לכל החוטים בתהליך.', 'thread', 'threads', 'Thread', 'חוט', 'חוטים', 'החוט', 'החוטים'],
+    ['Thread Control Block — המבנה שבו הקרנל שומר את המידע על חוט (רגיסטרים, מצב, מזהה). רשימת ה-TCB-ים נמצאת בתוך ה-PCB של התהליך.', 'TCB'],
+    ['יוצר חוט חדש באותו תהליך. מקבל מצביע שאליו נכתב מזהה החוט, attributes (אצלנו NULL), פונקציה מסוג void* f(void*) וארגומנט.', 'pthread_create', 'pthread_create()'],
+    ['מחכה שחוט מסוים יסתיים ואוסף אותו. מותר פעם אחת לכל חוט, ורק חוט אחד יכול לעשות את זה.', 'pthread_join', 'pthread_join()'],
+    ['מצב שבו הנכונות של התוצאה תלויה בתזמון: בסדר שבו המתזמן מריץ את החוטים.', 'race condition', 'Race condition', 'race'],
+    ['קטע קריטי — קוד שניגש למשאב משותף, כשלפחות חוט אחד משנה אותו. רק חוט אחד מותר בו בכל רגע.', 'critical section', 'Critical section', 'קטע קריטי', 'קטע הקריטי', 'הקטע הקריטי', 'קטעים קריטיים'],
+    ['מניעה הדדית — לכל היותר חוט אחד בקטע הקריטי בכל רגע. התכונה הראשונה (וחובה) של מנעול.', 'mutual exclusion', 'Mutual exclusion', 'מניעה הדדית'],
+    ['אם מישהו מנסה לתפוס את המנעול, מישהו מצליח. תכונה שנייה (וחובה) של מנעול.', 'deadlock freedom', 'Deadlock freedom'],
+    ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
+    ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
+    ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['compare-and-set — פקודה אטומית: כותבת ערך חדש רק אם הערך הנוכחי שווה לערך הצפוי, ותמיד מחזירה את הערך הקודם (בחלק מהמבחנים: בוליאני, האם נכתב).', 'CAS', 'compare-and-set', 'compare-and-swap'],
+    ['fetch-and-add — פקודה אטומית שמגדילה ב-1 ומחזירה את הערך הקודם.', 'fetch-and-add', 'Fetch-and-add', 'F&A'],
+    ['מנעול שבו כל חוט לוקח מספר עם fetch-and-add ומחכה עד ש-turn מגיע למספר שלו. מקיים את שלוש התכונות.', 'ticket lock', 'Ticket lock'],
+    ['קריאת מערכת שמוותרת על שארית ה-quantum, כדי לא לשרוף את המעבד בהמתנה.', 'yield'],
+    ['מנגנון של Linux: החוט הולך לישון עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול.', 'futex'],
+    ['test-and-test-and-set — מנסים TAS, ואם נכשלו מסתחררים על קריאה מה-cache עד שהמנעול נראה פנוי.', 'TTAS', 'test-and-test-and-set'],
+    ['מנעול תור של Anderson: מערך עם תא לכל חוט, וכל חוט מסתחרר רק על התא שלו. מערך קטן ממספר החוטים שובר אותו.', 'ALock', 'Anderson'],
+    ['שמירה על עותקים עקביים של אותו נתון ב-cache של כמה מעבדים: לפני כתיבה שולחים invalidate, וכולם זורקים את העותק שלהם.', 'cache coherence', 'invalidate'],
+    ['מנעול שמאפשר כמה קוראים יחד, או כותב אחד לבד.', 'מנעול קוראים-כותבים', 'קוראים-כותבים', 'readers-writers'],
+    ['משתנה תנאי — אובייקט סנכרון לקביעת סדר בין חוטים: wait (משחרר את המנעול ונרדם בבת אחת), signal (מעיר אחד), broadcast (מעיר את כולם).', 'condition variable', 'משתנה תנאי', 'משתני תנאי', 'CV'],
+    ['signal שנשלח כשאף חוט לא מחכה בתור הולך לאיבוד: ל-CV אין זיכרון.', 'lost signal'],
+    ['בעיית יצרן-צרכן עם מקום מוגבל (MAX). פותרים עם שני משתני תנאי: full ו-empty.', 'bounded buffer'],
+    ['אובייקט סנכרון כללי עם מונה ושתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.', 'semaphore', 'סמפור', 'סמפורים'],
+    ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
+    ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
+    ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
+    ['Virtual Page Number — הביטים העליונים של הכתובת הווירטואלית: מספר הדף.', 'VPN'],
+    ['Physical Frame Number — מספר המסגרת בזיכרון הפיזי.', 'PFN'],
+    ['היסט — הביטים התחתונים של הכתובת: המיקום בתוך הדף. לא משתנה בתרגום.', 'offset', 'היסט'],
+    ['האם הדף שייך בכלל למרחב הכתובות של התהליך. גישה לדף לא valid – segmentation fault.', 'valid'],
+    ['האם הדף נמצא עכשיו בזיכרון הפיזי (ולא ב-swap). גישה לדף לא present – page fault.', 'Present', 'present'],
+    ['האם הדף שונה מאז שנטען. דף dirty צריך לכתוב לדיסק לפני שמפנים אותו.', 'Dirty', 'dirty'],
+    ['Translation Lookaside Buffer — מטמון חומרה קטן של תרגומים אחרונים (VPN ← PFN). חוסך גישה לטבלת הדפים.', 'TLB'],
+    ['Address Space ID — מזהה תהליך בכל כניסה ב-TLB, כדי שלא צריך לרוקן את ה-TLB בכל החלפת הקשר.', 'ASID'],
+    ['הרמה העליונה בטבלה היררכית: מצביעה לדפים של טבלת הדפים. מקצים רק דפי טבלה שבשימוש.', 'Page Directory', 'PD'],
+    ['Page Directory Entry — כניסה ב-page directory: מצביעה לדף אחד של טבלת הדפים.', 'PDE'],
+    ['גישה לדף שלא נמצא בזיכרון (present = 0). הקרנל מביא אותו מה-swap, ואז מריץ שוב את הפקודה.', 'Page Fault', 'page fault', 'page faults'],
+    ['אזור בדיסק שאליו מפנים דפים כשאין מקום בזיכרון הפיזי.', 'swap', 'Swap', 'Swapping', 'swapping'],
+    ['האלגוריתם האופטימלי: מפנה את הדף שישמש הכי רחוק בעתיד. אי אפשר לממש אותו – משמש להשוואה.', 'OPT'],
+    ['Least Recently Used — מפנה את הדף שלא השתמשו בו הכי הרבה זמן.', 'LRU'],
+    ['קירוב ל-LRU: מחוג עובר על הדפים במעגל. דף עם ביט שימוש 1 מקבל הזדמנות שנייה (הביט מתאפס); דף עם 0 מפונה.', 'Clock'],
+    ['אנומליית Belady — ב-FIFO, הוספת מסגרות יכולה דווקא להגדיל את מספר ה-page faults.', 'Belady'],
+    ['אחרי fork, ההורה והבן חולקים את אותן מסגרות לקריאה בלבד. רק כשאחד מהם כותב לדף – מעתיקים אותו.', 'Copy-on-Write', 'copy-on-write'],
+    ['ערימה — אזור להקצאות דינמיות (malloc). גדל לכיוון הכתובות הגבוהות – לכיוון המחסנית.', 'Heap', 'heap', 'ערימה'],
+    ['מחסנית — אזור למשתנים מקומיים ולקריאות לפונקציות. גדל לכיוון הכתובות הנמוכות – לכיוון הערימה.', 'Stack', 'stack', 'מחסנית'],
+    ['הקוד של התוכנית. לקריאה ולהרצה בלבד, ולכן אפשר לשתף אותו בין תהליכים.', 'Text'],
+    ['החלק במערכת ההפעלה שטוען את הקובץ הבינארי לזיכרון ומכין את התהליך לריצה.', 'loader'],
+    // --- סביבת העבודה
+    ['תוכנה שמריצה מכונות וירטואליות – מחשב שלם בתוך המחשב שלך.', 'VirtualBox'],
+    ['כלי שמקים מכונה וירטואלית מוגדרת מראש, מתוך קובץ הגדרות אחד.', 'Vagrant'],
+    ['משנה את ההרשאות של קובץ (קריאה, כתיבה, הרצה).', 'chmod'],
+  ];
+
+  const HEBR = /[֐-׿]/;
+  const GLOSSARY = {}, KEY = {};
+  DEFS.forEach((row, k) => { for (let i = 1; i < row.length; i++) { GLOSSARY[row[i]] = row[0]; KEY[row[i]] = k; } });
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const EN = Object.keys(GLOSSARY).filter(t => !HEBR.test(t)).sort((a, b) => b.length - a.length);
+  const HE = Object.keys(GLOSSARY).filter(t => HEBR.test(t)).sort((a, b) => b.length - a.length);
+  // English: whole word. Hebrew: optional one/two-letter prefix (ו ה ב ל כ מ ש) kept outside the mark.
+  const RE = new RegExp('(?<![A-Za-z0-9_])(' + EN.map(esc).join('|') + ')(?![A-Za-z0-9_])' +
+                        '|(?<![א-ת])([ובלכמהש]{0,2})(' + HE.map(esc).join('|') + ')(?![א-ת])', 'g');
+
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'PRE', 'TEXTAREA', 'A', 'BUTTON', 'H1', 'H2', 'H3', 'NAV', 'SVG', 'INPUT', 'SELECT', 'LABEL', 'OPTION', 'TH']);
+  function skipped(el) {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      if (SKIP_TAGS.has(n.tagName.toUpperCase())) return true;
+      if (n.classList && (n.classList.contains('gloss') || n.classList.contains('box-title') || n.classList.contains('pager') || n.classList.contains('sim') || n.classList.contains('drill'))) return true;
+    }
+    return false;
+  }
+
+  let tip = null, arrow = null, current = null, pinned = false;
+  function ensureTip() {
+    if (tip) return;
+    tip = document.createElement('div'); tip.id = 'gloss-tip'; tip.setAttribute('role', 'tooltip');
+    arrow = document.createElement('div'); arrow.className = 'arrow';
+    tip.appendChild(arrow); document.body.appendChild(tip);
+  }
+  function setContent(span) {
+    while (tip.childNodes.length > 1) tip.removeChild(tip.firstChild);
+    const text = span.getAttribute('data-tip') || '';
+    const head = document.createElement('b'); head.textContent = span.getAttribute('data-term');
+    head.dir = HEBR.test(head.textContent) ? 'rtl' : 'ltr';
+    const sep = text.indexOf(' — ');
+    const body = document.createElement('span');
+    if (sep > 0 && !HEBR.test(text.slice(0, sep))) {
+      const bdi = document.createElement('bdi'); bdi.dir = 'ltr'; bdi.textContent = text.slice(0, sep);
+      body.appendChild(bdi); body.appendChild(document.createTextNode(text.slice(sep)));
+    } else body.textContent = sep > 0 ? text.slice(sep + 3) : text;   // a Hebrew name before the dash repeats the heading
+    tip.insertBefore(body, tip.firstChild); tip.insertBefore(head, tip.firstChild);
+  }
+  function show(span) {
+    ensureTip(); current = span; setContent(span);
+    tip.classList.remove('above', 'below'); tip.classList.add('show');
+    const r = span.getBoundingClientRect(), vw = window.innerWidth, margin = 8, gap = 9;
+    tip.style.maxWidth = Math.min(340, vw - 2 * margin) + 'px';
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const rb = (function(){var m=document.querySelector('.mta-menu'),q=m&&m.getBoundingClientRect();return q&&q.width&&q.left>r.right?Math.min(q.left,vw):vw})();
+    let left = Math.max(margin, Math.min(r.left + r.width / 2 - tw / 2, rb - tw - margin));
+    let top = r.top - th - gap;
+    if (top < margin) { top = r.bottom + gap; tip.classList.add('below'); } else tip.classList.add('above');
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    arrow.style.left = Math.max(10, Math.min(r.left + r.width / 2 - left - 6, tw - 22)) + 'px';
+  }
+  function hide() { current = null; if (tip) tip.classList.remove('show'); }
+  function mark(el, term) {
+    el.classList.add('gloss'); el.setAttribute('data-tip', GLOSSARY[term]); el.setAttribute('data-term', term);
+    el.tabIndex = 0;
+  }
+
+  function run() {
+    const root = document.querySelector('main') || document.body;
+    const h2s = [...root.querySelectorAll('h2')];
+    let hi = 0, seen = new Set();
+    const section = node => { while (hi < h2s.length && (h2s[hi].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) { hi++; seen = new Set(); } };
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) return SKIP_TAGS.has(n.tagName.toUpperCase()) || skipped(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    const jobs = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      section(n);
+      if (n.nodeType === 1) {
+        // <code>fork</code> – the whole element is a term
+        if (n.tagName === 'CODE') {
+          const t = n.textContent.trim();
+          if (GLOSSARY[t] !== undefined && !seen.has(KEY[t])) { seen.add(KEY[t]); jobs.push(['el', n, t]); }
+        }
+        continue;
+      }
+      if (n.parentElement && n.parentElement.closest('code, .fline')) continue;
+      const text = n.nodeValue, hits = [];
+      RE.lastIndex = 0; let m;
+      while ((m = RE.exec(text)) !== null) {
+        const term = m[1] || m[3], pre = m[1] ? '' : m[2];
+        if (seen.has(KEY[term])) continue;
+        seen.add(KEY[term]); hits.push([m.index + pre.length, term]);
+      }
+      if (hits.length) jobs.push(['txt', n, hits]);
+    }
+    for (const [kind, n, x] of jobs) {
+      if (kind === 'el') { mark(n, x); continue; }
+      const text = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;
+      for (const [i, term] of x) {
+        if (i > last) frag.appendChild(document.createTextNode(text.slice(last, i)));
+        const s = document.createElement('span'); s.textContent = term; mark(s, term);
+        frag.appendChild(s); last = i + term.length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    }
+    document.addEventListener('mouseover', e => {
+      const g = e.target.closest && e.target.closest('.gloss');
+      if (g && g !== current) { show(g); pinned = false; } else if (!g && current && !pinned) hide();
+    });
+    document.addEventListener('click', e => {
+      const g = e.target.closest && e.target.closest('.gloss');
+      // a click pins the tip (a tap on a phone also fires mouseover first); a second click on the same term closes it
+      if (g) { if (g === current && pinned && tip.classList.contains('show')) { hide(); pinned = false; } else { show(g); pinned = true; } }
+      else { hide(); pinned = false; }
+    });
+    let pointer = false;   // keyboard focus shows the tip; a click/tap is handled by the click toggle above
+    document.addEventListener('pointerdown', () => { pointer = true; setTimeout(() => pointer = false, 400); });
+    document.addEventListener('focusin', e => { if (!pointer && e.target.classList && e.target.classList.contains('gloss')) show(e.target); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('resize', hide);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+</script>
+</body>
+</html>
+
+</body>
+</html>

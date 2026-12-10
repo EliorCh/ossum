@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>זיכרון וירטואלי · מערכות הפעלה</title>
+<title>למה זיכרון וירטואלי, Base and Bounds ו-Segmentation · מערכות הפעלה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -425,6 +425,29 @@ code.gloss{border-bottom-style:dashed}
 @media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
 @media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
 </style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -443,27 +466,40 @@ code.gloss{border-bottom-style:dashed}
   <a class="sec" href="#vm-bb" data-id="vm-bb">Base and Bounds</a>
   <a class="sec" href="#vm-seg" data-id="vm-seg">Segmentation</a>
   <a class="sec" href="#vm-free" data-id="vm-free">ניהול מקום פנוי</a>
-  <a class="sec" href="#vm-paging" data-id="vm-paging">Paging</a>
-  <a class="sec" href="#vm-trans" data-id="vm-trans">תרגום כתובת</a>
-  <a class="sec" href="#vm-tlb" data-id="vm-tlb">טבלת דפים ו-TLB</a>
-  <a class="sec" href="#vm-ml" data-id="vm-ml">טבלה רב-שלבית</a>
-  <a class="sec" href="#vm-size" data-id="vm-size">חישובי גדלים</a>
-  <a class="sec" href="#vm-swap" data-id="vm-swap">Swapping ו-Page Fault</a>
-  <a class="sec" href="#vm-repl" data-id="vm-repl">מדיניות החלפת דפים</a>
+  <a class="sec" href="paging.html#vm-paging" data-id="vm-paging">Paging</a>
+  <a class="sec" href="paging.html#vm-trans" data-id="vm-trans">תרגום כתובת</a>
+  <a class="sec" href="tlb.html#vm-tlb" data-id="vm-tlb">טבלת דפים ו-TLB</a>
+  <a class="sec" href="tlb.html#vm-ml" data-id="vm-ml">טבלה רב-שלבית</a>
+  <a class="sec" href="vmsize.html#vm-size" data-id="vm-size">חישובי גדלים</a>
+  <a class="sec" href="swap.html#vm-swap" data-id="vm-swap">Swapping ו-Page Fault</a>
+  <a class="sec" href="replace.html#vm-repl" data-id="vm-repl">מדיניות החלפת דפים</a>
   <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
+<script>(function(){var M={"vm-paging": "paging", "vm-trans": "paging", "vm-tlb": "tlb", "vm-ml": "tlb", "vm-size": "vmsize", "vm-swap": "swap", "pfa": "swap", "pfb": "swap", "vm-repl": "replace", "vm-work": "replace"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Chapter 7 · Virtual Memory</div>
-  <h1>זיכרון וירטואלי</h1>
-  <p class="hook">איך עשרה תהליכים, שכל אחד "חושב" שיש לו <bdi dir="ltr">4GB</bdi>, רצים על מחשב עם הרבה פחות זיכרון. רוב שאלות החישוב במבחן באות מכאן: תרגום כתובת, גודל טבלת דפים, ומדיניות החלפה.</p>
+  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 1 מתוך 6</div>
+  <h1>למה זיכרון וירטואלי, <bdi dir="ltr">Base and Bounds</bdi> ו-<bdi dir="ltr">Segmentation</bdi></h1>
+  <p class="hook">איך עשרה תהליכים, שכל אחד "חושב" שיש לו <bdi dir="ltr">4GB</bdi>, רצים על מחשב עם הרבה פחות זיכרון. בעמוד הזה: למה צריך כתובות וירטואליות, ושני הפתרונות הראשונים: <bdi dir="ltr">base and bounds</bdi> ו-<bdi dir="ltr">segmentation</bdi>.</p>
+  <nav class="subnav" aria-label="חלקי הפרק"><a href="vmem.html" class="here">7.1 · למה זיכרון וירטואלי, ו-segmentation</a><a href="paging.html">7.2 · Paging ותרגום כתובת</a><a href="tlb.html">7.3 · TLB וטבלה רב-שלבית</a><a href="vmsize.html">7.4 · חישובי גדלים</a><a href="swap.html">7.5 · Swapping ו-page fault</a><a href="replace.html">7.6 · מדיניות החלפת דפים</a></nav>
 </div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt>מרחב כתובות</dt><dd>הזיכרון כפי שהתהליך רואה אותו: קוד, נתונים, ערימה ומחסנית, החל מכתובת 0.</dd>
+<dt>כתובת וירטואלית</dt><dd>כתובת שהתהליך משתמש בה. היא מתורגמת לכתובת פיזית ב-<bdi dir="ltr">RAM</bdi> בכל גישה.</dd>
+<dt><bdi dir="ltr">MMU</bdi></dt><dd>רכיב חומרה שמתרגם כל כתובת וירטואלית לכתובת פיזית.</dd>
+<dt><bdi dir="ltr">Base and bounds</bdi></dt><dd>שני אוגרים ב-<bdi dir="ltr">MMU</bdi>: הכתובת הפיזית היא הכתובת הווירטואלית ועוד <bdi dir="ltr">base</bdi>, ובתנאי שהיא קטנה מ-<bdi dir="ltr">bounds</bdi>.</dd>
+<dt><bdi dir="ltr">Segmentation</bdi></dt><dd>זוג <bdi dir="ltr">base</bdi> ו-<bdi dir="ltr">size</bdi> נפרד לכל סגמנט (קוד, ערימה, מחסנית), כך שהרווח ביניהם לא תופס זיכרון.</dd>
+<dt><bdi dir="ltr">External fragmentation</bdi></dt><dd>חורים קטנים בין יחידות בגודל משתנה, שאי אפשר לנצל גם כשסך הזיכרון הפנוי מספיק.</dd>
+<dt><bdi dir="ltr">Free list</bdi></dt><dd>רשימה של חתיכות הזיכרון הפנויות, שנשמרת בתוך החתיכות הפנויות עצמן.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 5 · בוחן 1</summary><p>החומר מבוסס על הרצאה 5 (13.11). התרגיל „איפה נמצא כל דבר?” הוא החימום משקף 2, ותרחיש ה-<bdi dir="ltr">free list</bdi> הוא משקף 18. רוב שאלות החישוב במבחן באות מפרק 7.</p></details>
+
 
 <h2 id="vm-why">למה צריך וירטואליזציה של הזיכרון</h2>
-<div class="box exercise"><div class="box-title">חימום (שקף 2) · איפה נמצא כל דבר?</div><div class="box-body">
+<div class="box exercise"><div class="box-title">חימום · איפה נמצא כל דבר?</div><div class="box-body">
 <pre><code class="language-c">int x;
 int main(int argc, char *argv[]) {
     int y;
@@ -586,696 +622,19 @@ int main(int argc, char *argv[]) {
 <div class="vmw" data-vm="freelist"></div>
 <p>בדפדוף (הפרק הבא) המסגרות הן בדיוק חתיכות כאלה – כולן בגודל קבוע – ולכן מערכת ההפעלה יכולה לנהל את המסגרות הפנויות עם <bdi dir="ltr">free list</bdi>: כל מסגרת פנויה מצביעה למסגרת הפנויה הבאה. הקצאה ושחרור של מסגרת פשוטים ומהירים.</p>
 
-<h2 id="vm-paging">Paging</h2>
-<p>מחלקים את מרחב הכתובות הווירטואלי ל<strong>דפים</strong> (<bdi dir="ltr">pages</bdi>) בגודל קבוע, ואת ה-<bdi dir="ltr">RAM</bdi> ל<strong>מסגרות</strong> (<bdi dir="ltr">frames</bdi>) באותו גודל בדיוק. כל דף וירטואלי יכול לשבת בכל מסגרת פנויה, ולא כל הדפים חייבים להיות ממופים.</p>
-<div class="box example"><div class="box-title">הדוגמה של שקף 20</div><div class="box-body">
-<p>מרחב כתובות <bdi dir="ltr">64KB</bdi>, דף ומסגרת <bdi dir="ltr">16KB</bdi>, ו-<bdi dir="ltr">128KB</bdi> של <bdi dir="ltr">RAM</bdi>:</p>
-<span class="fline">64KB / 16KB = 4 pages</span>
-<span class="fline">128KB / 16KB = 8 frames</span>
-</div></div>
-<figure>
-<svg viewBox="0 0 560 300" width="560" role="img" aria-label="מיפוי דפים של P1 ו-P2 למסגרות ב-RAM">
-  <g font-size="13" text-anchor="middle">
-    <text x="70" y="18" fill="var(--fg)" font-weight="700">P1</text>
-    <rect x="20" y="26" width="100" height="26" fill="var(--theory)"/><text x="70" y="44" fill="var(--surface)">Page 0</text>
-    <rect x="20" y="52" width="100" height="26" fill="var(--theory)"/><text x="70" y="70" fill="var(--surface)">Page 1</text>
-    <rect x="20" y="78" width="100" height="26" fill="var(--theory)"/><text x="70" y="96" fill="var(--surface)">Page 2</text>
-    <rect x="20" y="104" width="100" height="26" fill="var(--theory)"/><text x="70" y="122" fill="var(--surface)">Page 3</text>
-    <text x="70" y="168" fill="var(--fg)" font-weight="700">P2</text>
-    <rect x="20" y="176" width="100" height="26" fill="var(--sunk)" stroke="var(--line)"/><text x="70" y="194" fill="var(--muted)">Page 0 ✗</text>
-    <rect x="20" y="202" width="100" height="26" fill="var(--example)"/><text x="70" y="220" fill="var(--surface)">Page 1</text>
-    <rect x="20" y="228" width="100" height="26" fill="var(--sunk)" stroke="var(--line)"/><text x="70" y="246" fill="var(--muted)">Page 2 ✗</text>
-    <rect x="20" y="254" width="100" height="26" fill="var(--example)"/><text x="70" y="272" fill="var(--surface)">Page 3</text>
-    <text x="440" y="18" fill="var(--fg)" font-weight="700">RAM</text>
-  </g>
-  <g font-size="12" text-anchor="middle">
-    <rect x="380" y="26" width="120" height="30" fill="var(--warn)"/><text x="440" y="46" fill="var(--surface)">Kernel</text>
-    <rect x="380" y="56" width="120" height="30" fill="var(--example)"/><text x="440" y="76" fill="var(--surface)">P2 Page 3</text>
-    <rect x="380" y="86" width="120" height="30" fill="var(--theory)"/><text x="440" y="106" fill="var(--surface)">P1 Page 3</text>
-    <rect x="380" y="116" width="120" height="30" fill="var(--theory)"/><text x="440" y="136" fill="var(--surface)">P1 Page 0</text>
-    <rect x="380" y="146" width="120" height="30" fill="var(--example)"/><text x="440" y="166" fill="var(--surface)">P2 Page 1</text>
-    <rect x="380" y="176" width="120" height="30" fill="var(--theory)"/><text x="440" y="196" fill="var(--surface)">P1 Page 2</text>
-    <rect x="380" y="206" width="120" height="30" fill="var(--sunk)" stroke="var(--line)"/><text x="440" y="226" fill="var(--muted)">(free)</text>
-    <rect x="380" y="236" width="120" height="30" fill="var(--theory)"/><text x="440" y="256" fill="var(--surface)">P1 Page 1</text>
-  </g>
-  <g font-size="11" fill="var(--muted)" class="mono">
-    <text x="506" y="45">frame 0</text><text x="506" y="75">frame 1</text><text x="506" y="105">frame 2</text><text x="506" y="135">frame 3</text>
-    <text x="506" y="165">frame 4</text><text x="506" y="195">frame 5</text><text x="506" y="225">frame 6</text><text x="506" y="255">frame 7</text>
-  </g>
-  <g stroke-width="1.5" fill="none">
-    <path d="M120 39 C250 39 250 131 378 131" stroke="var(--theory)"/><path d="M120 65 C250 65 250 251 378 251" stroke="var(--theory)"/>
-    <path d="M120 91 C250 91 250 191 378 191" stroke="var(--theory)"/><path d="M120 117 C250 117 250 101 378 101" stroke="var(--theory)"/>
-    <path d="M120 215 C250 215 250 161 378 161" stroke="var(--example)"/><path d="M120 267 C250 267 250 71 378 71" stroke="var(--example)"/>
-  </g>
-</svg>
-<figcaption>טבלת הדפים של <bdi dir="ltr">P1</bdi>: 3, 7, 5, 2. של <bdi dir="ltr">P2</bdi>: ✗, 4, ✗, 1</figcaption>
-</figure>
 
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Copy-on-Write</bdi> – מה שמאחורי <bdi dir="ltr">fork</bdi></div><div class="box-body">
-<p>אחרי <code>fork()</code> לילד יש עותק של כל מרחב הכתובות. בפועל לא מעתיקים כלום: הטבלה של הילד מצביעה <strong>לאותן מסגרות</strong> של ההורה, והדפים מסומנים לקריאה בלבד. רק כשאחד מהם <strong>כותב</strong> לדף, מעתיקים את הדף הזה בלבד למסגרת חדשה. זה ה-<bdi dir="ltr">copy-on-write</bdi> שהזכרנו בפרק התהליכים.</p>
-</div></div>
-
-<h3>טבלת הדפים</h3>
-<p>את המיפוי צריך לשמור איפשהו. <strong>טבלת הדפים</strong> (<bdi dir="ltr">page table</bdi>) רושמת לכל דף וירטואלי באיזו מסגרת פיזית הוא נמצא. יש טבלה <strong>לכל תהליך</strong>, והיא נשמרת בזיכרון.</p>
-<div class="tbl"><table>
-<tr><th>תהליך</th><th class="num">דף 0</th><th class="num">דף 1</th><th class="num">דף 2</th><th class="num">דף 3</th></tr>
-<tr><td>P1</td><td class="num">3</td><td class="num">7</td><td class="num">5</td><td class="num">2</td></tr>
-<tr><td>P2</td><td class="num">✗</td><td class="num">4</td><td class="num">✗</td><td class="num">1</td></tr>
-<tr><td>P3</td><td class="num">8</td><td class="num">✗</td><td class="num">9</td><td class="num">11</td></tr>
-</table></div>
-<p>לדוגמה: דף 2 של <bdi dir="ltr">P1</bdi> נמצא במסגרת 5, ודף 0 של <bdi dir="ltr">P3</bdi> נמצא במסגרת 8.</p>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 5 (13.11)</div><div class="box-body"><ul><li>כלל לכל הקורס: מערכת ההפעלה אף פעם לא משכפלת קוד. כמה תהליכים שמריצים את אותה תוכנית ממופים לאותן מסגרות של הקוד.</li><li>הרשאות לפי אזור: בקוד מותר לקרוא ולהריץ, אבל לא לכתוב. בשאר האזורים מותר לקרוא ולכתוב, אבל לא להריץ.</li></ul></div></div>
-<h2 id="vm-trans">תרגום כתובת</h2>
-<div class="box theory"><div class="box-title">השיטה – תמיד אותם ארבעה צעדים</div><div class="box-body">
-<ol>
-<li><strong>כמה ביטים בכתובת הווירטואלית?</strong> לוג בבסיס 2 של גודל מרחב הכתובות.</li>
-<li><strong>כמה ביטים ל-<bdi dir="ltr">offset</bdi>?</strong> לוג בבסיס 2 של גודל הדף. השאר הם ה-<bdi dir="ltr">VPN</bdi> (<bdi dir="ltr">virtual page number</bdi>).</li>
-<li><strong>מחפשים את ה-<bdi dir="ltr">VPN</bdi> בטבלת הדפים</strong> ומקבלים <bdi dir="ltr">PFN</bdi> (<bdi dir="ltr">physical frame number</bdi>).</li>
-<li><strong>מרכיבים:</strong> ה-<bdi dir="ltr">PFN</bdi> בביטים הגבוהים, וה-<bdi dir="ltr">offset</bdi> <strong>מועתק כמו שהוא</strong> לביטים הנמוכים.</li>
-</ol>
-</div></div>
-<div class="box formula"><div class="box-title">בנוסחאות</div><div class="box-body">
-<span class="fline">VPN = VA / page size</span>
-<span class="fline">offset = VA mod page size</span>
-<span class="fline">PA = PFN × page size + offset</span>
-</div></div>
-
-<div class="box example"><div class="box-title">דוגמה מלאה (שקפים 27–28)</div><div class="box-body">
-<p>מרחב כתובות <bdi dir="ltr">64KB</bdi>, דף <bdi dir="ltr">16KB</bdi>, <bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">128KB</bdi>, טבלת הדפים של <bdi dir="ltr">P1</bdi> היא 3, 7, 5, 2. <bdi dir="ltr">P1</bdi> ניגש לכתובת <bdi dir="ltr">33K</bdi>.</p>
-<div class="tbl"><table>
-<tr><th>שלב</th><th>חישוב</th><th>תוצאה</th></tr>
-<tr><td>ביטים בכתובת</td><td class="mono">64KB = 2^16</td><td class="num">16</td></tr>
-<tr><td>ביטים ל-<bdi dir="ltr">offset</bdi></td><td class="mono">16KB = 2^14</td><td class="num">14</td></tr>
-<tr><td>ביטים ל-<bdi dir="ltr">VPN</bdi></td><td class="mono">16 − 14</td><td class="num">2 (4 דפים)</td></tr>
-<tr><td>הכתובת</td><td class="mono">33K = 33792</td><td class="mono">10|00010000000000</td></tr>
-<tr><td>VPN, offset</td><td class="mono">33792 = 2 × 16384 + 1024</td><td class="num">2, 1024</td></tr>
-<tr><td>PFN</td><td class="mono">PT[2]</td><td class="num">5</td></tr>
-<tr><td>ביטים לכתובת פיזית</td><td class="mono">128KB = 2^17</td><td class="num">17</td></tr>
-<tr><td>הכתובת הפיזית</td><td class="mono">5 × 16384 + 1024</td><td class="mono">82944 = 81K</td></tr>
-</table></div>
-<p>בביטים: <bdi dir="ltr">PFN</bdi> של 3 ביטים (101) ואחריו אותו <bdi dir="ltr">offset</bdi> בדיוק.</p>
-<span class="fline">101|00010000000000</span>
-</div></div>
-<p>במחשבון אפשר להריץ את כל הדוגמאות מהשקפים, או להכניס נתונים משלכם. הוא בודק גם מקרים שגויים: כתובת מחוץ לטווח, טבלה באורך לא נכון, או דף לא ממופה.</p>
-<div class="vmw" data-vm="translator"></div>
-<div class="box warn"><div class="box-title">שימו לב בשקף 29</div><div class="box-body">
-<p>ה-<bdi dir="ltr">RAM</bdi> הוא <bdi dir="ltr">192KB</bdi>, שזה לא חזקה של 2: יש 24 מסגרות. כדי לכתוב מספר עד 23 צריך 5 ביטים, ולכן הכתובת הפיזית היא בת 18 ביטים.</p>
-<span class="fline">⌈log₂ 24⌉ = 5</span>
-<span class="fline">5 + 13 = 18</span>
-</div></div>
-
-<div class="box theory"><div class="box-title">„המחשב תומך עד X GB” (מעבדה 4)</div><div class="box-body"><p>מספר הביטים בכתובת הפיזית נקבע לפי <strong>הזיכרון המקסימלי שהמחשב תומך בו</strong>, לא לפי מה שמותקן בו. אם מותקן פחות, חלק ממספרי המסגרת פשוט לא חוקיים. לפי המתרגל, זה ההבדל היחיד בין הצד הפיזי לצד הווירטואלי.</p><p>דוגמה: המחשב תומך עד <bdi dir="ltr">16GB</bdi>, מותקנים <bdi dir="ltr">8GB</bdi>, ודף של <bdi dir="ltr">4KB</bdi>.</p><span class="fline">PA bits = log2(16GB) = 34</span><span class="fline">PFN bits = 34 − 12 = 22</span><span class="fline">valid PFNs = 8GB / 16GB = 1/2</span><p>גם הדוגמה של <bdi dir="ltr">192KB</bdi> בשקף 29 היא מקרה כזה: 32 מספרי מסגרת אפשריים, ורק 24 מהם קיימים, כלומר 8 לא חוקיים. זיכרון פיזי הוא הגודל היחיד שלא חייב להיות חזקה של 2 („נכון אך ורק לזיכרון פיזי”).</p></div></div>
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 6 (17.11)</div><div class="box-body"><ul><li><strong>ה-<bdi dir="ltr">MMU</bdi> לא מחלק ולא כופל.</strong> הוא רק מפצל את הכתובת לביטים. זה הנימוק לכך שכל הגדלים הם חזקות של 2. האנלוגיה שלו: בבסיס עשרוני, לחלק ב-100 זה פשוט להוריד את שתי הספרות האחרונות.</li><li><strong>צריך לדעת להמיר מעשרוני לבינארי ובחזרה</strong>, ברמה בסיסית. המרצה אמר את זה במפורש.</li><li>במבחן לא יבקשו רק תרגום מכני: „המטרה היא להבין למה זה ככה”.</li><li>גישה לכתובת לא חוקית: במבחן מספיק לכתוב „שגיאת זיכרון”, בלי <bdi dir="ltr">segmentation fault</bdi>.</li></ul></div></div>
-
-<div class="box exercise"><div class="box-title">תרגול (שקף 30) · השלימו את הטבלה</div><div class="box-body">
-<div class="tbl"><table>
-<tr><th>גודל דף</th><th class="num">ביטים בכתובת</th><th class="num">offset</th><th class="num">VPN</th><th class="num">מספר דפים</th></tr>
-<tr><td class="num">16 bytes</td><td class="num">10</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-<tr><td class="num">1KB</td><td class="num">20</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-<tr><td class="num">1MB</td><td class="num">32</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-<tr><td class="num">512 bytes</td><td class="num">14</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-<tr><td class="num">4KB</td><td class="num">32</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
-</table></div>
-<details class="sol"><summary>פתרון</summary>
-<p><bdi dir="ltr">offset</bdi> = לוג של גודל הדף. <bdi dir="ltr">VPN</bdi> = מה שנשאר. מספר הדפים = 2 בחזקת ה-<bdi dir="ltr">VPN</bdi>.</p>
-<div class="tbl"><table>
-<tr><th>גודל דף</th><th class="num">ביטים בכתובת</th><th class="num">offset</th><th class="num">VPN</th><th class="num">מספר דפים</th></tr>
-<tr><td class="num">16 bytes</td><td class="num">10</td><td class="num">4</td><td class="num">6</td><td class="num">64</td></tr>
-<tr><td class="num">1KB</td><td class="num">20</td><td class="num">10</td><td class="num">10</td><td class="num">1K</td></tr>
-<tr><td class="num">1MB</td><td class="num">32</td><td class="num">20</td><td class="num">12</td><td class="num">4K</td></tr>
-<tr><td class="num">512 bytes</td><td class="num">14</td><td class="num">9</td><td class="num">5</td><td class="num">32</td></tr>
-<tr><td class="num">4KB</td><td class="num">32</td><td class="num">12</td><td class="num">20</td><td class="num">1M</td></tr>
-</table></div>
-</details></div></div>
-
-<h3>מה יש ב-<bdi dir="ltr">PTE</bdi></h3>
-<p>כל שורה בטבלה היא <bdi dir="ltr">PTE</bdi> (<bdi dir="ltr">page table entry</bdi>). בטבלה <strong>לינארית</strong> – הצורה הפשוטה – ה-<bdi dir="ltr">VPN</bdi> הוא פשוט האינדקס בטבלה. מעבר ל-<bdi dir="ltr">PFN</bdi>, ב-<bdi dir="ltr">PTE</bdi> יש ביטים:</p>
-<div class="tbl"><table>
-<tr><th>ביט</th><th>משמעות</th></tr>
-<tr><td><strong>Valid (V)</strong></td><td>האם התרגום חוקי. מקום שלא בשימוש מסומן לא חוקי, וגישה אליו גורמת ל-<bdi dir="ltr">trap</bdi>.</td></tr>
-<tr><td><strong>Protection (R/W)</strong></td><td>קריאה / כתיבה / הרצה</td></tr>
-<tr><td><strong>Present (P)</strong></td><td>האם הדף ב-<bdi dir="ltr">RAM</bdi> או בדיסק (ראו <a href="#vm-swap">Swapping</a>)</td></tr>
-<tr><td><strong>Dirty (D)</strong></td><td>האם הדף שונה מאז שנטען</td></tr>
-<tr><td><strong>Reference (A)</strong></td><td>האם ניגשו לדף לאחרונה</td></tr>
-</table></div>
-
-<div class="box warn"><div class="box-title">טעויות נפוצות על טבלת הדפים (הרצאה 6 ומעבדה 4)</div><div class="box-body"><ul><li><strong>טבלת הדפים לא מכילה דפים.</strong> למרות השם, יש בה רק מיפוי: לכל דף, מספר מסגרת וביטים. התוכן עצמו נמצא במסגרות.</li><li><strong>ב-<bdi dir="ltr">PTE</bdi> יש מספר מסגרת (<bdi dir="ltr">PFN</bdi>), לא כתובת פיזית מלאה.</strong> ההיסט לא נשמר בטבלה בכלל: הוא תמיד מגיע מהכתובת הווירטואלית, ועובר בתרגום בלי שינוי. משתנה רק הבלוק, כלומר מספר הדף שהופך למספר מסגרת.</li><li><strong>דף ומסגרת תמיד באותו גודל</strong> („תמיד תמיד תמיד זהים”). הדף הוא יחידה לוגית בלבד: „הזיכרון הווירטואלי לא קיים”.</li><li><strong>„הטבלה תופסת דף אחד”</strong> פירושו שגודל הטבלה שווה לגודל דף, לא שיש בה רשומה אחת. המתרגל: „תתרגלו”, כי הניסוח הזה חוזר הרבה.</li><li><strong>ביטים מול בתים:</strong> גודל ה-PTE נתון בדרך כלל בבתים, ומספר הביטים בכתובת בביטים. כדאי לכתוב את היחידה ליד כל מספר.</li></ul></div></div>
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 6 (17.11)</div><div class="box-body"><ul><li><strong>למה יש ריפוד ב-<bdi dir="ltr">PTE</bdi>:</strong> יישור לזיכרון. המעבד קורא מהר יותר נתונים שמתחילים בגבול של חזקה של 2. בדוגמה של המרצה: 12 ביטים למסגרת ו-12 ביטים לסטטוס הם 24, ולכן מוסיפים 8 ביטים מבוזבזים עד 32.</li><li><strong>טבלת הדפים נמצאת בזיכרון של הקרנל</strong>, ובנתוני התהליך (<bdi dir="ltr">PCB</bdi>) שמור איפה נמצא ה-<bdi dir="ltr">page directory</bdi> שלו.</li><li>בהרשאות יש גם הרצה, ולכן לפחות 2 ביטים. ה-MMU בודק לא רק שיש מיפוי, אלא גם שמותר לבצע את סוג הגישה שהתבקש.</li></ul></div></div>
-
-<h2 id="vm-tlb">הבעיות של טבלת דפים, ו-<bdi dir="ltr">TLB</bdi></h2>
-<div class="box warn"><div class="box-title">בעיה 1: גדול מדי</div><div class="box-body">
-<p>32 ביט עם דפים של <bdi dir="ltr">4KB</bdi>: <bdi dir="ltr">VPN</bdi> של 20 ביט ו-<bdi dir="ltr">offset</bdi> של 12, ו-4 בתים לכל <bdi dir="ltr">PTE</bdi>.</p>
-<span class="fline">2^20 × 4B = 4MB</span>
-<p>לכל תהליך. ועם 100 תהליכים:</p>
-<span class="fline">100 × 4MB = 400MB</span>
-<p><bdi dir="ltr">400MB</bdi> רק בשביל תרגומים – ובנוסף הטבלה צריכה להיות רציפה בזיכרון.</p>
-<p>בהרצאה 6 (17.11) המספרים היו 200 תהליכים, כלומר כ-5% מזיכרון של <bdi dir="ltr">16GB</bdi> רק לטבלאות. וכל טבלה צריכה 1024 מסגרות רצופות.</p>
-<span class="fline">200 × 4MB = 800MB ≈ 5% of 16GB</span>
-</div></div>
-<div class="box warn"><div class="box-title">בעיה 2: איטי מדי</div><div class="box-body">
-<p>הטבלה גדולה מכדי לשבת ב-<bdi dir="ltr">MMU</bdi>, אז היא בזיכרון. כדי למצוא <bdi dir="ltr">PTE</bdi> צריך את כתובת התחלת הטבלה, וכל גישה לזיכרון דורשת <strong>גישה נוספת</strong> – לטבלה. כלומר פי 2 גישות.</p>
-</div></div>
-
-<h3>TLB</h3>
-<p>ה-<strong>TLB</strong> (<bdi dir="ltr">Translation Lookaside Buffer</bdi>) הוא מטמון חומרה קטן של תרגומים פופולריים, שצמוד ל-<bdi dir="ltr">MMU</bdi>. בספר כתוב שהוא בתוך ה-<bdi dir="ltr">MMU</bdi>. המרצה דייק שזה רכיב נפרד על אותו שבב („הוא לא חלק מהם, אבל הוא צמוד”). המפתח: הדף הווירטואלי. הערך: ה-<bdi dir="ltr">PTE</bdi>.</p>
-<div class="tbl"><table>
-<tr><th>מקרה</th><th>מה קורה</th></tr>
-<tr><td><strong>TLB hit</strong></td><td>התרגום נמצא – מוציאים את ה-<bdi dir="ltr">PFN</bdi> בחומרה, מהר.</td></tr>
-<tr><td><strong>TLB miss</strong></td><td>מחפשים בטבלת הדפים, מעדכנים את ה-<bdi dir="ltr">TLB</bdi>, ומריצים שוב את הפקודה. בדרך כלל החומרה מטפלת בזה. אפשר גם בתוכנה: ה-<bdi dir="ltr">miss</bdi> גורם ל-<bdi dir="ltr">exception</bdi>, וה-<bdi dir="ltr">trap handler</bdi> של מערכת ההפעלה מוצא את התרגום ומעדכן.</td></tr>
-</table></div>
-<p>הדוגמה של שקף 38: לולאה שכותבת <code>a[i] = i</code> על 10 איברים, שמתפרסים על 3 דפים. בכל דף רק הגישה הראשונה היא <bdi dir="ltr">miss</bdi>. שנו את הפרמטרים כדי לראות איך גודל הדף ומיקום המערך משפיעים:</p>
-<div class="vmw" data-vm="tlb"></div>
-<div class="box example"><div class="box-title">המספרים של הדוגמה (הרצאה 6)</div><div class="box-body"><p>10 איברי <bdi dir="ltr">int</bdi> על 3 דפים, וה-<bdi dir="ltr">TLB</bdi> ריק בהתחלה. החטאות יש רק בגישה הראשונה לכל דף: <code>a[0]</code>, <code>a[3]</code>, <code>a[7]</code>.</p><p>בלי <bdi dir="ltr">TLB</bdi> כל גישה ל-<code>a[i]</code> היא שתי גישות לזיכרון, לטבלה ולנתון:</p><span class="fline">2 × 10 = 20</span><p>עם <bdi dir="ltr">TLB</bdi>: 10 גישות לנתונים, ועוד גישה לטבלה בכל אחת מ-3 ההחטאות:</p><span class="fline">10 + 3 = 13</span><p>אחוז הפגיעה:</p><span class="fline">hit rate = 7 / 10 = 70%</span></div></div>
-<div class="box theory"><div class="box-title">למה זה עובד: לוקליות</div><div class="box-body">
-<div class="tbl"><table>
-<tr><th>סוג</th><th>משמעות</th><th>בדוגמה</th></tr>
-<tr><td><strong>Spatial</strong> (מרחבית)</td><td>אם ניגשנו לכתובת <bdi dir="ltr">x</bdi>, כנראה ניגש בקרוב לכתובות ליד <bdi dir="ltr">x</bdi></td><td><code>a[1]</code>, <code>a[2]</code> באותו דף של <code>a[0]</code></td></tr>
-<tr><td><strong>Temporal</strong> (זמנית)</td><td>מה שניגשנו אליו לאחרונה, כנראה ניגש אליו שוב בקרוב</td><td>גישה שנייה למערך אחרי הלולאה – כל התרגומים כבר ב-<bdi dir="ltr">TLB</bdi></td></tr>
-</table></div>
-</div></div>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ASID: TLB</bdi> ו-<bdi dir="ltr">context switch</bdi></div><div class="box-body">
-<p>דף 2 של <bdi dir="ltr">P1</bdi> ודף 2 של <bdi dir="ltr">P2</bdi> הם אותו <bdi dir="ltr">VPN</bdi> אבל מסגרות שונות. אחרי <bdi dir="ltr">context switch</bdi>, <bdi dir="ltr">P2</bdi> עלול לקבל את התרגום של <bdi dir="ltr">P1</bdi>. לכן כל שורה ב-<bdi dir="ltr">TLB</bdi> מסומנת ב-<strong>ASID</strong> (<bdi dir="ltr">Address Space ID</bdi>) של התהליך, וההתאמה היא רק אם גם ה-<bdi dir="ltr">ASID</bdi> מתאים.</p>
-<div class="tbl"><table>
-<tr><th class="num">VPN</th><th class="num">PFN</th><th class="num">ASID</th></tr>
-<tr><td class="num">1</td><td class="num">6</td><td class="num">1</td></tr>
-<tr><td class="num">3</td><td class="num">6</td><td class="num">2</td></tr>
-</table></div>
-<p>שתי השורות מצביעות למסגרת 6: דף 1 של <bdi dir="ltr">P1</bdi> ודף 3 של <bdi dir="ltr">P2</bdi> <strong>משתפים</strong> דף. כך משתפים קוד – בקריאה בלבד, ולכן הבידוד נשמר.</p>
-<p><strong>יש <bdi dir="ltr">TLB</bdi> אחד לכל המחשב</strong> (לכל ליבה), לא אחד לכל תהליך. התוכן שלו נשאר גם אחרי <bdi dir="ltr">context switch</bdi>, אלא אם מערכת ההפעלה מוחקת אותו. בגלל זה צריך את ה-<bdi dir="ltr">ASID</bdi>. וכשה-<bdi dir="ltr">TLB</bdi> מלא, צריך לבחור איזה תרגום לפנות. זה בדיוק אותו סוג של אלגוריתם כמו בפינוי דפים מה-<bdi dir="ltr">RAM</bdi> (<a href="#vm-repl">מדיניות החלפה</a>), כי שניהם מטמונים.</p>
-</div></div>
-
-<h2 id="vm-ml">דפים גדולים יותר וטבלה רב-שלבית</h2>
-<h3>פתרון 1: דפים גדולים יותר</h3>
-<p>אותו מרחב של 32 ביט עם דפים של <bdi dir="ltr">16KB</bdi>: <bdi dir="ltr">VPN</bdi> של 18 ביט ו-<bdi dir="ltr">offset</bdi> של 14.</p>
-<span class="fline">2^18 × 4B = 1MB</span>
-<p>ל-100 תהליכים <bdi dir="ltr">100MB</bdi> במקום <bdi dir="ltr">400MB</bdi>. אבל יש מחיר: <strong>Internal fragmentation</strong> – תהליך שצריך קצת זיכרון מקבל דף שלם של <bdi dir="ltr">16KB</bdi>, ורוב הדף מבוזבז <em>בתוך</em> הדף.</p>
-<div class="box theory"><div class="box-title">שני סוגי הפרגמנטציה</div><div class="box-body">
-<div class="tbl"><table>
-<tr><th>סוג</th><th>איפה המקום המבוזבז</th><th>מתי</th></tr>
-<tr><td><strong>External</strong></td><td>בין יחידות – חורים קטנים שאי אפשר לנצל</td><td>יחידות בגודל משתנה (סגמנטציה)</td></tr>
-<tr><td><strong>Internal</strong></td><td>בתוך יחידה – הוקצה יותר ממה שצריך</td><td>יחידות בגודל קבוע (דפים גדולים)</td></tr>
-</table></div>
-</div></div>
-
-<h3>פתרון <bdi dir="ltr">2</bdi>: <bdi dir="ltr">Multi-Level Page Table</bdi></h3>
-<p>רוב טבלת הדפים לא בשימוש: רוב מרחב הכתובות הוא הרווח בין הערימה למחסנית. הרעיון: הופכים את הטבלה ל<strong>עץ</strong>.</p>
-<ol>
-<li>מחלקים את טבלת הדפים לחלקים בגודל של <strong>דף אחד</strong>.</li>
-<li><strong>Page Directory</strong> שומר כניסה אחת (<bdi dir="ltr">PDE</bdi>) לכל חלק.</li>
-<li>חלק שכל הכניסות שלו לא חוקיות – <strong>לא מקצים אותו בכלל</strong>.</li>
-</ol>
-<div class="tbl"><table>
-<tr><th>יתרונות</th><th>חסרונות</th></tr>
-<tr><td>מקצה מקום רק לפי השימוש בפועל</td><td>עוד רמה של הפניה: עוד גישה לזיכרון בכל <bdi dir="ltr">TLB miss</bdi> (<bdi dir="ltr">time-space trade-off</bdi>)</td></tr>
-<tr><td>כל חלק נכנס בדף – קל לנהל, לא צריך רצף גדול</td><td>מורכבות</td></tr>
-</table></div>
-
-<div class="box example"><div class="box-title">דוגמה (שקפים 46–47)</div><div class="box-body">
-<p>מרחב כתובות <bdi dir="ltr">16KB</bdi>, דף <bdi dir="ltr">32B</bdi>, <bdi dir="ltr">PTE</bdi> של <bdi dir="ltr">2B</bdi>, ו-<bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">64KB</bdi>. מתרגמים את 6362.</p>
-<div class="tbl"><table>
-<tr><th>שלב</th><th>חישוב</th><th>תוצאה</th></tr>
-<tr><td>ביטים בכתובת</td><td class="mono">16KB = 2^14</td><td class="num">14</td></tr>
-<tr><td>offset</td><td class="mono">32B = 2^5</td><td class="num">5</td></tr>
-<tr><td>VPN</td><td class="mono">14 − 5</td><td class="num">9 (512 דפים)</td></tr>
-<tr><td>VPN, offset</td><td class="mono">6362 = 198 × 32 + 26</td><td class="num">198, 26</td></tr>
-<tr><td>כניסות בדף</td><td class="mono">32B / 2B = 16 = 2^4</td><td class="num"><bdi dir="ltr">PT index: 4</bdi> ביטים</td></tr>
-<tr><td>Page Directory</td><td class="mono">9 − 4</td><td class="num"><bdi dir="ltr">PD index: 5</bdi> ביטים</td></tr>
-<tr><td>האינדקסים</td><td class="mono">198 = 12 × 16 + 6</td><td class="num">PD 12, PT 6</td></tr>
-<tr><td>PFN</td><td class="mono">Part 12 [6]</td><td class="num">182</td></tr>
-<tr><td>כתובת פיזית</td><td class="mono">182 × 32 + 26</td><td class="num">5850</td></tr>
-</table></div>
-<span class="fline">01100|0110|11010  →  00010110110|11010</span>
-<p>כמו קודם, ה-<bdi dir="ltr">offset</bdi> (11010) מועתק כמו שהוא. <bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">64KB</bdi> הוא 2048 מסגרות, ולכן <bdi dir="ltr">PFN</bdi> של 11 ביטים.</p>
-</div></div>
-
-<div class="box warn"><div class="box-title">ומה אם ה-<bdi dir="ltr">Page Directory</bdi> עצמו גדול מדף? (שקפים 49–50)</div><div class="box-body">
-<p>מרחב <bdi dir="ltr">1GB</bdi>, דף <bdi dir="ltr">512B</bdi>, <bdi dir="ltr">PTE</bdi> של <bdi dir="ltr">4B</bdi>:</p>
-<span class="fline">2^30 / 2^9 = 2^21 pages</span>
-<span class="fline">512B / 4B = 128 = 2^7 PTEs per page</span>
-<span class="fline">2^21 / 2^7 = 2^14 = 16384 PD entries</span>
-<p>16384 כניסות לא נכנסות בדף אחד – הן מתפרסות על 128 דפים. הפתרון: <strong>מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi></strong>. הכתובת מתחלקת ל-7 + 7 + 7 ביטים של אינדקסים ועוד 9 של <bdi dir="ltr">offset</bdi>.</p>
-</div></div>
-<div class="box theory"><div class="box-title">עוד כללים על טבלה היררכית (מעבדה 5, חלק 2)</div><div class="box-body"><ul>
-<li><strong>שמות:</strong> הרמה העליונה היא <bdi dir="ltr">PD0</bdi>, מתחתיה <bdi dir="ltr">PD1</bdi>, <bdi dir="ltr">PD2</bdi> וכן הלאה, והרמה התחתונה היא טבלת הדפים (<bdi dir="ltr">PT</bdi>). דימוי מהמתרגל: מספר כיתה 3217 הוא בניין, קומה וחדר. כל ספרה בוחרת חלק בתוך החלק שבחרה הספרה הקודמת.</li>
-<li><strong>ל-<bdi dir="ltr">PDE</bdi> יש אותם ביטי סטטוס כמו ל-<bdi dir="ltr">PTE</bdi>:</strong> <bdi dir="ltr">V = 0</bdi> ב-<bdi dir="ltr">PDE</bdi> אומר שכל הטבלה שמתחתיו לא קיימת. <bdi dir="ltr">P = 0</bdi> אומר שהטבלה שמתחתיו קיימת, אבל נמצאת עכשיו בדיסק.</li>
-<li><strong>הטבלה העליונה תמיד בזיכרון,</strong> ואף פעם לא מפונה לדיסק: אין שום טבלה שמצביעה עליה, ולכן אין איפה לרשום שהיא בדיסק. רמות נמוכות יותר יכולות להיות בדיסק.</li>
-<li><strong>ברמה העליונה יש תמיד טבלה אחת בדיוק.</strong> כל הרמות מקבלות אותו מספר ביטים, חוץ מהעליונה, שיכולה לקבל פחות (את השארית), אבל אף פעם לא יותר.</li>
-<li><strong>„כל טבלה בדף אחד בדיוק”:</strong> הניסוח הזה אומר שגם הטבלה העליונה תופסת דף שלם, ולכן בכל הרמות יש אותו מספר רשומות. בלי הניסוח הזה, הטבלה העליונה יכולה להיות קטנה מדף.</li>
-<li><strong><bdi dir="ltr">PTE</bdi> ו-<bdi dir="ltr">PDE</bdi> תמיד באותו גודל,</strong> גם כשהשאלה לא אומרת את זה.</li>
-<li><strong>מספר הרמות וחלוקת הביטים קבועים בחומרה,</strong> במפרט של המעבד וה-<bdi dir="ltr">MMU</bdi>. ה-<bdi dir="ltr">MMU</bdi> לא מחשב אותם בזמן ריצה.</li>
+<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<li>כל כתובת בתהליך היא וירטואלית, וה-<bdi dir="ltr">MMU</bdi> מתרגם אותה בכל גישה.</li>
+<li>שלוש המטרות: שקיפות (התוכנית לא יודעת), יעילות (מעט תקורה), והגנה (תהליך לא ניגש לזיכרון של אחר).</li>
+<li><bdi dir="ltr">Base and bounds</bdi> טוען את כל מרחב הכתובות כבלוק רציף, כולל הרווח הגדול בין הערימה למחסנית.</li>
+<li><bdi dir="ltr">Segmentation</bdi> נותנת לכל סגמנט <bdi dir="ltr">base</bdi> ו-<bdi dir="ltr">size</bdi> משלו, ומאפשרת לשתף קוד בין תהליכים. המחיר: <bdi dir="ltr">external fragmentation</bdi>.</li>
+<li>כשכל החתיכות באותו גודל, כל חתיכה פנויה מתאימה לכל בקשה. זה הרעיון של דפים בחלק הבא.</li>
 </ul></div></div>
-<div class="box example"><div class="box-title">דף קטן יותר, יותר רמות (מעבדה 5, הדוגמה הפותחת)</div><div class="box-body">
-<p>טבלה לינארית של 32 רשומות, כל <bdi dir="ltr">PTE</bdi> של 4 בתים. מקטינים את הדף ורואים איך מספר הרמות גדל:</p>
-<div class="tbl"><table>
-<tr><th>דף</th><th>רשומות בדף</th><th>ביטים לרמה</th><th>חלוקת 5 ביטי ה-<bdi dir="ltr">VPN</bdi></th><th>רמות</th><th>רשומות בטבלה העליונה</th></tr>
-<tr><td class="mono">64B</td><td class="mono">16</td><td class="mono">4</td><td class="mono">1 + 4</td><td class="mono">2</td><td class="mono">2</td></tr>
-<tr><td class="mono">32B</td><td class="mono">8</td><td class="mono">3</td><td class="mono">2 + 3</td><td class="mono">2</td><td class="mono">4</td></tr>
-<tr><td class="mono">16B</td><td class="mono">4</td><td class="mono">2</td><td class="mono">1 + 2 + 2</td><td class="mono">3</td><td class="mono">2</td></tr>
-</table></div>
-<p>החישוב לדף של <bdi dir="ltr">64B</bdi>:</p>
-<span class="fline">table = 32 × 4B = 128B = 2 pages</span>
-<span class="fline">64B / 4B = 16 → 4 bits</span>
-<span class="fline">VPN = log₂ 32 = 5 → 5 − 4 = 1 bit → 2 entries</span>
-<p>שלוש השורות נמצאות גם כדוגמאות מוכנות במחשבון שמתחת.</p>
-</div></div>
-<p>המחשבון מחשב לכל גודל כמה רמות צריך ואיך הכתובת מתחלקת:</p>
-<div class="vmw" data-vm="splitter"></div>
-<div class="box warn"><div class="box-title">ה-<bdi dir="ltr">TLB</bdi> לא היררכי (הרצאה 6: „דגש חשוב מאוד מאוד מאוד”)</div><div class="box-body"><p>גם כשטבלת הדפים רב-שלבית, ב-<bdi dir="ltr">TLB</bdi> יש רק שורות שטוחות: מספר דף מלא, מספר מסגרת, מזהה תהליך וביטים. הרמות קיימות רק בטבלה שבזיכרון, ועוברים עליהן רק ב-<bdi dir="ltr">TLB miss</bdi>. המרצה אמר שבזה מתבלבלים הרבה.</p><p>ועוד כלל: כל חלק בכל רמה צריך להיכנס בדף אחד בדיוק. ממשיכים להוסיף רמות „עד שגם טבלת העל נכנסת למסגרת אחת”.</p></div></div>
 
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">Peculiar</bdi> (שקפים 51–52) · למה זה מאט פי 5?</div><div class="box-body">
-<pre><code class="language-c">mytype *arr = (mytype*) malloc(sizeof(mytype) * len);
-for (int t = 0; t &lt; 1000; ++t)
-    for (int i = 0; i &lt; len; ++i)
-        arr[i].data += 1;</code></pre>
-<div class="tbl"><table>
-<tr><th class="num">len</th><th class="num">mytype = int</th><th class="num">mytype = int[100]</th></tr>
-<tr><td class="num">1,000</td><td class="num">2</td><td class="num">2</td></tr>
-<tr><td class="num">10,000</td><td class="num">18</td><td class="num">18</td></tr>
-<tr><td class="num">100,000</td><td class="num">172</td><td class="num">686</td></tr>
-<tr><td class="num">1,000,000</td><td class="num">1732</td><td class="num">9449</td></tr>
-</table></div>
-<p>בשתי הגרסאות מספר הפעולות זהה, והסיבוכיות אומרת שפי 10 איברים ייתן פי 10 זמן. למה הגרסה השנייה קופצת?</p>
-<details class="sol"><summary>הסבר</summary>
-<p>ההבדל הוא <strong>כמה זיכרון הלולאה סורקת</strong>, לא כמה פעולות יש. עם <code>int</code> כל איבר הוא 4 בתים, ועם <code>int[100]</code> הוא 400 בתים – אבל הלולאה נוגעת רק ב-<code>data</code> של כל איבר.</p>
-<div class="tbl"><table>
-<tr><th class="num">len</th><th class="num"><bdi dir="ltr">int</bdi>: בתים</th><th class="num"><bdi dir="ltr">int</bdi>: דפים</th><th class="num"><bdi dir="ltr">int</bdi>[100]: בתים</th><th class="num"><bdi dir="ltr">int</bdi>[100]: דפים</th></tr>
-<tr><td class="num">10,000</td><td class="num">40,000</td><td class="num">10</td><td class="num">4,000,000</td><td class="num">977</td></tr>
-<tr><td class="num">100,000</td><td class="num">400,000</td><td class="num">98</td><td class="num">40,000,000</td><td class="num">9,766</td></tr>
-<tr><td class="num">1,000,000</td><td class="num">4,000,000</td><td class="num">977</td><td class="num">400,000,000</td><td class="num">97,657</td></tr>
-</table></div>
-<p>עם <code>int</code> יש 1024 איברים בכל דף, אז כל תרגום ב-<bdi dir="ltr">TLB</bdi> משמש להרבה גישות (לוקליות מרחבית). עם <code>int[100]</code> יש רק כ-10 איברים בדף, כך שהלולאה עוברת לדף חדש כל 10 גישות. כשמספר הדפים שהלולאה נוגעת בהם גדול בהרבה ממה שה-<bdi dir="ltr">TLB</bdi> (ומטמוני המעבד) מחזיקים, כמעט כל מעבר דף הוא <bdi dir="ltr">miss</bdi> ודורש הליכה בטבלת הדפים. לכן הזמן גדל הרבה יותר מפי 10.</p>
-<p><strong>בהרצאה 7 המרצה חזר לדוגמה הזו:</strong> זו לולאה על יותר זיכרון ממה שהמטמון מחזיק. במצב כזה <bdi dir="ltr">LRU</bdi> מפנה תמיד בדיוק את מה שיידרש הבא (ראו את העומס <bdi dir="ltr">Looping</bdi> ב<a href="#vm-work">גרפים</a>). מערכת ההפעלה לא פותרת את זה: <strong>האחריות על המתכנת</strong>, לפצל את הלולאה או לשנות את סדר הגישות.</p>
-<p>המספרים בטבלה חושבו לפי דף של <bdi dir="ltr">4KB</bdi>, שהוא הגודל הנפוץ. ה-<bdi dir="ltr">TLB</bdi> המדויק תלוי במעבד.</p>
-</details></div></div>
-
-
-<h2 id="vm-size">חישובי גדלים: טבלה לינארית והיררכית</h2>
-<p>כמעט בכל מבחן יש שאלה שבה צריך לחשב גדלים: כמה ביטים יש לכל חלק בכתובת, מה גודל טבלת הדפים, כמה רמות צריך, וכמה כניסות <bdi dir="ltr">valid</bdi> יש. כל השאלות האלה נפתרות עם אותם כמה קשרים. כל הדוגמאות כאן הן שאלות ממבחנים, עם הנתונים המלאים והפתרון (שנבדק בחישוב).</p>
-
-<h3>טבלה לינארית</h3>
-<div class="box formula"><div class="box-title">הקשרים</div><div class="box-body">
-<span class="fline">VA bits = log₂(virtual memory size)</span>
-<span class="fline">offset bits = log₂(page size)</span>
-<span class="fline">VPN bits = VA bits − offset bits</span>
-<span class="fline">PFN bits = PA bits − offset bits</span>
-<span class="fline">PTE ≥ PFN bits + status bits</span>
-<span class="fline">table size = 2^VPN × PTE size</span>
-</div></div>
-<div class="box theory"><div class="box-title">איך לקרוא את הקשרים</div><div class="box-body">
-<ul>
-<li>גודל מסגרת = גודל דף, ולכן ה-<bdi dir="ltr">offset</bdi> זהה בכתובת הווירטואלית ובפיזית.</li>
-<li>בטבלה לינארית יש <strong>רשומה לכל דף</strong> במרחב הכתובות – גם לדפים שהתהליך לא משתמש בהם. ה-<bdi dir="ltr">VPN</bdi> הוא האינדקס בטבלה.</li>
-<li>אפשר ללכת בכל כיוון: אם נתון גודל הטבלה ומספר הרשומות, מקבלים את גודל ה-<bdi dir="ltr">PTE</bdi>, ממנו את ה-<bdi dir="ltr">PFN</bdi>, וממנו את גודל הזיכרון הפיזי.</li>
-<li>הגודל של טבלה לינארית תלוי רק במבנה הכתובת, ולכן הוא <strong>זהה לכל התהליכים</strong> במערכת (25BB שאלה 5). בטבלה היררכית זה לא נכון (25BC שאלה 2).</li>
-</ul>
-</div></div>
-<div class="box warn"><div class="box-title">גודל ה-<bdi dir="ltr">PTE</bdi></div><div class="box-body">
-<p>ברירת המחדל: מספר הביטים הדרוש (<bdi dir="ltr">PFN</bdi> וביטי סטטוס) <strong>מרופד לחזקה של 2</strong> בבתים – בית, 2 בתים, 4 בתים. בשקף של התרגול: "<bdi dir="ltr">PTE</bdi> תמיד חזקה של 2".</p>
-<p>אבל כשהשאלה אומרת במפורש "בלי ריפוד" או נותנת את הגודל – משתמשים בנתון. ב-22AA שאלה 6.1 ה-<bdi dir="ltr">PTE</bdi> יוצא 3 בתים, וב-23SA שאלה 6 נתון 3 בתים "ואף ביט לא משמש לריפוד".</p>
-<p>לפי המתרגל (מעבדה 4, 18.11), <bdi dir="ltr">PTE</bdi> של 3 בתים הוא חריג ממבחן ישן ולא צפוי בבוחן. אם הוא יופיע במבחן, יהיה כתוב במפורש שאין ריפוד.</p>
-</div></div>
-
-<div class="box exercise"><div class="box-title">20SA שאלה 9 · גדלים בסיסיים</div><div class="box-body">
-<p>נתונה מערכת עם זיכרון וירטואלי של <bdi dir="ltr">1MB</bdi>, דף של <bdi dir="ltr">2KB</bdi> וזיכרון פיזי של <bdi dir="ltr">4MB</bdi>. מה הגדלים של ה-<bdi dir="ltr">VPN</bdi> וה-<bdi dir="ltr">PFN</bdi>, וכמה זיכרון תתפוס טבלת דפים לינארית של תהליך, במינימום (אין ביטי סטטוס)?</p>
-<details class="sol"><summary>פתרון</summary>
-<div class="tbl"><table>
-<tr><th>מה</th><th>חישוב</th><th>תוצאה</th></tr>
-<tr><td>כתובת וירטואלית</td><td class="mono">1MB = 2^20</td><td class="num">20 ביטים</td></tr>
-<tr><td>היסט</td><td class="mono">2KB = 2^11</td><td class="num">11 ביטים</td></tr>
-<tr><td><bdi dir="ltr">VPN</bdi></td><td class="mono">20 − 11</td><td class="num">9 ביטים</td></tr>
-<tr><td>כתובת פיזית</td><td class="mono">4MB = 2^22</td><td class="num">22 ביטים</td></tr>
-<tr><td><bdi dir="ltr">PFN</bdi></td><td class="mono">22 − 11</td><td class="num">11 ביטים</td></tr>
-<tr><td><bdi dir="ltr">PTE</bdi></td><td>11 ביטים, מרופד לחזקה של 2</td><td class="num">2 בתים</td></tr>
-<tr><td>גודל הטבלה</td><td class="mono">2^9 × 2B</td><td class="mono">1KB</td></tr>
-</table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22AA שאלה 6.1 · מגודל הטבלה לזיכרון הפיזי</div><div class="box-body">
-<p>זיכרון וירטואלי של <bdi dir="ltr">32GB</bdi> ודף של <bdi dir="ltr">4KB</bdi>. טבלת דפים לינארית תופסת <bdi dir="ltr">24MB</bdi>, וכל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת ועוד 3 ביטים בלבד (בלי ריפוד). מה גודל הזיכרון הפיזי המקסימלי?</p>
-<details class="sol"><summary>פתרון</summary>
-<p><strong>קודם חיצים, בלי מספרים</strong> (השיטה מהמעבדה). מתחילים ממה שמבקשים והולכים אחורה עד לנתונים:</p>
-<span class="fline">physical memory ← PA bits ← PFN bits ← PTE size ← (table size, #PTE) ← #pages ← (VM, page)</span>
-<p>עכשיו ממלאים מספרים, מהסוף להתחלה.</p>
-<p>מספר הדפים, כלומר מספר הרשומות:</p>
-<span class="fline">32GB / 4KB = 2^35 / 2^12 = 2^23 = 8M</span>
-<p>גודל רשומה:</p>
-<span class="fline">24MB / 8M = 3B = 24 bits</span>
-<p>מספר מסגרת:</p>
-<span class="fline">PFN = 24 − 3 = 21 bits</span>
-<p>זיכרון פיזי מקסימלי:</p>
-<span class="fline">2^21 × 4KB = 2^33 = 8GB</span>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22AC שאלה 8.1 · טבלה בדף אחד</div><div class="box-body">
-<p>זיכרון פיזי של <bdi dir="ltr">64KB</bdi> ודף של <bdi dir="ltr">512B</bdi>. כל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת, ריפוד ועוד 3 ביטים (<bdi dir="ltr">valid, access, dirty</bdi>). כל טבלת דפים תופסת דף יחיד, והתרגום ברמה אחת. מה גודל הזיכרון הווירטואלי של תהליך?</p>
-<details class="sol"><summary>פתרון</summary>
-<div class="tbl"><table>
-<tr><th>מה</th><th>חישוב</th><th>תוצאה</th></tr>
-<tr><td>כתובת פיזית</td><td class="mono">64KB = 2^16</td><td class="num">16 ביטים</td></tr>
-<tr><td>היסט</td><td class="mono">512B = 2^9</td><td class="num">9 ביטים</td></tr>
-<tr><td><bdi dir="ltr">PFN</bdi></td><td class="mono">16 − 9</td><td class="num">7 ביטים</td></tr>
-<tr><td><bdi dir="ltr">PTE</bdi></td><td class="mono">7 + 3 = 10 → 16 bits</td><td class="num">2 בתים</td></tr>
-<tr><td>רשומות בטבלה</td><td class="mono">512B / 2B</td><td class="num">256</td></tr>
-<tr><td>זיכרון וירטואלי</td><td class="mono">256 × 512B</td><td class="mono">128KB</td></tr>
-</table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24AB שאלה 6.1 · גודל מול כניסות <bdi dir="ltr">valid</bdi></div><div class="box-body">
-<p>כתובת וירטואלית של 32 ביטים, כתובת פיזית של 40 ביטים, דף של <bdi dir="ltr">4KB</bdi>, וכל <bdi dir="ltr">PTE</bdi> בגודל 4 בתים. תהליך משתמש ב-<bdi dir="ltr">128KB</bdi> של נתונים החל מכתובת 0. מה גודל הטבלה הלינארית, וכמה כניסות בה <bdi dir="ltr">valid</bdi>?</p>
-<details class="sol"><summary>פתרון</summary>
-<span class="fline">VPN = 32 − 12 = 20 bits</span>
-<span class="fline">2^20 × 4B = 4MB</span>
-<p>הטבלה בגודל <bdi dir="ltr">4MB</bdi> – בלי קשר לכמה התהליך משתמש. כניסות <bdi dir="ltr">valid</bdi> יש רק לדפים שבשימוש:</p>
-<span class="fline">128KB / 4KB = 32</span>
-<p><strong>ואם הנתונים לא מתחילים בתחילת דף? (מעבדה 5)</strong> דף שיש בו אפילו בית אחד בשימוש הוא <bdi dir="ltr">valid</bdi>. אם אותם <bdi dir="ltr">128KB</bdi> מתחילים בכתובת 1 במקום 0, הם נגמרים בבית הראשון של דף 32:</p>
-<span class="fline">bytes 1 … 2^17 → pages 0 … 32 → 33 pages</span>
-<p>לכן מספר הכניסות ה-<bdi dir="ltr">valid</bdi> תלוי גם במקום שבו הנתונים מתחילים, ולא רק בכמות שלהם.</p>
-</details></div></div>
-
-<h3>טבלה היררכית</h3>
-<div class="box theory"><div class="box-title">השיטה</div><div class="box-body">
-<ol>
-<li><strong>כמה רשומות בטבלה אחת?</strong> כל חלק של הטבלה תופס דף, ולכן: <bdi dir="ltr">k = page size / PTE size</bdi>. כל רמה מקבלת <bdi dir="ltr">log₂ k</bdi> ביטים מה-<bdi dir="ltr">VPN</bdi>.</li>
-<li><strong>כמה רמות?</strong> מחלקים את ביטי ה-<bdi dir="ltr">VPN</bdi> לקבוצות של <bdi dir="ltr">log₂ k</bdi>, מעוגל למעלה. אם החלוקה לא מדויקת, <strong>הרמה העליונה</strong> מקבלת את השארית, ויש בה פחות רשומות.</li>
-<li><strong>תהליך שמשתמש בכל הדפים:</strong> ברמה העליונה תמיד טבלה אחת, ובכל רמה מתחתיה – טבלה לכל רשומה שמעליה: <bdi dir="ltr">1 + k + k² + …</bdi>. אפשר גם הפוך: מהמספר הזה לקרוא את <bdi dir="ltr">k</bdi> ומספר הרמות.</li>
-<li><strong>מינימום:</strong> כל הדפים שבשימוש באותה טבלה ברמה התחתונה – טבלה אחת בכל רמה.</li>
-<li><strong>מקסימום:</strong> כל קבוצת דפים בטבלה אחרת ברמה התחתונה, וכל אחת מהן תחת טבלה אחרת ברמה שמעליה. רצף של דפים יכול להתפרס על 2 טבלאות (סוף של אחת ותחילת הבאה), וסגמנט שלא מתחיל בתחילת דף תופס דף נוסף.</li>
-<li><strong>כניסות <bdi dir="ltr">valid</bdi>:</strong> ברמה התחתונה – אחת לכל דף בשימוש. בכל רמה מעליה – אחת לכל טבלה שהיא מצביעה עליה.</li>
-</ol>
-</div></div>
-<div class="box formula"><div class="box-title">בנוסחאות</div><div class="box-body">
-<span class="fline">k = page size / PTE size</span>
-<span class="fline">levels = ⌈ VPN bits / log₂ k ⌉</span>
-<span class="fline">full table = 1 + k + k² + …</span>
-</div></div>
-
-<div class="box exercise"><div class="box-title">22AA שאלה 6.2 · כמה רמות</div><div class="box-body">
-<p>זיכרון וירטואלי של <bdi dir="ltr">32GB</bdi>, דף של <bdi dir="ltr">4KB</bdi>, וכל <bdi dir="ltr">PTE</bdi> (בכל רמה) הוא 32 ביטים. כל טבלה בדף אחד בדיוק. כמה רמות צריך כדי למפות את מרחב הכתובות?</p>
-<details class="sol"><summary>פתרון</summary>
-<span class="fline">k = 4KB / 4B = 1024 = 2^10</span>
-<span class="fline">VPN = 35 − 12 = 23 bits</span>
-<span class="fline">23 = 3 + 10 + 10</span>
-<p><strong>3 רמות:</strong> 10 ביטים לכל אחת משתי הרמות התחתונות, ו-3 ביטים לרמה העליונה (שבה רק 8 רשומות בשימוש).</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22BA שאלה 6 · מספר המסגרות של טבלה מלאה</div><div class="box-body">
-<p>דף של <bdi dir="ltr">4KB</bdi>. כל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת ועוד ביט <bdi dir="ltr">present</bdi> בלבד, ל-<bdi dir="ltr">PTE</bdi> ול-<bdi dir="ltr">PDE</bdi> אותו גודל, וכל טבלה בדף אחד בדיוק.</p>
-<p>(א) לתהליך שמשתמש בכל הדפים שלו, טבלה ב-3 רמות תופסת <bdi dir="ltr">1 + 2048 + 2048²</bdi> מסגרות. מה מרחב הכתובות, ומה הזיכרון הפיזי המקסימלי?</p>
-<p>(ב) ואם טבלה ב-2 רמות תופסת <bdi dir="ltr">1 + 1024</bdi> מסגרות?</p>
-<details class="sol"><summary>פתרון</summary>
-<div class="tbl"><table>
-<tr><th></th><th>(א)</th><th>(ב)</th></tr>
-<tr><td>רשומות בטבלה</td><td class="mono">k = 2048 = 2^11</td><td class="mono">k = 1024 = 2^10</td></tr>
-<tr><td>גודל רשומה</td><td class="mono">4KB / 2048 = 16 bits</td><td class="mono">4KB / 1024 = 32 bits</td></tr>
-<tr><td><bdi dir="ltr">PFN</bdi> (בלי ביט <bdi dir="ltr">present</bdi>)</td><td class="num">15 ביטים</td><td class="num">31 ביטים</td></tr>
-<tr><td>זיכרון פיזי</td><td class="mono">2^15 × 2^12 = 128MB</td><td class="mono">2^31 × 2^12 = 8TB</td></tr>
-<tr><td><bdi dir="ltr">VPN</bdi></td><td class="mono">3 × 11 = 33 bits</td><td class="mono">2 × 10 = 20 bits</td></tr>
-<tr><td>מרחב כתובות</td><td class="mono">2^33 × 2^12 = 32TB</td><td class="mono">2^20 × 2^12 = 4GB</td></tr>
-</table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24AB שאלה 6.2–6.3 · מינימום ומקסימום עם סגמנטים</div><div class="box-body">
-<p>כתובת וירטואלית של 32 ביטים, דף של <bdi dir="ltr">4KB</bdi>, <bdi dir="ltr">PTE</bdi> של 4 בתים, וטבלה היררכית שבה כל חלק בגודל דף.</p>
-<p>(א) תהליך משתמש ב-<bdi dir="ltr">128KB</bdi> החל מכתובת 0. כמה רמות, כמה זיכרון תופסות כל הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
-<p>(ב) תהליך אחר משתמש בסגמנט קוד של <bdi dir="ltr">48KB</bdi> מכתובת <bdi dir="ltr">0x1000000</bdi>, סגמנט נתונים של <bdi dir="ltr">600KB</bdi> מכתובת <bdi dir="ltr">0x8000000</bdi>, ומחסנית של <bdi dir="ltr">64KB</bdi> מכתובת <bdi dir="ltr">0xF0000000</bdi>. כמה זיכרון תופסות הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
-<details class="sol"><summary>פתרון</summary>
-<span class="fline">k = 4KB / 4B = 1024 → 10 bits per level</span>
-<span class="fline">VPN = 20 bits = 10 + 10 → 2 levels</span>
-<p>(א) 32 הדפים (0 עד 31) כולם בטבלה הראשונה של הרמה התחתונה: טבלה אחת בכל רמה, כלומר <bdi dir="ltr">8KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 32 ברמה התחתונה ועוד אחת ברמה העליונה – <strong>33</strong>.</p>
-<p>(ב) כל טבלה ברמה התחתונה מכסה <bdi dir="ltr">4MB</bdi> (10 הביטים העליונים של הכתובת). כל אחד מהסגמנטים נכנס כולו בטבלה אחת, ושלושתם בטבלאות שונות:</p>
-<div class="tbl"><table>
-<tr><th>סגמנט</th><th>טבלה ברמה התחתונה</th><th class="num">כניסות <bdi dir="ltr">valid</bdi></th></tr>
-<tr><td>קוד</td><td class="mono">0x1000000 / 4MB = 4</td><td class="num">48K / 4K = 12</td></tr>
-<tr><td>נתונים</td><td class="mono">0x8000000 / 4MB = 32</td><td class="num">600K / 4K = 150</td></tr>
-<tr><td>מחסנית</td><td class="mono">0xF0000000 / 4MB = 960</td><td class="num">64K / 4K = 16</td></tr>
-</table></div>
-<p>טבלה עליונה ועוד 3 תחתונות: 4 דפים, כלומר <bdi dir="ltr">16KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 3 ברמה העליונה ועוד <bdi dir="ltr">12 + 150 + 16</bdi> – בסך הכל <strong>181</strong>.</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24BB שאלה 6 · מטבלה נתונה לכל הגדלים</div><div class="box-body">
-<p>טבלה היררכית ב-3 רמות, כל טבלה בדף אחד בדיוק, וכל <bdi dir="ltr">PTE</bdi> בגודל 16 ביטים. החלק הראשון ברמה התחתונה (<bdi dir="ltr">PT0</bdi>, המיפויים לדפים 0 עד 15) הוא:</p>
-<div class="tbl"><table>
-<tr><th class="num">דף</th><th>PFN</th><th class="num">V</th><th class="num">P</th><th class="num">A</th><th class="num">D</th></tr>
-<tr><td class="num">0</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">1</td><td class="mono">00100010</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">2</td><td class="mono">00011101</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">3</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">4</td><td class="mono">00000010</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">5</td><td class="mono">00000000</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">6</td><td class="mono">00001011</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">7</td><td class="mono">00000000</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">8</td><td class="mono">00011111</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">9</td><td class="mono">00000000</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">10</td><td class="mono">11010110</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">11</td><td class="mono">01100110</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">12</td><td class="mono">01111111</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">13</td><td class="mono">11100000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">14</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">15</td><td class="mono">00001111</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
-</table></div>
-<p>בכל רשומה יש גם 4 ביטים של ריפוד (0000). (א) מה גודל הזיכרון הפיזי המקסימלי? (ב) מה גודל הזיכרון הווירטואלי של תהליך? (ג) התהליך משתמש בעוד 15 דפים, ו-3 מהם רצופים (לכולם <bdi dir="ltr">P = 0</bdi>). כמה זיכרון תתפוס כל טבלת הדפים, וכמה כניסות <bdi dir="ltr">valid</bdi> יהיו, במינימום ובמקסימום?</p>
-<details class="sol"><summary>פתרון</summary>
-<p>(א) בטבלה 16 רשומות של 2 בתים, והיא בגודל דף – הדף הוא <bdi dir="ltr">32B</bdi>. ה-<bdi dir="ltr">PFN</bdi> הוא 8 ביטים:</p>
-<span class="fline">2^8 × 32B = 8KB</span>
-<p>(ב) 16 רשומות בכל טבלה, 3 רמות:</p>
-<span class="fline">16³ × 32B = 4096 × 32B = 128KB</span>
-<p>(ג) ב-<bdi dir="ltr">PT0</bdi> יש 13 כניסות <bdi dir="ltr">valid</bdi> (כל השורות חוץ מ-0, 3, 14).</p>
-<div class="tbl"><table>
-<tr><th></th><th>מינימום</th><th>מקסימום</th></tr>
-<tr><td>הסידור</td><td>15 הדפים באותה טבלה תחתונה (לא <bdi dir="ltr">PT0</bdi>, שבה רק 3 מקומות פנויים), באותה טבלה אמצעית</td><td>15 הדפים ב-14 טבלאות תחתונות (3 הרצופים יכולים להתפרס רק על 2), כל אחת תחת טבלה אמצעית אחרת</td></tr>
-<tr><td>טבלאות</td><td class="mono">1 + 1 + 2 = 4</td><td class="mono">1 + 15 + 15 = 31</td></tr>
-<tr><td>זיכרון</td><td class="mono">4 × 32B = 128B</td><td class="mono">31 × 32B = 992B</td></tr>
-<tr><td>כניסות <bdi dir="ltr">valid</bdi></td><td class="mono">1 + 2 + 13 + 15 = 31</td><td class="mono">15 + 15 + 13 + 15 = 58</td></tr>
-</table></div>
-</details></div></div>
-
-<h3><bdi dir="ltr">TLB</bdi> במבחנים</h3>
-<div class="box exercise"><div class="box-title">25AC שאלה 2 · הגדלת ה-<bdi dir="ltr">TLB</bdi></div><div class="box-body">
-<p>אם נגדיל את ה-<bdi dir="ltr">TLB</bdi>:</p>
-<ol>
-<li>בהכרח נגדיל את ה-<bdi dir="ltr">hit ratio</bdi>.</li>
-<li>לא ייתכן שנקטין את ה-<bdi dir="ltr">hit ratio</bdi>.</li>
-<li>נתפוס יותר מקום בזיכרון הפיזי עבור הרשומות הנוספות.</li>
-<li>נתפוס פחות מקום בזיכרון הפיזי, כי הרשומות יעברו ל-<bdi dir="ltr">TLB</bdi>.</li>
-<li>כל התשובות האחרות אינן נכונות.</li>
-</ol>
-<details class="sol"><summary>פתרון</summary>
-<p><strong>כל התשובות האחרות אינן נכונות.</strong> ה-<bdi dir="ltr">TLB</bdi> הוא מטמון בחומרה, בתוך המעבד. הוא לא מחזיק את טבלת הדפים ולא מחליף אותה, ולכן אין קשר בין הגודל שלו לבין המקום ב-<bdi dir="ltr">RAM</bdi> – הוא רק חוסך גישות לטבלה. והגדלה יכולה גם להקטין את ה-<bdi dir="ltr">hit ratio</bdi> (למשל עם מדיניות פינוי כמו <bdi dir="ltr">FIFO</bdi> – אנומליית <bdi dir="ltr">Belady</bdi>).</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">23SA שאלה 6 · מה אפשר להסיק מתוכן ה-<bdi dir="ltr">TLB</bdi></div><div class="box-body">
-<p>כתובת וירטואלית של 32 ביט וזיכרון פיזי של <bdi dir="ltr">1GB</bdi>. כל <bdi dir="ltr">PTE</bdi> הוא 3 בתים: 6 ביטים לסטטוס, ואף ביט לא משמש לריפוד. תהליך הריץ את הקוד הבא (<bdi dir="ltr">M</bdi> ו-<bdi dir="ltr">N</bdi> קבועים):</p>
-<pre><code class="language-c">int arr[N];
-int step = M;
-for (int i = 0; i &lt; N; i += step)
-    arr[i] = arr[i] + 1;</code></pre>
-<p>הרשומות שנוספו ל-<bdi dir="ltr">TLB</bdi> בעקבות הגישות למערך (לפני כן לא היה שם אף מיפוי של המערך), בבסיס 16:</p>
-<div class="tbl"><table>
-<tr><th>דף</th><th>מסגרת</th><th>סטטוס</th></tr>
-<tr><td class="mono">2</td><td class="mono">11B</td><td>……</td></tr>
-<tr><td class="mono">3</td><td class="mono">2</td><td>……</td></tr>
-</table></div>
-<p>(א) מה גודל הדף? (ב) בגישה הראשונה (<bdi dir="ltr">i = 0</bdi>) התהליך פנה לכתובת <bdi dir="ltr">0x2008</bdi>. מה הכתובת הפיזית שבה מתחיל המערך? (ג) מה הגודל המינימלי והמקסימלי של <bdi dir="ltr">N</bdi>, אם <bdi dir="ltr">int</bdi> הוא 4 בתים?</p>
-<details class="sol"><summary>פתרון</summary>
-<p>(א) ה-<bdi dir="ltr">PFN</bdi> הוא <bdi dir="ltr">24 − 6 = 18</bdi> ביטים, והכתובת הפיזית 30 ביטים:</p>
-<span class="fline">offset = 30 − 18 = 12 bits → 4KB</span>
-<p>(ב) ההיסט הוא 3 הספרות האחרונות בבסיס 16: דף 2, היסט <bdi dir="ltr">008</bdi>. דף 2 במסגרת <bdi dir="ltr">11B</bdi>:</p>
-<span class="fline">0x2008 → 0x11B008</span>
-<p>(ג) איבר <bdi dir="ltr">i</bdi> נמצא בכתובת <bdi dir="ltr">0x2008 + 4i</bdi>. בדף 2 נמצאים האיברים 0 עד 1021, ובדף 3 האיברים 1022 עד 2045.</p>
-<ul>
-<li><strong>מינימום 1023:</strong> כדי לגעת בדף 3 צריך גישה לאיבר 1022 לפחות.</li>
-<li><strong>מקסימום 4090:</strong> עם <bdi dir="ltr">M = 2045</bdi> ניגשים רק לאיברים 0 ו-2045. הגישה הבאה, לאיבר 4090, לא קרתה – ולכן <bdi dir="ltr">N ≤ 4090</bdi>.</li>
-</ul>
-<p>בפתרון הרשמי כתוב מינימום 2 ומקסימום 4093: הוא מניח שהמערך מתחיל בסוף דף (למינימום) ובתחילת דף (למקסימום), בלי להתחשב בכתובת <bdi dir="ltr">0x2008</bdi> שנתונה בסעיף (ב). התוצאות כאן נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>.</p>
-<div class="box warn"><div class="box-title">סתירה: שלוש תשובות לסעיף (ג)</div><div class="box-body">
-<p>המתרגל (שבודק את המבחנים) פתר את הסעיף במעבדה 5 בלי להתחשב ב-<bdi dir="ltr">0x2008</bdi>, וקיבל תשובה שלישית. כל השורות נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>:</p>
-<div class="tbl"><table>
-<tr><th>מקור</th><th>איפה מתחיל המערך</th><th>מינימום</th><th>מקסימום</th></tr>
-<tr><td>האתר</td><td>ב-<bdi dir="ltr">0x2008</bdi>, כמו בסעיף (ב)</td><td class="mono">1023</td><td class="mono">4090</td></tr>
-<tr><td>הפתרון הרשמי</td><td>בסוף דף 2 (למינימום), בתחילת דף 2 (למקסימום)</td><td class="mono">2</td><td class="mono">4093</td></tr>
-<tr><td>המתרגל, מעבדה 5</td><td>כמו בפתרון הרשמי</td><td class="mono">2 (גם 1 התקבל)</td><td class="mono">4094</td></tr>
-</table></div>
-<p>החישוב של המתרגל למקסימום, כשהמערך מתחיל בתחילת דף 2:</p>
-<span class="fline">8KB / 4B = 2048 → indices 0 … 2047</span>
-<span class="fline">M = 2047 → accesses i = 0, i = 2047</span>
-<span class="fline">next access: i = 4094 must not happen → N ≤ 4094</span>
-<p>לפי הסקריפט, בהנחה הזו המקסימום הוא באמת 4094, כך שב-4093 של הפתרון הרשמי יש כנראה טעות של 1. המתרגל הוסיף שאם <bdi dir="ltr">M = 1</bdi>, המקסימום הוא 2048.</p>
-<p><strong>יישור:</strong> המינימום 2 מניח שהמערך מתחיל 4 בתים לפני סוף דף 2. מינימום 1 היה אפשרי רק אם <bdi dir="ltr">int</bdi> אחד נחצה בין שני דפים, והמתרגל אמר שזה לא קורה: משתנים מיושרים, ו-<bdi dir="ltr">int</bdi> של 4 בתים מתחיל תמיד בכתובת שמתחלקת ב-4, ולכן לא יכול להתפרס על שני דפים.</p>
-<p><strong>במבחן:</strong> כתבו במפורש איזו הנחה בחרתם על תחילת המערך.</p>
-</div></div>
-</details></div></div>
-
-<h2 id="vm-swap"><bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">Page Fault</bdi></h2>
-<p>תהליך יכול לבקש עד <bdi dir="ltr">4GB</bdi>, ועשרה תהליכים <bdi dir="ltr">40GB</bdi> – ובפועל הרבה יותר. כדי לתמוך במרחבי כתובות גדולים מוסיפים <strong>רמה נוספת בהיררכיית הזיכרון</strong>, ובה נשמרים דפים שלא בשימוש כרגע – הדיסק.</p>
-<figure>
-<svg viewBox="0 0 520 200" width="520" role="img" aria-label="היררכיית זיכרון: רגיסטרים, מטמון, זיכרון ראשי, אחסון">
-  <g text-anchor="middle" font-size="14">
-    <polygon points="260,10 300,52 220,52" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="260" y="45" fill="var(--fg)" font-size="11">Registers</text>
-    <polygon points="220,56 300,56 340,98 180,98" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="260" y="82" fill="var(--fg)">Cache</text>
-    <polygon points="180,102 340,102 380,144 140,144" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="260" y="128" fill="var(--fg)">Main Memory (RAM)</text>
-    <polygon points="140,148 380,148 420,190 100,190" fill="var(--example-bg)" stroke="var(--example)"/><text x="260" y="174" fill="var(--fg)">Mass Storage (Swap)</text>
-  </g>
-  <g font-size="12" fill="var(--muted)">
-    <text x="440" y="40" direction="rtl">מהיר ויקר</text><text x="440" y="186" direction="rtl">גדול וזול</text>
-    <line x1="470" y1="50" x2="470" y2="170" stroke="var(--muted)" stroke-dasharray="3 3"/>
-  </g>
-</svg>
-</figure>
-<p><strong>Swap space</strong> הוא מקום שמור בדיסק לדפים. מוציאים אליו דפים מהזיכרון (<bdi dir="ltr">page out</bdi>) ומחזירים ממנו (<bdi dir="ltr">page in</bdi>). ביט ה-<strong>Present</strong> ב-<bdi dir="ltr">PTE</bdi> אומר אם הדף ב-<bdi dir="ltr">RAM</bdi> (1) או בדיסק (0).</p>
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Demand paging</bdi>: טוענים רק כשצריך (הרצאה 7)</div><div class="box-body"><p>כשתהליך נוצר, מערכת ההפעלה <strong>לא</strong> טוענת את הקוד שלו לזיכרון. היא מסמנת את הדפים <bdi dir="ltr">Present = 0</bdi>, וכל דף נטען רק כשניגשים אליו בפעם הראשונה, ב-<bdi dir="ltr">page fault</bdi>. בלשון המרצה: מערכת ההפעלה „עושה מינימום עבודה ודוחה למתי שבאמת צריך”.</p><div class="tbl"><table><tr><th>סוג הדף</th><th>מאיפה מגיע</th><th>Dirty בהתחלה</th><th>פינוי</th></tr><tr><td>דף קוד</td><td>נטען מקובץ התוכנית בדיסק ב-<bdi dir="ltr">page fault</bdi></td><td class="num">0</td><td>בחינם: העותק בדיסק עדכני</td></tr><tr><td>דף חדש מ-<code>malloc</code></td><td>מוקצה בזיכרון, ואין לו שום עותק בדיסק</td><td class="num">1</td><td>חייבים לכתוב אותו קודם ל-<bdi dir="ltr">swap</bdi></td></tr></table></div><p><strong>אחרי <bdi dir="ltr">page in</bdi> העותק בדיסק לא נמחק.</strong> הוא נשאר שם. לכן דף שלא השתנה (<bdi dir="ltr">Dirty = 0</bdi>) אפשר לפנות בלי לכתוב אותו, וזה חוסך בערך חצי מהזמן, כי כתיבה לדיסק איטית אף יותר מקריאה. דף חדש שהוקצה הוא <bdi dir="ltr">dirty</bdi> אוטומטית, ולכן הוא יפונה אחרון.</p><p style="color:var(--muted)">בפועל: בווינדוס <bdi dir="ltr">swap</bdi> הוא הקובץ <bdi dir="ltr">pagefile</bdi> בכונן C, ובלינוקס זו מחיצה. הגודל יכול להשתנות. בקורס מניחים שהדיסק כמעט אינסופי.</p></div></div>
-
-<div class="box theory"><div class="box-title">מה קורה בכל גישה לזיכרון</div><div class="box-body">
-<ol>
-<li><strong>TLB hit</strong> ← מחשבים כתובת פיזית וקוראים מהזיכרון. סוף.</li>
-<li><strong>TLB miss</strong> ← מוצאים את ה-<bdi dir="ltr">PTE</bdi> בטבלת הדפים שבזיכרון:
-  <ul>
-  <li><strong>Present = 1</strong> ← מכניסים את התרגום ל-<bdi dir="ltr">TLB</bdi> ומריצים שוב את הפקודה.</li>
-  <li><strong>Present = 0</strong> ← <strong>Page fault</strong>, ומופעל ה-<bdi dir="ltr">page-fault handler</bdi> של מערכת ההפעלה.</li>
-  </ul></li>
-</ol>
-</div></div>
-<div class="box theory"><div class="box-title">כש-<bdi dir="ltr">V = 0</bdi>, כל שאר השורה לא רלוונטי (מעבדה 5)</div><div class="box-body"><p>ברגע שביט ה-<bdi dir="ltr">valid</bdi> הוא 0, הדף לא שייך לתהליך, ושום ביט אחר בשורה (<bdi dir="ltr">P, A, D</bdi>, מספר המסגרת) לא אומר כלום. גם אם כתוב שם <bdi dir="ltr">P = 1</bdi>, הדף <strong>לא</strong> בזיכרון. לכן גם אלגוריתם השעון עובר רק על שורות עם <bdi dir="ltr">V = 1</bdi> ו-<bdi dir="ltr">P = 1</bdi>.</p><p>ומאותה סיבה: <strong>ב-<bdi dir="ltr">TLB</bdi> יש רק דפים שנמצאים ב-<bdi dir="ltr">RAM</bdi>.</strong> תרגום נכנס ל-<bdi dir="ltr">TLB</bdi> רק אחרי שהדף נטען למסגרת, וכשדף מפונה לדיסק, התרגום שלו נמחק מה-<bdi dir="ltr">TLB</bdi>.</p></div></div>
-<div class="box warn"><div class="box-title"><bdi dir="ltr">Page fault</bdi> הוא לא שגיאה</div><div class="box-body"><ul><li><strong><bdi dir="ltr">Invalid</bdi></strong> (✗): גישה לכתובת שלא שייכת לתהליך. זו שגיאת זיכרון, והתהליך נהרג.</li><li><strong><bdi dir="ltr">Valid</bdi> אבל <bdi dir="ltr">Present = 0</bdi>:</strong> הדף שייך לתהליך, רק נמצא כרגע בדיסק. זה <bdi dir="ltr">page fault</bdi>, ו„התהליך לא עושה שום דבר לא חוקי”.</li><li>ב-<bdi dir="ltr">TLB</bdi> יש תרגומים <strong>רק לדפים שנמצאים ב-<bdi dir="ltr">RAM</bdi></strong>. מערכת ההפעלה דואגת שלא יישאר בו תרגום לדף שעבר לדיסק. לכן <bdi dir="ltr">TLB hit</bdi> אומר שהדף בזיכרון.</li></ul></div></div>
-<figure>
-<svg viewBox="0 0 600 270" width="600" role="img" aria-label="זרימת page fault">
-  <defs><marker id="pfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker><marker id="pfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-  <g font-size="13" text-anchor="middle">
-    <rect x="20" y="14" width="120" height="40" rx="6" fill="var(--theory)"/><text x="80" y="39" fill="var(--surface)">Process P1</text>
-    <rect x="20" y="104" width="120" height="40" rx="6" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="80" y="129" fill="var(--fg)">MMU</text>
-    <rect x="20" y="204" width="120" height="44" rx="6" fill="var(--example-bg)" stroke="var(--example)"/><text x="80" y="231" fill="var(--fg)">TLB</text>
-    <rect x="250" y="104" width="120" height="40" rx="6" fill="var(--formula-bg)" stroke="var(--formula)"/><text x="310" y="129" fill="var(--fg)">OS</text>
-    <rect x="250" y="204" width="120" height="44" rx="6" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="225" fill="var(--fg)">P1</text><text x="310" y="241" fill="var(--fg)" font-size="11">Page Table</text>
-    <rect x="460" y="40" width="120" height="40" rx="6" fill="var(--sunk)" stroke="var(--line)"/><text x="520" y="65" fill="var(--fg)">RAM</text>
-    <rect x="460" y="190" width="120" height="44" rx="6" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="520" y="217" fill="var(--fg)">Disk (Swap)</text>
-  </g>
-  <g stroke-width="1.6" fill="none">
-    <path d="M80 54 V102" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M60 144 V202" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M140 124 C190 124 200 210 248 220" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M140 116 H248" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M370 112 C420 100 430 210 458 212" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M370 116 C410 90 430 70 458 62" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M310 144 V202" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M260 104 C220 60 170 40 142 36" stroke="var(--warn)" marker-end="url(#pfa)"/>
-  </g>
-  <g font-size="12" text-anchor="middle" font-weight="700" fill="var(--surface)">
-    <circle cx="96" cy="78" r="10" fill="var(--ink)"/><text x="96" y="82">1</text>
-    <circle cx="44" cy="174" r="10" fill="var(--ink)"/><text x="44" y="178">2</text>
-    <circle cx="200" cy="176" r="10" fill="var(--ink)"/><text x="200" y="180">3</text>
-    <circle cx="194" cy="104" r="10" fill="var(--warn)"/><text x="194" y="108">4</text>
-    <circle cx="420" cy="78" r="10" fill="var(--warn)"/><text x="420" y="82">5</text>
-    <circle cx="436" cy="160" r="10" fill="var(--warn)"/><text x="436" y="164">6</text>
-    <circle cx="326" cy="174" r="10" fill="var(--warn)"/><text x="326" y="178">7</text>
-    <circle cx="200" cy="44" r="10" fill="var(--warn)"/><text x="200" y="48">8</text>
-  </g>
-</svg>
-<figcaption>החצים האדומים הם הטיפול ב-<bdi dir="ltr">page fault</bdi></figcaption>
-</figure>
-<div class="tbl"><table>
-<tr><th class="num">#</th><th>שלב</th></tr>
-<tr><td class="num">1</td><td>התהליך ניגש לכתובת (<bdi dir="ltr">Load address</bdi>).</td></tr>
-<tr><td class="num">2</td><td>ה-<bdi dir="ltr">MMU</bdi> מחפש ב-<bdi dir="ltr">TLB</bdi> ← <bdi dir="ltr">miss</bdi>.</td></tr>
-<tr><td class="num">3</td><td>ה-<bdi dir="ltr">MMU</bdi> מוצא את ה-<bdi dir="ltr">PTE</bdi> בטבלת הדפים: <bdi dir="ltr">Present = 0</bdi>.</td></tr>
-<tr><td class="num">4</td><td><bdi dir="ltr">Page fault</bdi> ← <bdi dir="ltr">trap</bdi> למערכת ההפעלה.</td></tr>
-<tr><td class="num">5</td><td>אם הזיכרון מלא – מערכת ההפעלה מפנה דף (<bdi dir="ltr">evict</bdi>), לפי מדיניות ההחלפה. הפינוי כולל שלושה דברים: כתיבה של הדף לדיסק, אם הוא <bdi dir="ltr">dirty</bdi>; עדכון ה-<bdi dir="ltr">PTE</bdi> של הדף שפונה (<bdi dir="ltr">Present</bdi> מ-1 ל-0), גם אם הוא שייך לתהליך אחר; ומחיקת התרגום שלו מה-<bdi dir="ltr">TLB</bdi>, אם הוא שם.</td></tr>
-<tr><td class="num">6</td><td>מערכת ההפעלה מביאה את הדף מה-<bdi dir="ltr">swap</bdi> למסגרת פנויה. בזמן הקריאה מהדיסק התהליך <strong>חסום</strong>, ותהליך אחר רץ.</td></tr>
-<tr><td class="num">7</td><td>מערכת ההפעלה מעדכנת את טבלת הדפים: <bdi dir="ltr">PFN</bdi> חדש, <bdi dir="ltr">Present = 1</bdi>. לפי המרצה היא מעדכנת <strong>גם את ה-<bdi dir="ltr">TLB</bdi></strong>.</td></tr>
-<tr><td class="num">8</td><td>התהליך מריץ שוב את הפקודה (<bdi dir="ltr">Retry</bdi>). ה-<bdi dir="ltr">PC</bdi> לא קודם, ולכן המעבד פשוט מבצע אותה פקודה שוב. לפי המרצה תהיה עכשיו <bdi dir="ltr">TLB hit</bdi>, כי ה-<bdi dir="ltr">TLB</bdi> כבר עודכן בשלב 7.</td></tr>
-</table></div>
-<div class="box warn"><div class="box-title">סתירה בין המרצה לספר: מה קורה אחרי ה-<bdi dir="ltr">retry</bdi></div><div class="box-body"><p><strong>המרצה (הרצאה 7, 19.11):</strong> בסוף הטיפול ב-<bdi dir="ltr">page fault</bdi> מעדכנים „גם ב-<bdi dir="ltr">TLB</bdi> וגם בטבלת הדפים”, ולכן ב-<bdi dir="ltr">retry</bdi> תהיה פגיעה ב-<bdi dir="ltr">TLB</bdi> בוודאות.</p><p><strong>הספר (OSTEP) והגרסה הקודמת של האתר:</strong> מערכת ההפעלה מעדכנת רק את טבלת הדפים. ה-<bdi dir="ltr">retry</bdi> נותן <bdi dir="ltr">TLB miss</bdi>, החומרה טוענת את התרגום ל-<bdi dir="ltr">TLB</bdi>, ורק ההרצה שאחריה היא <bdi dir="ltr">hit</bdi>.</p><p>זו שאלה שיכולה להופיע כאמריקאית. בבוחן ובמבחן של הקורס כדאי לענות לפי המרצה.</p></div></div>
-<div class="box theory"><div class="box-title">מתי באמת מפנים: <bdi dir="ltr">Swap daemon</bdi></div><div class="box-body">
-<p>מערכת ההפעלה לא מחכה שהזיכרון יתמלא. תהליך רקע – <bdi dir="ltr">swap daemon</bdi> (או <bdi dir="ltr">page daemon</bdi>) – מתעורר כשיש פחות מ-<strong>LW</strong> (<bdi dir="ltr">low watermark</bdi>) דפים פנויים, ומפנה דפים עד שיש <strong>HW</strong> (<bdi dir="ltr">high watermark</bdi>) דפים פנויים.</p><p>בדוגמה של המרצה <bdi dir="ltr">LW = 50</bdi> ו-<bdi dir="ltr">HW = 100</bdi>. אם נשארו 49 מסגרות פנויות, ה-<bdi dir="ltr">daemon</bdi> מתחיל לעבוד ומפנה 51 דפים. הפער בין שני הסימנים מונע „פינג-פונג”: אחרי שהוא מסיים, לוקח זמן עד שהזיכרון שוב יורד מתחת ל-<bdi dir="ltr">LW</bdi>, ולכן הוא לא רץ כל הזמן. הוא רץ ברקע, בעיקר כשהמחשב פנוי.</p><span class="fline">pages evicted = 100 − 49 = 51</span>
-</div></div>
-
-<div class="box summary"><div class="box-title">גבול בוחן 1</div><div class="box-body"><p>לפי המרצה (סוף הרצאה 7), בוחן 1 כולל את הפרק <strong>עד כאן:</strong> <bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">page fault</bdi> כולל. מדיניות ההחלפה שבהמשך (<bdi dir="ltr">OPT, FIFO, LRU, Clock</bdi>) <strong>לא בבוחן 1</strong>, אבל היא חלק מהחומר למבחן. „סיימנו עם החישובים”: מכאן והלאה הפרק עוסק בעקרונות.</p></div></div>
-
-<h2 id="vm-repl">מדיניות החלפת דפים</h2>
-<p>כשהזיכרון מלא וצריך להביא דף, צריך לבחור <strong>איזה דף לפנות</strong>. ה-<bdi dir="ltr">RAM</bdi> משמש כאן כמטמון של הדיסק, והמטרה היא כמה שפחות <bdi dir="ltr">miss</bdi>. אלה אלגוריתמים כלליים של מטמון, שמתאימים גם ל-<bdi dir="ltr">TLB</bdi>.</p>
-<p style="color:var(--muted)">לא בבוחן 1. כן במבחן.</p>
-<div class="tbl"><table>
-<tr><th>מדיניות</th><th>מפנה את</th><th>הערות</th></tr>
-<tr><td><strong>OPT</strong> (Optimal)</td><td>הדף שהגישה הבאה אליו <strong>הכי רחוקה בעתיד</strong></td><td>הכי מעט <bdi dir="ltr">miss</bdi> שאפשר. אי אפשר לממש – לא יודעים את העתיד. המרצה: אם היינו יודעים מראש את כל הגישות לזיכרון, היינו פותרים את בעיית העצירה. אפשר לנחש, אבל הניתוח עולה יותר ממה שהוא חוסך. משמש רק כנקודת השוואה.</td></tr>
-<tr><td><strong>FIFO</strong></td><td>הדף שנכנס <strong>הכי מוקדם</strong></td><td>פשוט. לא מתחשב בכלל בשימוש. סובל מ-<bdi dir="ltr">Belady’s anomaly</bdi>. המרצה: FIFO הוא „קו תחתון”, ומדיניות שלא טובה ממנו לא שווה כלום.</td></tr>
-<tr><td><strong>LRU</strong></td><td>הדף שהשתמשו בו <strong>הכי מזמן</strong></td><td>מנצל לוקליות זמנית. יקר לממש במדויק: בחומרה צריך היסטוריה של כל הגישות (רשימה מקושרת), וזה לא מעשי.</td></tr>
-<tr><td><strong>Clock</strong></td><td>הדף הראשון עם <bdi dir="ltr">use bit = 0</bdi> שהמחוג מגיע אליו</td><td>קירוב זול ל-<bdi dir="ltr">LRU</bdi>.</td></tr>
-</table></div>
-
-<div class="box formula"><div class="box-title">שיעור פגיעה</div><div class="box-body">
-<span class="fline">hit rate = hits / accesses</span>
-<p><strong>בלי <bdi dir="ltr">cold-start</bdi>:</strong> לא סופרים את ה-<bdi dir="ltr">miss</bdi> הראשון של כל דף, כי אותו אף מדיניות לא יכולה למנוע. ההחטאה הראשונה של כל דף היא החטאה בטוחה, ומקובל לחשב את שיעור הפגיעה גם בלעדיה.</p>
-<span class="fline">hit rate (no cold start) = hits / (accesses − distinct pages)</span>
-<p>בשקפים 61–63: 11 גישות ל-4 דפים שונים, ולכן המכנה הוא 7.</p>
-<span class="fline">OPT: 6 / 11 = <bdi dir="ltr">54.5%</bdi>,   6 / 7 = <bdi dir="ltr">85.7%</bdi></span>
-<span class="fline">FIFO: 4 / 11 = <bdi dir="ltr">36.4%</bdi>,   4 / 7 = <bdi dir="ltr">57.1%</bdi></span>
-<span class="fline">LRU: 6 / 11 = <bdi dir="ltr">54.5%</bdi>  (optimal here)</span>
-</div></div>
-<p>הסימולטור מייצר טבלה בדיוק כמו בשקפים – גישה, <bdi dir="ltr">Hit/Miss</bdi>, מה פונה ומה במטמון. כל הדוגמאות מהשקפים נמצאות בכפתורים, ואפשר להכניס רצף משלכם:</p>
-<div class="vmw" data-vm="replace"></div>
-<div class="box warn"><div class="box-title">שתי הערות על השקפים</div><div class="box-body">
-<ul>
-<li><strong><bdi dir="ltr">OPT</bdi>, שקף 61, הגישה האחרונה ל-2:</strong> במטמון 0, 1, 3, ואף אחד מ-0 ו-3 לא ישמש שוב. השקף מפנה את 3, אבל לפנות את 0 נכון באותה מידה – שיעור הפגיעה לא משתנה. הסימולטור בוחר כמו השקף.</li>
-<li><strong>שקף 65 (<bdi dir="ltr">FIFO</bdi> עם 3 מסגרות):</strong> בשתי השורות האחרונות כתוב מטמון <bdi dir="ltr">5,2,3</bdi>. אחרי שמפנים את 2 המטמון הוא <bdi dir="ltr">5,3,4</bdi>. שיעור הפגיעה (<bdi dir="ltr">25%</bdi>) נכון.</li>
-</ul>
-</div></div>
-
-<h3>Belady’s Anomaly</h3>
-<p>מצפים שמטמון גדול יותר ייתן שיעור פגיעה טוב יותר. עם <bdi dir="ltr">FIFO</bdi> זה יכול להיות הפוך: על הרצף <bdi dir="ltr">1 2 3 4 1 2 5 1 2 3 4 5</bdi>:</p>
-<div class="tbl"><table>
-<tr><th>מסגרות</th><th class="num">FIFO</th><th class="num">LRU</th></tr>
-<tr><td>3</td><td class="num">3 / 12 = <bdi dir="ltr">25%</bdi></td><td class="num">2 / 12</td></tr>
-<tr><td>4</td><td class="num">2 / 12 = <bdi dir="ltr">16.7%</bdi></td><td class="num">4 / 12</td></tr>
-</table></div>
-<p>עם 4 מסגרות <bdi dir="ltr">FIFO</bdi> <strong>גרוע יותר</strong> מאשר עם 3. ל-<bdi dir="ltr">LRU</bdi> (ול-<bdi dir="ltr">OPT</bdi>) יש <strong>stack property</strong>, כלומר התוכן של מטמון בגודל <bdi dir="ltr">N+1</bdi> תמיד מכיל את התוכן של מטמון בגודל <bdi dir="ltr">N</bdi>, ולכן הגדלה לא יכולה להזיק. בטבלה רואים את זה: <bdi dir="ltr">LRU</bdi> עולה מ-2 ל-4.</p>
-
-<h3 id="vm-work">איך זה נראה על עומסים אמיתיים</h3>
-<p>השקפים 67–69 ו-73 מראים גרפים מהספר. כאן הם חושבו מחדש בסימולציה: 10,000 גישות לכל עומס, ושיעור הפגיעה לכל גודל מטמון. העבירו את העכבר על גרף כדי לראות ערכים.</p>
-<div class="tbl"><table>
-<tr><th>עומס</th><th>מה הוא</th><th>מה רואים</th></tr>
-<tr><td><strong>No-locality</strong></td><td>גישות אקראיות ל-100 דפים</td><td>כל המדיניות המעשיות שוות – שיעור הפגיעה פשוט גודל המטמון חלקי 100. אין לוקליות לנצל.</td></tr>
-<tr><td><strong>80-20</strong></td><td><bdi dir="ltr">80%</bdi> מהגישות ל-<bdi dir="ltr">20%</bdi> מהדפים</td><td><bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">Clock</bdi> טובים מ-<bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">RAND</bdi>, כי הם שומרים את הדפים ה"חמים".</td></tr>
-<tr><td><strong>Looping</strong></td><td>מעבר על 50 דפים בלולאה</td><td>המקרה הגרוע של <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">FIFO</bdi>: עד מטמון של 50 שיעור הפגיעה הוא 0, כי תמיד מפנים בדיוק את הדף שיידרש הבא. <bdi dir="ltr">RAND</bdi> דווקא טוב יותר כאן. דוגמה קטנה מההרצאה: 3 מסגרות והרצף <bdi dir="ltr">0 1 2 3 0 1 2 3</bdi>. עם <bdi dir="ltr">LRU</bdi> כל גישה היא <bdi dir="ltr">miss</bdi> (יש כפתור בסימולטור). לפי המרצה „שום פתרון במחשבים שלנו” לא מטפל בזה, וזו האחריות של המתכנת.</td></tr>
-</table></div>
-<div class="vmw charts" data-vm="charts"></div>
-
-<h3><bdi dir="ltr">Clock</bdi>: קירוב ל-<bdi dir="ltr">LRU</bdi></h3>
-<p>כדי לממש <bdi dir="ltr">LRU</bdi> מדויק צריך לעדכן חותמת זמן בכל גישה לזיכרון, ולמצוא את הדף הישן ביותר מבין מיליון דפים – יקר מדי. ולא באמת צריך את <em>הכי</em> ישן; מספיק "ישן".</p>
-<div class="box theory"><div class="box-title">האלגוריתם</div><div class="box-body">
-<ul>
-<li>לכל דף יש <strong>use bit</strong> (נקרא גם <bdi dir="ltr">reference bit</bdi>). החומרה מדליקה אותו (1) בכל גישה לדף.</li>
-<li>הדפים מסודרים ברשימה מעגלית, כמו שעון, ו<strong>מחוג</strong> מצביע על אחד מהם.</li>
-<li>כשצריך לפנות: אם ה-<bdi dir="ltr">use bit</bdi> של הדף שתחת המחוג הוא 1 – מאפסים אותו ל-0 ומתקדמים. ממשיכים עד שמגיעים לדף עם 0, ואותו מפנים.</li>
-</ul>
-<p>דף שנגעו בו מקבל "הזדמנות שנייה": המחוג צריך לעבור עליו פעמיים לפני שהוא יפונה.</p>
-</div></div>
-<p>בסימולטור למעלה בחרו את הכפתור <bdi dir="ltr">Clock</bdi>. הרצף <bdi dir="ltr">A B C D A D E C A F</bdi> עם 4 מסגרות מראה את אותו רעיון כמו שקף 72: דפים שקיבלו גישה נשמרים, והמחוג מאפס ביטים בדרכו.</p>
-<div class="box theory"><div class="box-title">שיפורים נוספים</div><div class="box-body">
-<div class="tbl"><table>
-<tr><th>שיפור</th><th>הרעיון</th></tr>
-<tr><td><strong>Dirty bit</strong></td><td>דף ששונה חייב להיכתב לדיסק לפני שמפנים אותו. דף נקי – הפינוי בחינם, כי העותק שלו נשאר בדיסק. לכן <bdi dir="ltr">Clock</bdi> מחפש קודם דף שגם לא בשימוש וגם נקי. כשהוא מגיע לדף <bdi dir="ltr">dirty</bdi>, הוא יכול להתחיל לכתוב אותו לדיסק ברקע ולהמשיך לחפש. המחוג לא מתאפס בין הפעלות.</td></tr>
-<tr><td><strong>Prefetching</strong></td><td>אם הבאנו את דף הקוד <bdi dir="ltr">P</bdi>, כנראה נצטרך בקרוב את <bdi dir="ltr">P+1</bdi> – מביאים אותו מראש.</td></tr>
-<tr><td><strong>Clustering</strong></td><td>מקבצים כמה כתיבות לדיסק יחד, כי כך הדיסק עובד הכי יעיל. מערכת ההפעלה צוברת כתיבות וכותבת אותן מאוחר יותר. זו גם אחת הסיבות שכשתוכנית קורסת, נתונים שכבר „נכתבו” לקובץ יכולים ללכת לאיבוד (המרצה קישר את זה לנושא הבא, מקביליות).</td></tr>
-</table></div>
-</div></div>
-
-<div class="box summary"><div class="box-title">סיכום פרק 7</div><div class="box-body">
-<ul>
-<li>כל כתובת בתהליך וירטואלית; ה-<bdi dir="ltr">MMU</bdi> מתרגם בכל גישה. המטרות: שקיפות, יעילות, הגנה.</li>
-<li><bdi dir="ltr">Base and bounds</bdi> מבזבז את הרווח; סגמנטציה פותרת אותו אבל יוצרת <bdi dir="ltr">external fragmentation</bdi>.</li>
-<li>חתיכות בגודל קבוע מנוהלות ברשימה חופשית שמוטמעת בתוך החתיכות עצמן.</li>
-<li>תרגום: <bdi dir="ltr">VPN</bdi> מהביטים הגבוהים ← טבלת הדפים ← <bdi dir="ltr">PFN</bdi>, וה-<bdi dir="ltr">offset</bdi> מועתק כמו שהוא.</li>
-<li>טבלה לינארית גדולה (<bdi dir="ltr">4MB</bdi> לתהליך) ואיטית (גישה כפולה). <bdi dir="ltr">TLB</bdi> פותר את המהירות; דפים גדולים או טבלה רב-שלבית פותרים את הגודל.</li>
-<li><bdi dir="ltr">Present = 0</bdi> ← <bdi dir="ltr">page fault</bdi> ← מערכת ההפעלה מביאה את הדף מה-<bdi dir="ltr">swap</bdi> ומריצה שוב.</li>
-<li>החלפה: <bdi dir="ltr">OPT</bdi> לא ניתן למימוש, <bdi dir="ltr">FIFO</bdi> סובל מ-<bdi dir="ltr">Belady</bdi>, <bdi dir="ltr">LRU</bdi> טוב אבל יקר, <bdi dir="ltr">Clock</bdi> מקרב אותו בזול.</li>
-</ul>
-</div></div>
 </section>
-
-<a class="mta-enrich" href="vmcalc.html"><span class="dir">העשרה · תרגול חישובים</span><span class="nm">חישובי זיכרון וירטואלי: פירוק כתובות, טבלאות, TLB והחלפת דפים</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=memory" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
 <nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="redir.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 6 · הפניות וצינורות</span></a>
-<a class="next" href="vmcalc.html"><span class="dir">העשרה</span><span class="nm">חישובי זיכרון וירטואלי</span></a>
+<a class="prev" href="sum-processes.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 סיכום: תהליכים</span></a>
+<a class="next" href="paging.html"><span class="dir">הנושא הבא</span><span class="nm">7.2 · Paging ותרגום כתובת</span></a>
 </nav>
 
 </main>

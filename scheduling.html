@@ -334,6 +334,29 @@ code.gloss{border-bottom-style:dashed}
 @media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
 @media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
 </style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -360,11 +383,20 @@ code.gloss{border-bottom-style:dashed}
 <main>
 <section class="chapter" id="ch4" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Chapter 4 · Scheduling</div>
+  <div class="ch-num">פרק 4</div>
   <h1>תזמון</h1>
-  <p class="hook">המנגנון <bdi dir="ltr">(context switch)</bdi> אומר <em>איך</em> מחליפים; המדיניות <bdi dir="ltr">(scheduler)</bdi> אומרת <em>את מי</em> מריצים עכשיו. בגוגל זה כ-<bdi dir="ltr">5%</bdi> מזמן המעבד גם אחרי אופטימיזציה כבדה.</p>
+  <p class="hook">ה-<bdi dir="ltr">context switch</bdi> אומר איך מחליפים בין תהליכים. המתזמן אומר את מי מריצים עכשיו. בעמוד הזה: איך מודדים מתזמן, האלגוריתמים העיקריים, ו-<bdi dir="ltr">MLFQ</bdi>, שמתזמן טוב בלי לדעת מראש כמה זמן כל עבודה תרוץ.</p>
 </div>
-<div class="box theory"><div class="box-title">הערה מהרצאה 8: המתזמן בוחר חוט</div><div class="box-body"><p>בפועל המתזמן בוחר <strong>חוט</strong> שירוץ, לא תהליך. השם „תזמון תהליכים” נשאר מסיבות היסטוריות, מהתקופה שבה לכל תהליך היה חוט אחד. בפרק הזה „עבודה” ו„תהליך” הם אותו דבר. ההסבר המלא בפרק <a href="threads.html#th-what">מקביליות</a>.</p></div></div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt><bdi dir="ltr">Turnaround time</bdi></dt><dd>הזמן מהגעת העבודה ועד שהיא מסתיימת.</dd>
+<dt><bdi dir="ltr">Response time</bdi></dt><dd>הזמן מהגעת העבודה ועד הפעם הראשונה שהיא מקבלת מעבד.</dd>
+<dt>קוטע (<bdi dir="ltr">preemptive</bdi>)</dt><dd>מתזמן שיכול לעצור עבודה באמצע ולהריץ עבודה אחרת.</dd>
+<dt>פרוסת זמן (<bdi dir="ltr">quantum</bdi>)</dt><dd>פרק הזמן שעבודה רצה ב-<bdi dir="ltr">Round Robin</bdi> לפני שעוברים לבאה.</dd>
+<dt><bdi dir="ltr">MLFQ</bdi></dt><dd>כמה תורים בעדיפויות שונות. עבודה יורדת בעדיפות כשהיא מנצלת הרבה מעבד, ולכן עבודות אינטראקטיביות נשארות למעלה.</dd>
+</dl><p style="margin:12px 0 0">שני המדדים:</p><span class="fline mathl">T_turnaround = T_completion − T_arrival</span><p style="margin:12px 0 0"></p><span class="fline mathl">T_response = T_first_run − T_arrival</span></div></div>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 4</summary><p>החומר מבוסס על הרצאה 4 (6.11). הגרפים נוצרים בסימולטור שבסוף העמוד, עם הנתונים מההרצאה. בגוגל התזמון לוקח כ-5% מזמן המעבד גם אחרי אופטימיזציה כבדה.</p></details>
+
+<div class="box theory"><div class="box-title">המתזמן בוחר חוט</div><div class="box-body"><p>בפועל המתזמן בוחר <strong>חוט</strong> שירוץ, לא תהליך. השם „תזמון תהליכים” נשאר מסיבות היסטוריות, מהתקופה שבה לכל תהליך היה חוט אחד. בפרק הזה „עבודה” ו„תהליך” הם אותו דבר. ההסבר המלא בפרק <a href="condvars.html#th-what">מקביליות</a>.</p></div></div>
 
 <h2 id="metrics">מדדים</h2>
 <div class="box formula"><div class="box-title">שני המדדים</div><div class="box-body">
@@ -466,11 +498,20 @@ code.gloss{border-bottom-style:dashed}
   <div class="jobs" id="jobs"></div>
   <div class="gantt" id="out" style="margin-top:12px"></div>
 </div>
+
+<div class="box summary"><div class="box-title">סיכום הפרק</div><div class="box-body"><ul>
+<li><bdi dir="ltr">Turnaround</bdi> נמדד מרגע ההגעה, לא מרגע תחילת הריצה.</li>
+<li><bdi dir="ltr">FCFS</bdi> נכשל כשעבודה ארוכה מגיעה ראשונה (<bdi dir="ltr">convoy effect</bdi>). <bdi dir="ltr">SJF</bdi> מריץ את הקצרה מבין אלה שהגיעו. <bdi dir="ltr">SRTF</bdi> קוטע כשמגיעה עבודה קצרה יותר.</li>
+<li><bdi dir="ltr">Round Robin</bdi> טוב לזמן תגובה ורע לזמן סיום. <bdi dir="ltr">quantum</bdi> קצר משפר תגובה, אבל עלות ה-<bdi dir="ltr">context switch</bdi> גדלה.</li>
+<li>עבודה שמחכה ל-<bdi dir="ltr">I/O</bdi> לא משתמשת במעבד, ולכן מריצים בינתיים עבודה אחרת.</li>
+<li><bdi dir="ltr">MLFQ</bdi> מריץ תמיד את העדיפות הגבוהה ביותר, ו-<bdi dir="ltr">RR</bdi> בין עבודות באותה עדיפות. הקפצה תקופתית לעדיפות העליונה מונעת הרעבה.</li>
+</ul></div></div>
+
 </section>
 <a class="drill" href="https://eliorch.github.io/osque/#t=sched" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
 <nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="processes.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 3 · תהליכים</span></a>
-<a class="next" href="signals.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 5 · זומבים וסיגנלים</span></a>
+<a class="prev" href="shell.html"><span class="dir">הנושא הקודם</span><span class="nm">3.3 · קריאות מערכת ו-shell</span></a>
+<a class="next" href="signals.html"><span class="dir">הנושא הבא</span><span class="nm">5.1 · ספירת תהליכים ופלטים</span></a>
 </nav>
 </main>
 </div>

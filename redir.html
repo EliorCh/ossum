@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>הפניות וצינורות · מערכות הפעלה</title>
+<title>exec ופעולות על קבצים · מערכות הפעלה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -448,6 +448,29 @@ code.gloss{border-bottom-style:dashed}
 @media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
 @media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
 </style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -463,21 +486,31 @@ code.gloss{border-bottom-style:dashed}
   <a class="ch here" href="redir.html" aria-current="page">6 · הפניות וצינורות</a>
   <a class="sec" href="#r-exec" data-id="r-exec">exec – מה נשמר</a>
   <a class="sec" href="#r-files" data-id="r-files">פעולות על קבצים</a>
-  <a class="sec" href="#r-redir" data-id="r-redir">הפניות ו-dup2</a>
-  <a class="sec" href="#r-ipc" data-id="r-ipc">FIFO ו-pipe</a>
-  <a class="sec" href="#r-ex" data-id="r-ex">תרגיל הפניה ושרשור</a>
+  <a class="sec" href="pipes.html#r-redir" data-id="r-redir">הפניות ו-dup2</a>
+  <a class="sec" href="pipes.html#r-ipc" data-id="r-ipc">FIFO ו-pipe</a>
+  <a class="sec" href="pipes.html#r-ex" data-id="r-ex">תרגיל הפניה ושרשור</a>
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
   <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
+<script>(function(){var M={"r-redir": "pipes", "r-ipc": "pipes", "pa1": "pipes", "pa2": "pipes", "r-ex": "pipes"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
 <section class="chapter" id="ch6" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Chapter 6 · Redirection &amp; Pipes</div>
-  <h1>הפניות וצינורות</h1>
-  <p class="hook">איך ה-<bdi dir="ltr">shell</bdi> מממש את <code>&gt;</code> ו-<code>|</code> בלי שהתוכנית שרצה תדע בכלל: קבצים, <bdi dir="ltr">file descriptors</bdi>, <code>dup2</code> ו-<code>pipe</code>. שאלות <code>exec</code> מהפרק הזה חוזרות כמעט בכל מבחן.</p>
+  <div class="ch-num">פרק 6 · הפניות וצינורות · חלק 1 מתוך 2</div>
+  <h1><bdi dir="ltr">exec</bdi> ופעולות על קבצים</h1>
+  <p class="hook">מה נשמר כש-<bdi dir="ltr">exec</bdi> מחליף תוכנית בתוך תהליך, ואיך עובדים עם קבצים ברמת מערכת ההפעלה. זה הבסיס להפניות ולצינורות בחלק הבא.</p>
+  <nav class="subnav" aria-label="חלקי הפרק"><a href="redir.html" class="here">6.1 · exec וקבצים</a><a href="pipes.html">6.2 · dup2 ו-pipe</a></nav>
 </div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt><bdi dir="ltr">exec</bdi></dt><dd>טוענת לתהליך הנוכחי תוכנית אחרת: קוד, נתונים, ערימה ומחסנית חדשים. ה-<bdi dir="ltr">PID</bdi> נשאר.</dd>
+<dt><bdi dir="ltr">File descriptor</bdi> (<bdi dir="ltr">FD</bdi>)</dt><dd>מספר שלם שמזהה קובץ פתוח בתוך תהליך.</dd>
+<dt><bdi dir="ltr">open</bdi></dt><dd>פותחת קובץ ומחזירה את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</dd>
+<dt><bdi dir="ltr">lseek</bdi></dt><dd>מזיזה את המיקום הנוכחי בקובץ, שממנו הקריאה או הכתיבה הבאה תתחיל.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: מעבדה 3 · מבחני עבר</summary><p>השאלות על <code>exec</code> הן מ-24BA, 24BB ו-22BB, והן חוזרות כמעט בכל מבחן. ההדגשה על תוכנית שעושה <code>exec</code> לעצמה היא ממעבדה 3 (13.11). הטבלה „אותן פעולות בשלוש רמות” היא מתרגול 3.</p></details>
+
 
 <h2 id="r-exec">חזרה: <bdi dir="ltr">exec</bdi> – תוכנית אחרת באותו תהליך</h2>
 <p><code>execvp</code> טוען לתהליך הנוכחי את קובץ הריצה של תוכנית אחרת: ה-<bdi dir="ltr">Text</bdi>, ה-<bdi dir="ltr">Data</bdi>, ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> נדרסים, ו-<code>main</code> של התוכנית החדשה מתחיל לרוץ. <strong>לא נוצר תהליך חדש</strong>, ו-<code>exec</code> שהצליח <strong>לא חוזר</strong>.</p>
@@ -595,7 +628,7 @@ close(f);</code></pre>
 <p>התוכן בפועל (לפי <code>od -c</code>): <code>A B \0 \0 \0 \0 \0 C</code> – שמונה בתים, וחמישה אפסים באמצע.</p>
 </div></div>
 
-<div class="box theory"><div class="box-title">אותן פעולות בשלוש רמות (תרגול 3)</div><div class="box-body">
+<div class="box theory"><div class="box-title">אותן פעולות בשלוש רמות</div><div class="box-body">
 <div class="tbl"><table>
 <tr><th>פעולה</th><th><bdi dir="ltr">Linux</bdi> (קריאות מערכת)</th><th><bdi dir="ltr">C</bdi> (ספרייה)</th><th>Python</th></tr>
 <tr><td>קובץ פתוח</td><td class="mono">int fd</td><td class="mono">FILE* f</td><td class="mono">f</td></tr>
@@ -609,204 +642,18 @@ close(f);</code></pre>
 </table></div>
 </div></div>
 
-<h2 id="r-redir">הפניות ו-<bdi dir="ltr">dup2</bdi></h2>
-<p>לכל תהליך יש <strong>טבלת <bdi dir="ltr">file descriptors</bdi></strong>, ושלוש הכניסות הראשונות פתוחות מההתחלה:</p>
-<div class="tbl"><table>
-<tr><th class="num">FD</th><th>שם</th><th>תפקיד</th><th>מי משתמש</th></tr>
-<tr><td class="num">0</td><td class="mono">stdin</td><td>קלט סטנדרטי</td><td class="mono">scanf</td></tr>
-<tr><td class="num">1</td><td class="mono">stdout</td><td>פלט סטנדרטי</td><td class="mono">printf</td></tr>
-<tr><td class="num">2</td><td class="mono">stderr</td><td>דיווח שגיאות</td><td class="mono">perror</td></tr>
-</table></div>
-<p><code>printf</code> לא יודע לאן הוא כותב – הוא פשוט כותב ל-<bdi dir="ltr">FD 1</bdi>. אם נגרום ל-<bdi dir="ltr">FD 1</bdi> להצביע על קובץ, כל הפלט יגיע לקובץ.</p>
-<div class="fn"><div class="fn-sig">int dup(int oldfd);   int dup2(int oldfd, int newfd);</div><div class="fn-body"><dl>
-<dt>dup</dt><dd>משכפל את <code>oldfd</code> אל ה-<bdi dir="ltr">FD</bdi> <strong>הפנוי הקטן ביותר</strong>. אחרי השכפול שני המספרים מצביעים על אותו קובץ פתוח.</dd>
-<dt>dup2</dt><dd>משכפל את <code>oldfd</code> בדיוק אל <code>newfd</code>, ו<strong>סוגר את <bdi dir="ltr">newfd</bdi> קודם</strong> אם הוא היה בשימוש.</dd>
-<dt>למה צריך</dt><dd>כשיש לנו כבר <bdi dir="ltr">FD</bdi> (למשל של <code>pipe</code>) ורוצים שהוא יהיה דווקא 0 או 1.</dd>
-</dl></div></div>
-<p>נסו בעצמכם. כל פעולה מקבלת את ה-<bdi dir="ltr">FD</bdi> כמו שמערכת ההפעלה הייתה נותנת:</p>
-<div class="vmw" data-vm="fdtable"></div>
-<div class="box example"><div class="box-title">בדקתי: <bdi dir="ltr">dup</bdi> אחרי <bdi dir="ltr">close</bdi>(1)</div><div class="box-body">
-<pre><code class="language-c">int f = open("x.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);  // 3
-int a = dup(f);    // 4 – the lowest free FD
-close(1);
-int b = dup(f);    // 1 – now FD 1 is the lowest free
-printf("to file\n");</code></pre>
-<p>בהרצה: <code>open=3 dup=4 after close(1) dup=1</code>, והשורה <code>to file</code> נכתבה לקובץ ולא למסך. זו הדרך ה"ישנה" להפניה – <code>dup2</code> עושה את הסגירה וההעתקה בפעולה אחת.</p>
-</div></div>
 
-<h3>כך עובד ה-<bdi dir="ltr">shell</bdi></h3>
-<pre><code class="language-c">while (1) {
-    char **args = read_user();        // read a command
-    pid_t rc = fork();                // new process
-    if (rc == 0) {
-        /* set up process: redirections */
-        execvp(args[0], args);        // run the program
-    }
-    else {
-        if (!bg)                      // unless running in background (&)
-            waitpid(rc, NULL, 0);
-    }
-}</code></pre>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ls &gt</bdi>; <bdi dir="ltr">out.txt</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</div><div class="box-body">
-<pre><code class="language-c">pid_t rc = fork();
-if (rc == 0) {
-    int fd = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd == -1) { perror("open"); exit(1); }
-    dup2(fd, STDOUT_FILENO);   // FD 1 now points to out.txt
-    close(fd);                 // the copy in FD 1 is enough
-    char *args[] = { "ls", NULL };
-    execvp(args[0], args);     // ls writes to FD 1 without knowing
-    perror("execvp"); exit(1);
-}
-waitpid(rc, NULL, 0);</code></pre>
-<p>הרצתי בתיקייה עם <code>a.c</code>, <code>b.c</code>, <code>c.txt</code>: הקובץ <code>out.txt</code> הכיל את ארבעת השמות (כולל <code>out.txt</code> עצמו, כי הוא נוצר לפני ש-<code>ls</code> רץ), ושום דבר לא הודפס למסך.</p>
-</div></div>
+<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<li>אחרי <bdi dir="ltr">exec</bdi> נשמרים ה-<bdi dir="ltr">PID</bdi>, ההורה והקבצים הפתוחים. הזיכרון כולו נדרס.</li>
+<li><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. תוכנית שעושה <bdi dir="ltr">exec</bdi> לעצמה מדפיסה שוב ושוב את אותו <bdi dir="ltr">PID</bdi>.</li>
+<li>קובץ פתוח מזוהה ב-<bdi dir="ltr">FD</bdi>. <bdi dir="ltr">open</bdi> מחזירה תמיד את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</li>
+<li>אותן פעולות קיימות בשלוש רמות: קריאות מערכת, ספריית <bdi dir="ltr">C</bdi>, ופייתון.</li>
+</ul></div></div>
 
-<h2 id="r-ipc">תקשורת בין תהליכים: <bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">pipe</bdi></h2>
-<p>אפשר לתקשר דרך קובץ רגיל, אבל זה <strong>מסורבל</strong> (מה אם קראנו לפני שנכתב? צריך סנכרון) ו<strong>בזבזני</strong> (הנתונים נשמרים בדיסק בלי צורך).</p>
-<div class="tbl"><table>
-<tr><th>מנגנון</th><th>איך יוצרים</th><th>מתי משתמשים</th></tr>
-<tr><td><strong>FIFO</strong> (<bdi dir="ltr">named pipe</bdi>)</td><td><code>mkfifo(pathname, mode)</code>, או הפקודה <code>mkfifo</code> ב-<bdi dir="ltr">shell</bdi></td><td>בין תהליכים <strong>שאין ביניהם קשר</strong>. יש שם בתיקייה, אבל שום דבר לא נכתב לדיסק – הנתונים עוברים ב-<bdi dir="ltr">buffer</bdi> בזיכרון הקרנל. כל תוכנית שקוראת או כותבת לקובץ אפשר להפנות ל-<bdi dir="ltr">FIFO</bdi>.</td></tr>
-<tr><td><strong>pipe</strong> (<bdi dir="ltr">unnamed pipe</bdi>)</td><td><code>pipe(int pipefd[2])</code></td><td>בין תהליכים <strong>קשורים</strong> (<bdi dir="ltr">pipe</bdi> ואחריו <code>fork</code>). אותו מנגנון בלי קובץ. עליו מבוסס השרשור <code>|</code>.</td></tr>
-</table></div>
-<div class="box theory"><div class="box-title">pipe(fd)</div><div class="box-body">
-<p><code>fd[1]</code> הוא הצד <strong>הכותב</strong>, <code>fd[0]</code> הוא הצד <strong>הקורא</strong>. מה שנכתב ל-<code>fd[1]</code> נקרא מ-<code>fd[0]</code>, דרך <bdi dir="ltr">buffer</bdi> בזיכרון הקרנל.</p>
-<div class="tbl"><table>
-<tr><th>מצב</th><th>מה קורה</th></tr>
-<tr><td><strong>קריאה</strong>, ה-<bdi dir="ltr">buffer</bdi> ריק</td><td>הקריאה <strong>חוסמת</strong> עד שנכתבים נתונים</td></tr>
-<tr><td><strong>קריאה</strong>, כל הצדדים הכותבים נסגרו</td><td>קוראים את מה שנשאר, ואז <bdi dir="ltr">EOF</bdi> (<code>read</code> מחזיר 0)</td></tr>
-<tr><td><strong>כתיבה</strong>, ה-<bdi dir="ltr">buffer</bdi> מלא</td><td>הכתיבה <strong>חוסמת</strong> עד שקוראים נתונים</td></tr>
-<tr><td><strong>כתיבה</strong>, כל הצדדים הקוראים נסגרו</td><td>התהליך מקבל <code>SIGPIPE</code></td></tr>
-</table></div>
-<p>אחרי <code>fork</code> לשני התהליכים יש את שני הצדדים. התקשורת <strong>חד-כיוונית</strong> (כדי להימנע מבעיות סנכרון): כל תהליך סוגר את הצד שהוא לא משתמש בו. לתקשורת דו-כיוונית משתמשים <strong>בשני צינורות</strong>.</p>
-</div></div>
-<figure>
-<svg viewBox="0 0 560 170" width="560" role="img" aria-label="שני תהליכים וצינור ביניהם">
-  <defs><marker id="pa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker><marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--example)"/></marker></defs>
-  <g font-size="13" text-anchor="middle">
-    <rect x="10" y="20" width="150" height="130" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="85" y="40" fill="var(--fg)" font-weight="700">writer (ls)</text>
-    <rect x="30" y="56" width="110" height="28" rx="4" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="85" y="75" fill="var(--fg)" class="mono">fd[1] → FD 1</text>
-    <rect x="30" y="100" width="110" height="28" rx="4" fill="var(--sunk)" stroke="var(--line)" stroke-dasharray="4 3"/><text x="85" y="119" fill="var(--muted)" class="mono">fd[0] closed</text>
-    <rect x="215" y="62" width="130" height="50" rx="6" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="280" y="84" fill="var(--fg)" font-weight="700">buffer</text><text x="280" y="102" fill="var(--muted)" font-size="11">kernel memory</text>
-    <rect x="400" y="20" width="150" height="130" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="475" y="40" fill="var(--fg)" font-weight="700">reader (wc -l)</text>
-    <rect x="420" y="56" width="110" height="28" rx="4" fill="var(--sunk)" stroke="var(--line)" stroke-dasharray="4 3"/><text x="475" y="75" fill="var(--muted)" class="mono">fd[1] closed</text>
-    <rect x="420" y="100" width="110" height="28" rx="4" fill="var(--example-bg)" stroke="var(--example)"/><text x="475" y="119" fill="var(--fg)" class="mono">fd[0] → FD 0</text>
-  </g>
-  <path d="M140 70 C180 70 180 80 213 82" stroke="var(--warn)" stroke-width="2" fill="none" marker-end="url(#pa1)"/>
-  <path d="M345 92 C385 95 385 114 418 114" stroke="var(--example)" stroke-width="2" fill="none" marker-end="url(#pa2)"/>
-</svg>
-<figcaption><bdi dir="ltr">ls | wc -l</bdi>: כל תהליך משאיר פתוח רק את הצד שלו</figcaption>
-</figure>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ls | wc -l</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</div><div class="box-body">
-<pre><code class="language-c">int fd[2];
-pipe(fd);                          // fd[0] = read end, fd[1] = write end
-if (fork() == 0) {                 // first child: ls
-    dup2(fd[1], STDOUT_FILENO);
-    close(fd[0]); close(fd[1]);
-    execlp("ls", "ls", NULL);
-    perror("ls"); exit(1);
-}
-if (fork() == 0) {                 // second child: wc -l
-    dup2(fd[0], STDIN_FILENO);
-    close(fd[0]); close(fd[1]);
-    execlp("wc", "wc", "-l", NULL);
-    perror("wc"); exit(1);
-}
-close(fd[0]); close(fd[1]);        // parent must close too
-while (wait(NULL) > 0);</code></pre>
-<p>בהרצה התקבל 4, בדיוק כמו <code>ls | wc -l</code> ב-<bdi dir="ltr">shell</bdi> באותה תיקייה.</p>
-</div></div>
-<div class="box warn"><div class="box-title">המלכודת: לשכוח לסגור צד כותב</div><div class="box-body">
-<p><code>wc</code> מסיים רק כשהוא מקבל <bdi dir="ltr">EOF</bdi>, וזה קורה רק כש<strong>כל</strong> הצדדים הכותבים של הצינור סגורים – גם זה שאצל ההורה. מחקתי מהקוד למעלה את השורה <code>close(fd[0]); close(fd[1]);</code> של ההורה והרצתי: התוכנית <strong>נתקעה</strong> ונעצרה רק אחרי <bdi dir="ltr">timeout</bdi> של שתי שניות.</p>
-</div></div>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 3 (13.11)</div><div class="box-body"><ul><li>סוגרים כל צד שלא משתמשים בו. אם צד הכתיבה נשאר פתוח, <code>read</code> לא יקבל אף פעם <bdi dir="ltr">EOF</bdi>, והתוכנית תיתקע.</li><li><code>pipe</code> הוא חד-כיווני. אחרי <code>fork</code> יש ארבעה קצוות, שניים בכל תהליך. לתקשורת לשני הכיוונים צריך שני <code>pipe</code>-ים, וכל תהליך סוגר את שני הקצוות שהוא לא צריך.</li><li>קובץ <bdi dir="ltr">FIFO</bdi> (<code>mkfifo</code>) אי אפשר ליצור בתיקייה המשותפת עם Windows במכונה הווירטואלית. עובדים בתיקייה של לינוקס.</li></ul></div></div>
-<h2 id="r-ex">תרגיל: הפניה ושרשור</h2>
-<div class="box exercise"><div class="box-title">תרגול נוסף (הרצאה + תרגול 3)</div><div class="box-body">
-<p>כתבו תוכנית ש:</p>
-<ul>
-<li>יוצרת תהליך חדש.</li>
-<li>בתהליך <strong>המקורי</strong> מבצעת הפניית <strong>פלט</strong> לפי ארגומנט 1 (שם קובץ).</li>
-<li>בתהליך <strong>החדש</strong> מבצעת הפניית <strong>קלט</strong> לפי ארגומנט 2 (שם קובץ).</li>
-<li>משרשרת בין התהליכים, כך שהפלט של התהליך החדש מופנה לקלט של התהליך המקורי – באמצעות <code>pipe</code>. לזכור לסגור את כל הצדדים שלא בשימוש.</li>
-<li>מריצה בתהליך החדש את התוכנית לפי הארגומנט השלישי והלאה (אפשר להניח שאין סימנים מיוחדים).</li>
-<li>מדפיסה בתהליך המקורי את כל הקלט שמתקבל.</li>
-<li>בודקת שגיאות לאורך כל הדרך.</li>
-</ul>
-<details class="sol"><summary>פתרון</summary>
-<pre><code class="language-c">#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;fcntl.h&gt;
-#include &lt;sys/wait.h&gt;
-
-/* usage: ./redir &lt;out-file&gt; &lt;in-file&gt; &lt;prog&gt; [args...] */
-int main(int argc, char *argv[]) {
-    if (argc &lt; 4) { fprintf(stderr, "usage: %s out in prog [args]\n", argv[0]); exit(1); }
-    int fd[2];
-    if (pipe(fd) == -1) { perror("pipe"); exit(1); }
-
-    pid_t rc = fork();
-    if (rc == -1) { perror("fork"); exit(1); }
-
-    if (rc == 0) {                                   /* child: in-file -&gt; prog -&gt; pipe */
-        int in = open(argv[2], O_RDONLY);
-        if (in == -1) { perror("open input"); exit(1); }
-        if (dup2(in, STDIN_FILENO) == -1) { perror("dup2"); exit(1); }
-        if (dup2(fd[1], STDOUT_FILENO) == -1) { perror("dup2"); exit(1); }
-        close(in); close(fd[0]); close(fd[1]);       /* close every unused end */
-        execvp(argv[3], &amp;argv[3]);
-        perror("execvp");                            /* reached only if exec failed */
-        exit(1);
-    }
-
-    /* parent: pipe -&gt; stdin, stdout -&gt; out-file */
-    int out = open(argv[1], O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (out == -1) { perror("open output"); exit(1); }
-    if (dup2(fd[0], STDIN_FILENO) == -1) { perror("dup2"); exit(1); }
-    if (dup2(out, STDOUT_FILENO) == -1) { perror("dup2"); exit(1); }
-    close(out); close(fd[0]); close(fd[1]);          /* must close write end, or read never sees EOF */
-
-    char buf[256];
-    ssize_t n;
-    while ((n = read(STDIN_FILENO, buf, sizeof buf)) &gt; 0)
-        if (write(STDOUT_FILENO, buf, n) != n) { perror("write"); exit(1); }
-    if (n == -1) { perror("read"); exit(1); }
-    int status;
-    if (waitpid(rc, &amp;status, 0) == -1) { perror("waitpid"); exit(1); }
-    if (WIFEXITED(status) &amp;&amp; WEXITSTATUS(status) != 0) {
-        fprintf(stderr, "child failed with code %d\n", WEXITSTATUS(status));
-        exit(1);
-    }
-    return 0;
-}</code></pre>
-<p><strong>בדיקה בהרצה:</strong></p>
-<ul>
-<li><code>./redir out.txt in.txt sort</code> כש-<code>in.txt</code> מכיל <bdi dir="ltr">banana, apple, cherry</bdi>: ב-<code>out.txt</code> התקבל <bdi dir="ltr">apple, banana, cherry</bdi>.</li>
-<li><code>./redir out2.txt in.txt wc -l</code>: התקבל 3.</li>
-<li>קובץ קלט שלא קיים: התוכנית מדפיסה את השגיאה והקוד שלה הוא 1:<pre><code>open input: No such file or directory
-child failed with code 1</code></pre></li>
-</ul>
-<p><strong>שתי נקודות חשובות:</strong> ההורה סוגר את <code>fd[1]</code> לפני הקריאה – אחרת <code>read</code> לא יקבל אף פעם <bdi dir="ltr">EOF</bdi> והתוכנית תיתקע. וההורה בודק את סטטוס היציאה של הילד עם <code>WEXITSTATUS</code>, כדי לדווח אם הילד נכשל.</p>
-</details>
-</div></div>
-
-<div class="box summary"><div class="box-title">סיכום פרק 6</div><div class="box-body">
-<ul>
-<li><code>exec</code> שומר <bdi dir="ltr">PID</bdi>, קבצים פתוחים וסיגנלים מסוג <code>SIG_IGN</code>; כל השאר נדרס. <code>exec</code> שהצליח לא חוזר.</li>
-<li><code>open</code> ו-<code>dup</code> מחזירים תמיד את ה-<bdi dir="ltr">FD</bdi> הפנוי הקטן ביותר; <bdi dir="ltr">-1</bdi> הוא שגיאה.</li>
-<li>הפניה = <code>fork</code>, <code>open</code>, <code>dup2</code> לתוך 0 או 1, <code>close</code>, <code>exec</code>.</li>
-<li><code>pipe</code>: <code>fd[1]</code> כותב, <code>fd[0]</code> קורא; קריאה חוסמת כשריק, <bdi dir="ltr">EOF</bdi> רק כשכל הכותבים סגורים, <code>SIGPIPE</code> כשאין קוראים.</li>
-<li>לסגור כל צד שלא בשימוש – בכל תהליך, כולל ההורה.</li>
-</ul>
-</div></div>
 </section>
-
-<a class="mta-enrich" href="codes.html#g-files"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">קבצים, dup2 וצינורות – הקוד והפלט</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=redir" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
 <nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="signals.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 5 · זומבים וסיגנלים</span></a>
-<a class="next" href="vmem.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 7 · זיכרון וירטואלי</span></a>
+<a class="prev" href="background.html"><span class="dir">הנושא הקודם</span><span class="nm">5.3 · חזית, רקע ואיסוף זומבים</span></a>
+<a class="next" href="pipes.html"><span class="dir">הנושא הבא</span><span class="nm">6.2 · dup2 ו-pipe</span></a>
 </nav>
 
 </main>

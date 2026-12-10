@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>תהליכים · מערכות הפעלה</title>
+<title>תהליך ו-context switch · מערכות הפעלה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -334,6 +334,29 @@ code.gloss{border-bottom-style:dashed}
 @media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
 @media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
 </style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -347,7 +370,7 @@ code.gloss{border-bottom-style:dashed}
   <a class="sec" href="#lde" data-id="lde">Limited Direct Execution</a>
   <a class="sec" href="#cs" data-id="cs">Context Switch</a>
   <a class="sec" href="#states" data-id="states">מצבי תהליך</a>
-  <a class="sec" href="#api" data-id="api">fork / wait / exec</a>
+  <a class="sec" href="fork.html#api" data-id="api">fork / wait / exec</a>
   <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
   <a class="ch" href="scheduling.html">4 · תזמון</a>
   <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
@@ -357,13 +380,25 @@ code.gloss{border-bottom-style:dashed}
   <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
+<script>(function(){var M={"api": "fork", "syscalls": "shell", "shortc": "shell", "badexec": "shell", "shellloop": "shell"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
 <section class="chapter" id="ch3" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Chapter 3 · Processes</div>
-  <h1>תהליכים</h1>
-  <p class="hook">איך מעבד אחד מריץ "הכל בבת אחת" בלי לאבד שליטה, ואיך יוצרים תהליכים בפועל. השאלות על <bdi dir="ltr">fork</bdi> הן מהשכיחות במבחן.</p>
+  <div class="ch-num">פרק 3 · תהליכים · חלק 1 מתוך 3</div>
+  <h1>תהליך ו-<bdi dir="ltr">context switch</bdi></h1>
+  <p class="hook">איך מעבד אחד מריץ הרבה תוכניות "בבת אחת" בלי לאבד שליטה. בעמוד הזה: מהו תהליך, מה מערכת ההפעלה שומרת עליו, ואיך היא מחליפה בין תהליכים.</p>
+  <nav class="subnav" aria-label="חלקי הפרק"><a href="processes.html" class="here">3.1 · תהליך ו-context switch</a><a href="fork.html">3.2 · fork, wait ו-exec</a><a href="shell.html">3.3 · קריאות מערכת ו-shell</a></nav>
 </div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt>תהליך</dt><dd>תוכנית רצה. תוכנית היא קוד ונתונים על הדיסק, ותהליך הוא מופע דינמי שלה בזיכרון.</dd>
+<dt><bdi dir="ltr">PCB</bdi></dt><dd>הרשומה שמערכת ההפעלה מחזיקה לכל תהליך: מזהה, תהליך הורה, מצב, ואת האוגרים שנשמרים כשהתהליך מושהה.</dd>
+<dt><bdi dir="ltr">Limited Direct Execution</bdi></dt><dd>מריצים את התוכנית ישירות על המעבד, אבל עם הגבלות: פעולות רגישות רק דרך הקרנל, ושעון שמחזיר את השליטה למערכת ההפעלה.</dd>
+<dt><bdi dir="ltr">user mode</bdi> ו-<bdi dir="ltr">kernel mode</bdi></dt><dd>שתי רמות הרשאה של המעבד. תוכנית רגילה רצה ב-<bdi dir="ltr">user mode</bdi> ולא יכולה לבצע פעולות מוגנות.</dd>
+<dt><bdi dir="ltr">Context switch</bdi></dt><dd>שמירת האוגרים של תהליך אחד ב-<bdi dir="ltr">PCB</bdi> שלו, וטעינת האוגרים של תהליך אחר.</dd>
+<dt>פסיקת שעון</dt><dd>פסיקה שהחומרה שולחת כל פרק זמן קבוע, ושמחזירה את השליטה לקרנל גם אם התהליך לא מוותר.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 2</summary><p>החומר מבוסס על הרצאה 2 (23.10). השאלות על <code>fork</code> (בחלק הבא) הן מהשכיחות במבחן.</p></details>
+
 
 <h2 id="proc">מהו תהליך</h2>
 <div class="box theory"><div class="box-title">הגדרה</div><div class="box-body">
@@ -491,297 +526,20 @@ code.gloss{border-bottom-style:dashed}
 <figcaption>שימו לב: מ-<bdi dir="ltr">Blocked</bdi> חוזרים ל-<bdi dir="ltr">Ready</bdi>, לא ישר ל-<bdi dir="ltr">Running</bdi></figcaption>
 </figure>
 
-<h2 id="api">ה-<bdi dir="ltr">API</bdi> של תהליכים: <bdi dir="ltr">fork, wait, exec</bdi></h2>
-<p>ה-<bdi dir="ltr">API</bdi> של מערכת ההפעלה הוא קריאות המערכת. כדי לא לכתוב קוד מחדש לכל מערכת יש תקן <strong>POSIX</strong>, וספריות מסתירות פרטים (<code>printf</code> הוא עטיפה ל-<code>write</code>). התהליכים יוצרים <strong>עץ:</strong> לכל תהליך הורה, והשורש הוא <code>init</code> <bdi dir="ltr">(PID 1)</bdi>.</p>
 
-<div class="fn"><div class="fn-sig">pid_t fork(void);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>יוצר תהליך חדש – עותק <strong>כמעט</strong> מדויק של ההורה (עטיפה ל-<code>clone</code>).</dd>
-<dt>זהה</dt><dd>זיכרון (עותק!), נקודת ביצוע – שניהם ממשיכים מהשורה שאחרי <code>fork</code>, קבצים פתוחים.</dd>
-<dt>שונה</dt><dd><bdi dir="ltr">PID</bdi> וערך ההחזרה.</dd>
-<dt>מחזיר</dt><dd>להורה: ה-<bdi dir="ltr">PID</bdi> של הילד <bdi dir="ltr">(&gt; 0)</bdi>. לילד: 0 – <strong>זה לא <bdi dir="ltr">PID</bdi></strong>, רק סימון. בכישלון: <bdi dir="ltr">-1</bdi>.</dd>
-<dt>יעילות</dt><dd><strong>Copy-on-write:</strong> הדפים מועתקים בפועל רק כשמישהו כותב אליהם.</dd>
-</dl></div></div>
+<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<li>תהליך = תוכנית רצה. לכל תהליך מרחב כתובות משלו: קוד, נתונים, ערימה ומחסנית.</li>
+<li>מערכת ההפעלה מנהלת את התהליכים בטבלת תהליכים, עם <bdi dir="ltr">PCB</bdi> לכל אחד.</li>
+<li>כדי להיות גם מהירה וגם בשליטה, מערכת ההפעלה מריצה תוכניות ישירות על המעבד, אבל ב-<bdi dir="ltr">user mode</bdi>, ופעולות רגישות עוברות לקרנל דרך <bdi dir="ltr">trap</bdi>.</li>
+<li>כשתהליך רץ, מערכת ההפעלה לא רצה. היא מקבלת שליטה בחזרה דרך פסיקת שעון.</li>
+<li>ב-<bdi dir="ltr">context switch</bdi> הקרנל שומר את האוגרים של התהליך הנוכחי וטוען את אלה של הבא.</li>
+<li>המעבד מריץ פקודות רק מהזיכרון הראשי, ולכן כדי להריץ תוכנית מעתיקים אותה קודם לזיכרון.</li>
+</ul></div></div>
 
-<div class="fn"><div class="fn-sig">pid_t wait(int *status);   pid_t waitpid(pid_t pid, int *status, int options);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>חוסם עד ש<strong>ילד כלשהו</strong> מסתיים (<code>waitpid</code> – ילד ספציפי). מחזיר את ה-<bdi dir="ltr">PID</bdi> שלו, או <bdi dir="ltr">-1</bdi> אם אין ילדים.</dd>
-<dt>מגבלות</dt><dd>רק ילדים ישירים – לא נכד, לא אח, לא הורה. אם ילד כבר הסתיים ונשאר <a href="signals.html#zombie-def">זומבי</a> (תהליך שהסתיים וההורה עוד לא אסף אותו), <code>wait</code> חוזר מיד ואוסף אותו.</dd>
-<dt>לכולם</dt><dd><code>while (wait(NULL) != -1);</code></dd>
-</dl></div></div>
-
-<div class="fn"><div class="fn-sig">int execvp(const char *file, char *const argv[]);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>מריץ קוד של תוכנית אחרת בתוך <strong>אותו תהליך</strong> – דורס את זיכרון התהליך וקורא ל-<code>main()</code> שלה.</dd>
-<dt>אין תהליך חדש</dt><dd>ה-<bdi dir="ltr">PID</bdi> נשאר זהה.</dd>
-<dt>חוזר?</dt><dd><span class="keypoint"><bdi dir="ltr">exec</bdi> שהצליח לעולם לא חוזר.</span> כל שורה אחריו רצה רק אם הוא נכשל.</dd>
-<dt>argv</dt><dd>מערך שמתחיל בשם התוכנית ומסתיים ב-<code>NULL</code>.</dd>
-</dl></div></div>
-
-<pre><code class="language-c">int main() {
-    pid_t pid1 = getpid();     // 5
-    pid_t pid2 = fork();       // parent: 6 | child: 0
-    printf("%d\n", getpid());  // parent: 5 | child: 6
-    printf("%d\n", pid1);      // both: 5  (copied before fork)
-    printf("%d\n", pid2);      // parent: 6 | child: 0
-}</code></pre>
-<div class="box theory"><div class="box-title">מה הקרנל עושה בזמן <bdi dir="ltr">fork</bdi></div><div class="box-body">
-<ol>
-<li>התהליך מבצע <bdi dir="ltr">trap</bdi> – עובר ל-<bdi dir="ltr">kernel mode</bdi> ושומר את האוגרים שלו.</li>
-<li>הקרנל מקצה <bdi dir="ltr">PID</bdi> חדש ורשומת <bdi dir="ltr">PCB</bdi> חדשה בטבלת התהליכים.</li>
-<li>הוא מעתיק לילד את מרחב הכתובות של ההורה, את האוגרים ואת טבלת הקבצים הפתוחים. בפועל ההעתקה עצלה, בשיטת <bdi dir="ltr">copy-on-write</bdi>.</li>
-<li>הוא כותב ערך החזרה שונה לכל אחד: ה-<bdi dir="ltr">PID</bdi> של הילד אצל ההורה, ו-0 אצל הילד.</li>
-<li>שני התהליכים במצב "מוכן", ומי ירוץ קודם זו החלטה של המתזמן.</li>
-</ol>
-</div></div>
-<p>בהרצות היבשות לוחצים <strong>הבא</strong> (או חץ שמאלה במקלדת) ורואים צעד אחר צעד: איפה כל תהליך נמצא בקוד, את טבלת התהליכים עם המשתנים והמצב של כל אחד, את עץ התהליכים, ואת הפלט – צבוע לפי התהליך שהדפיס אותו. הסדר שמוצג הוא הרצה אחת אפשרית.</p>
-<div class="trace" data-trace="basic"></div>
-<div class="box warn"><div class="box-title">סדר הביצוע לא מובטח</div><div class="box-body">
-<p>אחרי <code>fork</code> אין שום הבטחה מי ירוץ קודם – זה תלוי במתזמן. הדרך להפוך את הפלט לדטרמיניסטי היא <code>wait</code>.</p>
-</div></div>
-
-<div class="box example"><div class="box-title">דוגמה: לזיכרון של הילד יש עותק משלו</div><div class="box-body">
-<pre><code class="language-c">int x = 0;
-int rc = fork();
-if (rc) wait(NULL);   // parent: waits for the child
-else    x += 3;       // child: changes only its own copy
-printf("%d\n", x);</code></pre>
-<p>הפלט תמיד <code>3</code> ואחריו <code>0</code>. בלי ה-<code>wait</code> (עם <code>sleep(5)</code> במקומו) הפלט "בדרך כלל" 3 ואז 0, אבל זה תלוי בתזמון. וגרסה שבה רק ההורה מדפיס אחרי <code>sleep</code> תדפיס 0 – השינוי של הילד לא נראה להורה.</p>
-</div></div>
-
-<div class="trace" data-trace="waitx"></div>
-<h3>שלושה דפוסים של <bdi dir="ltr">wait</bdi></h3>
-<div class="tbl"><table>
-<tr><th>מצב</th><th>קריאה</th><th>מה קורה</th></tr>
-<tr><td>ילד אחד</td><td class="mono">wait(NULL)</td><td>ההורה חסום עד שהילד מסתיים, ואז ממשיך.</td></tr>
-<tr><td>כמה ילדים – לחכות לכולם</td><td class="mono">while (wait(NULL) != -1);</td><td>כל קריאה חוזרת כשילד <strong>כלשהו</strong> מסתיים. כשלא נשארו ילדים, <bdi dir="ltr">wait</bdi> מחזיר <bdi dir="ltr">-1</bdi> והלולאה נגמרת.</td></tr>
-<tr><td>ילד מסוים</td><td class="mono">waitpid(cpid, NULL, 0)</td><td>ההורה מחכה דווקא ל-<bdi dir="ltr">cpid</bdi>. אם ילד אחר מסתיים קודם – ההורה ממשיך לחכות.</td></tr>
-</table></div>
-<p>לכל הדפוסים אותן מגבלות: רק ילדים ישירים, ואם הילד כבר הסתיים (זומבי) – הקריאה חוזרת מיד ואוספת אותו.</p>
-
-<h3>סטטוס היציאה של הילד</h3>
-<p>במקום <bdi dir="ltr">NULL</bdi> אפשר להעביר מצביע ל-<bdi dir="ltr">int</bdi>, ו-<bdi dir="ltr">wait</bdi> ימלא בו מידע על <strong>איך</strong> הילד הסתיים. את המידע מפענחים עם מאקרואים:</p>
-<div class="tbl"><table>
-<tr><th>מאקרו</th><th>מה בודק / מחזיר</th></tr>
-<tr><td class="mono">WIFEXITED(status)</td><td>האם הילד הסתיים כרגיל (חזר מ-<bdi dir="ltr">main</bdi> או קרא ל-<bdi dir="ltr">exit</bdi>)</td></tr>
-<tr><td class="mono">WEXITSTATUS(status)</td><td>קוד היציאה – הערך שהילד העביר ל-<bdi dir="ltr">exit</bdi>. תקף רק אם <bdi dir="ltr">WIFEXITED</bdi> אמת</td></tr>
-<tr><td class="mono">WIFSIGNALED(status)</td><td>האם הילד נהרג על ידי סיגנל</td></tr>
-<tr><td class="mono">WTERMSIG(status)</td><td>מספר הסיגנל שהרג אותו</td></tr>
-</table></div>
-<pre><code class="language-c">pid_t pid = fork();
-if (pid == 0) {
-    printf("Child (PID: %d) running...\n", getpid());
-    sleep(1);
-    exit(42);                       // send exit code 42 to the parent
-}
-int status;
-wait(&amp;status);                     // wait and capture the termination status
-if (WIFEXITED(status))
-    printf("Child exited normally with code: %d\n", WEXITSTATUS(status));
-else if (WIFSIGNALED(status))
-    printf("Child killed by signal: %d\n", WTERMSIG(status));</code></pre>
-<p><strong>בדקתי בהרצה:</strong> הפלט היה <code>Child exited normally with code: 42</code>. בהרצה נוספת שבה ההורה הרג את הילד עם <bdi dir="ltr">SIGKILL</bdi> התקבל <code>Child killed by signal: 9</code>.</p>
-<div class="box example"><div class="box-title"><bdi dir="ltr">exec</bdi> עם ארגומנטים</div><div class="box-body">
-<p>התוכנית <code>someprog</code>:</p>
-<pre><code class="language-c">void myfunc() { printf("(%d) myfunc\n", getpid()); }
-
-int main(int argc, char *argv[]) {
-    printf("my pid is %d\n", getpid());
-    myfunc();
-    char* args[4] = { "./myprog", "hello", "world", NULL };
-    execvp(args[0], args);
-    printf("this shouldn't print out");
-}</code></pre>
-<p>והתוכנית <code>myprog</code>:</p>
-<pre><code class="language-c">int main(int argc, char *argv[]) {
-    printf("(%d) received %d args\n", getpid(), argc - 1);
-    for (int i = 1; i &lt; argc; ++i)
-        printf("(%d)\t%d: %s\n", getpid(), i, argv[i]);
-}</code></pre>
-<p>הפלט בהרצה אמיתית:</p>
-<pre><code>my pid is 3042
-(3042) myfunc
-(3042) received 2 args
-(3042)	1: hello
-(3042)	2: world</code></pre>
-<p>כל השורות עם אותו <bdi dir="ltr">PID</bdi> – <bdi dir="ltr">exec</bdi> לא יוצר תהליך. <code>argc</code> הוא 3 (שם התוכנית ועוד שני ארגומנטים), ולכן <code>myprog</code> מדווח על 2. השורה האחרונה של <code>someprog</code> לא מודפסת.</p>
-</div></div>
-<h3><bdi dir="ltr">exec</bdi> בשילוב <bdi dir="ltr">fork</bdi> – כך עובד ה-<bdi dir="ltr">shell</bdi></h3>
-<pre><code class="language-c">int rc = fork();
-if (rc &lt; 0) { fprintf(stderr, "fork failed\n"); exit(1); }
-else if (rc == 0) {                      // child
-    char *args[] = { "wc", "-l", "exec.c", NULL };
-    execvp(args[0], args);
-    printf("this shouldn't print out\n"); // only if exec failed
-} else {                                 // parent
-    int rc_wait = wait(NULL);
-    printf("I am parent of %d (rc_wait:%d) (pid:%d)\n", rc, rc_wait, getpid());
-}</code></pre>
-<div class="trace" data-trace="exec"></div>
-<div class="box theory"><div class="box-title">למה <bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> נפרדים?</div><div class="box-body">
-<p>כי אפשר להריץ קוד <strong>אחרי <bdi dir="ltr">fork</bdi> ולפני <bdi dir="ltr">exec</bdi></strong> ולשנות את הסביבה של התוכנית החדשה – למשל לסגור את <code>stdout</code> ולפתוח במקומו קובץ. כך ה-<bdi dir="ltr">shell</bdi> מממש <code>&gt;</code> ו-<code>|</code> בלי שהתוכנית המורצת תדע בכלל.</p>
-</div></div>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 3 (5.11)</div><div class="box-body"><ul><li>ל-<code>fork</code> שלושה שלבים: מוצאים PID פנוי; משכפלים את התהליך כמו שהוא, כולל הנקודה שבה הוא נמצא בריצה; וכותבים ערך החזרה שונה לכל אחד מהשניים.</li><li>השכפול הוא עותק: אם הבן מגדיל את <code>x</code> אחרי ה-<code>fork</code>, אצל ההורה <code>x</code> לא משתנה.</li><li>סדר ההדפסות בין הורה לבן לא מובטח. גם אם אחד מהם עושה <code>sleep</code> ולכן „בדרך כלל” מאחר, „לא לסמוך על זה אף פעם”.</li><li><code>exec</code> לא יוצר תהליך חדש: „חשוב, חשוב, חשוב – תמיד מתבלבלים”. אותו PID ממשיך לרוץ עם קוד אחר. הדפוס הנפוץ הוא <code>fork</code> ואחריו <code>exec</code> בבן.</li><li>על <code>fork</code>, <code>wait</code> ו-<code>exec</code>: „גם אם אתם חושבים שאתם מבינים אותן, כנראה יש פינות שהן לא מאה אחוז”. ההמלצה שלו: לתרגל שאלות ממבחני עבר, ולא לחכות למבחן.</li></ul></div></div>
-<a class="mta-enrich" href="forklab.html"><span class="dir">מעבדה אינטראקטיבית</span><span class="nm">מעבדת עץ תהליכים: למה יש fork, exec ו-wait, ומעקב צעד אחרי צעד על 13 תוכניות</span></a>
-<h2 id="syscalls">קריאת מערכת או פונקציית ספרייה?</h2>
-<p>כשתרגיל דורש "קריאות מערכת בלבד", צריך לדעת להבדיל. <strong>קריאת מערכת</strong> עוברת לקרנל (<bdi dir="ltr">trap</bdi>), ו<strong>פונקציית ספרייה</strong> היא קוד רגיל של <bdi dir="ltr">C</bdi> שרץ בתוך התהליך, ולפעמים קוראת בעצמה לקריאת מערכת (<code>printf</code> בסוף קורא ל-<code>write</code>). הדרך לבדוק: ה-<code>man</code>. סעיף 2 הוא קריאות מערכת, וסעיף 3 פונקציות ספרייה: <code>man 2 fork</code>, <code>man 3 printf</code>.</p>
-<div class="tbl"><table>
-<tr><th>קריאת מערכת (<bdi dir="ltr">man 2</bdi>)</th><th>מחזירה בכישלון</th><th>פונקציית ספרייה (<bdi dir="ltr">man 3</bdi>)</th></tr>
-<tr><td class="mono">fork</td><td><bdi dir="ltr">-1</bdi> (ואין ילד)</td><td class="mono">printf, perror</td></tr>
-<tr><td class="mono">wait, waitpid</td><td><bdi dir="ltr">-1</bdi>: אין ילדים, או שסיגנל קטע את ההמתנה (פרק 5)</td><td class="mono">fgets, strtok, strcmp</td></tr>
-<tr><td class="mono">read, write</td><td><bdi dir="ltr">-1</bdi></td><td class="mono">malloc, sleep</td></tr>
-<tr><td class="mono">_exit</td><td>לא חוזרת</td><td class="mono">exit (מנקה באפרים ואז קוראת ל-<bdi dir="ltr">_exit</bdi>)</td></tr>
-<tr><td class="mono">execve</td><td>חוזרת רק בכישלון (<bdi dir="ltr">-1</bdi>)</td><td class="mono">execvp (עטיפה ל-<bdi dir="ltr">execve</bdi> שמחפשת את התוכנית ב-<bdi dir="ltr">PATH</bdi>)</td></tr>
-</table></div>
-<p><code>execvp</code> נמצאת טכנית בסעיף 3, אבל היא חלק מה-<bdi dir="ltr">API</bdi> של תהליכים שנלמד, יחד עם <code>fork</code> ו-<code>wait</code>. כשתרגיל מפרט אילו פונקציות ספרייה מותרות, כדאי לבדוק כל פונקציה ב-<code>man</code> ולא לנחש.</p>
-<div class="box theory"><div class="box-title">בודקים כל ערך החזרה</div><div class="box-body">
-<p>קריאת מערכת יכולה להיכשל בכל רגע: נגמרו תהליכים, אין זיכרון, קובץ לא קיים. התבנית קבועה – בודקים את הערך, ובכישלון מדפיסים את הסיבה עם <code>perror</code>, שכותבת ל-<code>stderr</code> את ההודעה שמתאימה ל-<code>errno</code>:</p>
-<pre><code class="language-c">pid_t pid = fork();
-if (pid &lt; 0) {
-    perror("fork");      // e.g. "fork: Resource temporarily unavailable"
-    /* decide: stop, or skip this step */
-}</code></pre>
-<p>הטקסט שמעבירים ל-<code>perror</code> מופיע לפני הנקודתיים, אז כדאי לכתוב בו את שם הקריאה שנכשלה.</p>
-</div></div>
-
-<h2 id="shortc"><bdi dir="ltr">fork</bdi> בתוך <code>&amp;&amp;</code> ו-<code>||</code></h2>
-<p>ב-<bdi dir="ltr">C</bdi> האופרטורים <code>&amp;&amp;</code> ו-<code>||</code> מחשבים <strong>משמאל לימין ועוצרים מוקדם</strong> <bdi dir="ltr">(short-circuit)</bdi>: אם התוצאה כבר ידועה מהאופרנד השמאלי, הימני לא מבוצע בכלל. כשהאופרנדים הם <code>fork()</code>, "לא מבוצע" אומר שתהליך לא נוצר. וכל תהליך מחשב את הביטוי <strong>בעצמו</strong>, עם ערכי ההחזרה שלו.</p>
-<div class="tbl"><table>
-<tr><th>ביטוי</th><th>השמאלי אמת (הורה, <bdi dir="ltr">&gt; 0</bdi>)</th><th>השמאלי שקר (ילד, 0)</th></tr>
-<tr><td class="mono">A &amp;&amp; B</td><td>מחשב את <bdi dir="ltr">B</bdi>, והתוצאה לפי <bdi dir="ltr">B</bdi></td><td><bdi dir="ltr">B</bdi> <strong>לא מבוצע</strong>. התוצאה 0</td></tr>
-<tr><td class="mono">A || B</td><td><bdi dir="ltr">B</bdi> <strong>לא מבוצע</strong>. התוצאה 1</td><td>מחשב את <bdi dir="ltr">B</bdi>, והתוצאה לפי <bdi dir="ltr">B</bdi></td></tr>
-<tr><td class="mono">!fork()</td><td colspan="2">הופך: אמת אצל הילד, שקר אצל ההורה. שימו לב לזה כשמחליטים מי ממשיך לאופרנד הבא</td></tr>
-</table></div>
-<p>התוצאה של <code>&amp;&amp;</code> ו-<code>||</code> היא תמיד 0 או 1, לא ה-<bdi dir="ltr">PID</bdi>. השיטה: עוברים תהליך-תהליך, ולכל אחד שואלים מה החזיר לו כל <code>fork</code> שהוא ביצע, ואם הגיע לאופרנד הבא.</p>
-<pre><code class="language-c">int r = fork() || fork();
-printf("r=%d\n", r);</code></pre>
-<div class="trace" data-trace="orfork"></div>
-
-<div class="box exercise"><div class="box-title">תרגיל: <code>&amp;&amp;</code></div><div class="box-body">
-<pre><code class="language-c">int r = fork() &amp;&amp; fork();
-if (r) printf("A\n");
-else   printf("B\n");</code></pre>
-<p>כמה תהליכים נוצרים, ומה מודפס?</p>
-<details class="sol"><summary>פתרון</summary>
-<p><strong>3 תהליכים</strong>, מודפס <code>A</code> פעם אחת ו-<code>B</code> פעמיים (בסדר כלשהו).</p>
-<ul>
-<li><strong>ההורה:</strong> ה-<code>fork</code> הראשון החזיר לו <bdi dir="ltr">PID</bdi> – אמת, אז הוא ממשיך ל-<code>fork</code> השני. גם הוא מחזיר לו <bdi dir="ltr">PID</bdi>, ולכן <code>r = 1</code> ← <code>A</code>.</li>
-<li><strong>הילד מה-<bdi dir="ltr">fork</bdi> הראשון:</strong> קיבל 0 – שקר, וה-<code>fork</code> השני לא מתבצע אצלו. <code>r = 0</code> ← <code>B</code>.</li>
-<li><strong>הילד מה-<bdi dir="ltr">fork</bdi> השני:</strong> קיבל 0 בשני, ולכן <code>r = 0</code> ← <code>B</code>.</li>
-</ul>
-<div class="tree" data-tree='{"n":"P · A","c":[{"n":"C1 · B"},{"n":"C2 · B"}]}'></div>
-<p>בדקתי בהרצה אמיתית: <code>A</code> פעם אחת ו-<code>B</code> פעמיים.</p>
-</details>
-</div></div>
-
-<h3 id="badexec">כש-<bdi dir="ltr">exec</bdi> נכשל</h3>
-<p><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. אבל אם התוכנית לא נמצאה, <bdi dir="ltr">exec</bdi> <strong>חוזר</strong>, והזיכרון של התהליך לא השתנה – אז הילד ממשיך להריץ את שאר הקוד, שהוא בעצם הקוד של ההורה. בשאלות "מה יודפס אם הפקודה לא קיימת" זה ההבדל כולו.</p>
-<pre><code class="language-c">if (fork() == 0) {
-    char *args[] = { "no_such_prog", NULL };
-    execvp(args[0], args);
-    perror("execvp");
-}
-printf("who am I? %d\n", getpid());</code></pre>
-<p>הפלט בהרצה אמיתית:</p>
-<pre><code>execvp: No such file or directory
-who am I? 4887
-who am I? 4886</code></pre>
-<div class="trace" data-trace="badexec"></div>
-
-<a class="mta-enrich" href="forklab.html#lab"><span class="dir">מעבדה אינטראקטיבית</span><span class="nm">לראות fork בתוך <code>&amp;&amp;</code> ו-<code>||</code> קורה: שאלות 25AC-6, 24SA-6 ו-25AB-4 צעד אחרי צעד</span></a>
-<h2 id="shellloop">איך בנוי <bdi dir="ltr">shell</bdi></h2>
-<p>ה-<bdi dir="ltr">shell</bdi> הוא לולאה. בכל סיבוב:</p>
-<ol>
-<li>מדפיס <bdi dir="ltr">prompt</bdi>.</li>
-<li>קורא שורה אחת מהקלט. אם הקלט נגמר – יוצא מהלולאה.</li>
-<li>מפצל את השורה למילים: הראשונה היא שם התוכנית, השאר הארגומנטים.</li>
-<li><code>fork</code>: הילד קורא ל-<code>exec</code> עם המילים, וההורה מחליט אם לחכות לו (חזית) או לא (רקע – <a href="signals.html#bg">פרק 5</a>).</li>
-</ol>
-<p>את שלב 4 כבר ראיתם למעלה. כאן שני השלבים שלפניו.</p>
-
-<h3>קריאת שורות עד סוף הקלט: <code>fgets</code></h3>
-<div class="fn"><div class="fn-sig">char *fgets(char *buf, int size, FILE *stream);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>קורא שורה אחת לתוך <code>buf</code>, כולל ה-<code>\n</code> בסופה, ומוסיף <code>\0</code>. קורא לכל היותר <code>size - 1</code> תווים.</dd>
-<dt>מחזיר</dt><dd>את <code>buf</code>, או <strong><code>NULL</code> כשהקלט נגמר</strong> <bdi dir="ltr">(EOF)</bdi> או בשגיאה.</dd>
-<dt><bdi dir="ltr">EOF</bdi></dt><dd>בטרמינל: <bdi dir="ltr">Ctrl+D</bdi> בתחילת שורה. מקובץ (<code>./prog &lt; input.txt</code>): כשהקובץ נגמר.</dd>
-</dl></div></div>
-<p>דוגמה: תוכנית שממספרת שורות עד סוף הקלט.</p>
-<pre><code class="language-c">#include &lt;stdio.h&gt;
-
-int main() {
-    char line[200];
-    int n = 0;
-    setbuf(stdout, NULL);
-    printf("&gt; ");
-    while (fgets(line, sizeof(line), stdin) != NULL) {
-        n++;
-        printf("line %d: %s", n, line);   // line already ends with \n
-        printf("&gt; ");
-    }
-    printf("\ntotal: %d lines\n", n);
-    return 0;
-}</code></pre>
-<pre><code>$ printf 'ls -la /tmp\nhello\n' | ./numbered
-&gt; line 1: ls -la /tmp
-&gt; line 2: hello
-&gt; 
-total: 2 lines</code></pre>
-<p>כשהקלט מגיע מקובץ או מ-<bdi dir="ltr">pipe</bdi>, מה שהוקלד לא מופיע על המסך, רק מה שהתוכנית מדפיסה. לכן ה-<bdi dir="ltr">prompt</bdi> צמוד לשורה שאחריו. וה-<bdi dir="ltr">prompt</bdi> האחרון מודפס לפני ש-<code>fgets</code> מגלה שהקלט נגמר; ה-<code>\n</code> בתחילת ההודעה האחרונה מעביר את הסיום לשורה חדשה.</p>
-<div class="box warn"><div class="box-title"><code>setbuf(stdout, NULL)</code></div><div class="box-body">
-<p><code>printf</code> שומר טקסט בבאפר ומדפיס אותו בהמשך. <bdi dir="ltr">prompt</bdi> בלי <code>\n</code> עלול לא להופיע בזמן, ואחרי <code>fork</code> מה שנשאר בבאפר מודפס פעמיים – פעם מכל תהליך (פרק 5, <a href="signals.html#buf">באפר ו-<bdi dir="ltr">setbuf</bdi></a>). ביטול הבאפר בתחילת <code>main</code> פותר את שתי הבעיות.</p>
-</div></div>
-
-<h3>פיצול שורה למילים: <code>strtok</code></h3>
-<p><code>strtok</code> לא יוצרת מחרוזות חדשות. היא <strong>כותבת <code>\0</code> בתוך השורה עצמה</strong>, במקום כל מפריד, ומחזירה מצביע לתחילת כל מילה. בקריאה הראשונה מעבירים את השורה, ובכל קריאה הבאה <code>NULL</code> – "תמשיכי מאיפה שעצרת". כשאין עוד מילים היא מחזירה <code>NULL</code>.</p>
-<figure>
-<svg viewBox="0 0 560 130" width="560" role="img" aria-label="strtok כותבת אפס במקום רווחים ומחזירה מצביעים">
-  <text x="20" y="26" font-size="12" fill="var(--muted)" class="mono">line = "ls -la /tmp\n"</text>
-  <g stroke="var(--line)">
-    <rect x="20" y="40" width="30" height="34" fill="var(--surface)"/><rect x="50" y="40" width="30" height="34" fill="var(--surface)"/><rect x="80" y="40" width="30" height="34" fill="var(--warn-bg)"/><rect x="110" y="40" width="30" height="34" fill="var(--surface)"/><rect x="140" y="40" width="30" height="34" fill="var(--surface)"/><rect x="170" y="40" width="30" height="34" fill="var(--surface)"/><rect x="200" y="40" width="30" height="34" fill="var(--warn-bg)"/><rect x="230" y="40" width="30" height="34" fill="var(--surface)"/><rect x="260" y="40" width="30" height="34" fill="var(--surface)"/><rect x="290" y="40" width="30" height="34" fill="var(--surface)"/><rect x="320" y="40" width="30" height="34" fill="var(--surface)"/><rect x="350" y="40" width="30" height="34" fill="var(--warn-bg)"/>
-  </g>
-  <g class="mono" font-size="15" text-anchor="middle" fill="var(--fg)"><text x="35" y="63">l</text><text x="65" y="63">s</text><text x="125" y="63">-</text><text x="155" y="63">l</text><text x="185" y="63">a</text><text x="245" y="63">/</text><text x="275" y="63">t</text><text x="305" y="63">m</text><text x="335" y="63">p</text></g>
-  <g class="mono" font-size="14" text-anchor="middle" fill="var(--warn)"><text x="95" y="63">\0</text><text x="215" y="63">\0</text><text x="365" y="63">\0</text></g>
-  <g stroke="var(--theory)" stroke-width="1.5"><line x1="35" y1="98" x2="35" y2="78"/><line x1="125" y1="98" x2="125" y2="78"/><line x1="245" y1="98" x2="245" y2="78"/></g>
-  <g class="mono" font-size="13" text-anchor="middle" fill="var(--theory)"><text x="35" y="114">w[0]</text><text x="125" y="114">w[1]</text><text x="245" y="114">w[2]</text><text x="470" y="114">w[3] = NULL</text></g>
-</svg>
-<figcaption>אחרי הפיצול: הרווחים וה-<code>\n</code> הפכו ל-<code>\0</code>, וכל <code>w[i]</code> מצביע לתחילת מילה</figcaption>
-</figure>
-<p>מערך שמסתיים ב-<code>NULL</code> הוא בדיוק מה ש-<code>execvp</code> מצפה לקבל. דוגמה שסופרת מילים בכל שורה ועוצרת במילה <code>quit</code>:</p>
-<pre><code class="language-c">#include &lt;stdio.h&gt;
-#include &lt;string.h&gt;
-#define SEP " \t\n"
-
-int main() {
-    char line[200];
-    while (fgets(line, sizeof(line), stdin) != NULL) {
-        char *w[50];
-        int n = 0;
-        w[0] = strtok(line, SEP);
-        while (w[n] != NULL) {
-            n++;
-            w[n] = strtok(NULL, SEP);
-        }
-        if (n == 0) continue;                  // empty line: no words at all
-        if (strcmp(w[0], "quit") == 0) break;  // strcmp returns 0 when equal
-        printf("%d words, first=[%s], last=[%s]\n", n, w[0], w[n - 1]);
-    }
-    return 0;
-}</code></pre>
-<pre><code>$ printf 'ls   -la\t/tmp\n\n  echo one two three  \nquit\nnever\n' | ./words
-3 words, first=[ls], last=[/tmp]
-4 words, first=[echo], last=[three]</code></pre>
-<ul>
-<li>רווחים כפולים וטאבים לא יוצרים "מילים ריקות": <code>strtok</code> מדלגת על רצף מפרידים.</li>
-<li>השורה הריקה נתנה <code>n == 0</code>, כלומר <code>w[0]</code> הוא <code>NULL</code>. בלי הבדיקה, <code>strcmp(w[0], ...)</code> היה קורס, ו-<bdi dir="ltr">exec</bdi> עם <code>NULL</code> לא היה מריץ כלום. שורה ריקה היא מקרה שחייבים לטפל בו.</li>
-<li><code>n</code> הוא מספר המילים, ולכן המילה האחרונה היא <code>w[n - 1]</code> ו-<code>w[n]</code> הוא ה-<code>NULL</code>.</li>
-<li>אחרי <code>quit</code> הלולאה נעצרה, ולכן <code>never</code> לא נקרא.</li>
-</ul>
 </section>
-<a class="mta-enrich" href="forklab.html"><span class="dir">העשרה · מעבדה אינטראקטיבית</span><span class="nm">מעבדת עץ תהליכים – בונים את העץ צעד אחרי צעד, עם שאלות ממבחנים</span></a>
-<a class="mta-enrich" href="codes.html#g-proc"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">fork, exec ו-wait בפועל – כל תוכנית עם הפלט שלה</span></a>
-<a class="mta-enrich" href="codes.html#g-shell"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">לולאת ה-shell: איך בונים shell קטן ב-C</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=process" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
 <nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="workenv.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 2 · סביבת העבודה</span></a>
-<a class="next" href="scheduling.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 4 · תזמון</span></a>
+<a class="prev" href="submit.html"><span class="dir">הנושא הקודם</span><span class="nm">2.3 · בדיקה והגשה</span></a>
+<a class="next" href="fork.html"><span class="dir">הנושא הבא</span><span class="nm">3.2 · fork, wait ו-exec</span></a>
 </nav>
 </main>
 </div>

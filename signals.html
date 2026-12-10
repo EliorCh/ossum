@@ -14,7 +14,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>זומבים וסיגנלים · מערכות הפעלה</title>
+<title>ספירת תהליכים ופלטים ב-fork · מערכות הפעלה</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -334,6 +334,29 @@ code.gloss{border-bottom-style:dashed}
 @media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
 @media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
 </style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
@@ -349,23 +372,32 @@ code.gloss{border-bottom-style:dashed}
   <a class="sec" href="#count" data-id="count">ספירת תהליכים</a>
   <a class="sec" href="#examq" data-id="examq">שאלות מבחינות</a>
   <a class="sec" href="#buf" data-id="buf">באפר ו-setbuf</a>
-  <a class="sec" href="#zombie" data-id="zombie">יתומים וזומבים</a>
-  <a class="sec" href="#signals" data-id="signals">סיגנלים</a>
-  <a class="sec" href="#errno" data-id="errno">ניהול שגיאות</a>
-  <a class="sec" href="#ex5" data-id="ex5">תרגיל סיגנלים</a>
+  <a class="sec" href="zombies.html#zombie" data-id="zombie">יתומים וזומבים</a>
+  <a class="sec" href="zombies.html#signals" data-id="signals">סיגנלים</a>
+  <a class="sec" href="background.html#errno" data-id="errno">ניהול שגיאות</a>
+  <a class="sec" href="background.html#ex5" data-id="ex5">תרגיל סיגנלים</a>
   <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
   <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
+<script>(function(){var M={"zombie": "zombies", "zombie-def": "zombies", "signals": "zombies", "bg": "background", "errno": "background", "ex5": "background"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
 <section class="chapter" id="ch5" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Chapter 5 · Zombies &amp; Signals</div>
-  <h1>זומבים וסיגנלים</h1>
-  <p class="hook">התרגול השני: שאלות <bdi dir="ltr">fork</bdi> בסגנון מבחן, למה <bdi dir="ltr">printf</bdi> מודפס פעמיים, מה זה זומבי ואיך סיגנלים עוזרים להיפטר ממנו.</p>
+  <div class="ch-num">פרק 5 · זומבים וסיגנלים · חלק 1 מתוך 3</div>
+  <h1>ספירת תהליכים ופלטים ב-<bdi dir="ltr">fork</bdi></h1>
+  <p class="hook">כמה תהליכים נוצרים, ומה יכול להיות מודפס? בעמוד הזה: השיטה לפתור שאלות <bdi dir="ltr">fork</bdi> בעזרת עץ, שאלות ממבחנים, ולמה <bdi dir="ltr">printf</bdi> לפעמים מודפס פעמיים.</p>
+  <nav class="subnav" aria-label="חלקי הפרק"><a href="signals.html" class="here">5.1 · ספירת תהליכים ופלטים</a><a href="zombies.html">5.2 · יתומים, זומבים וסיגנלים</a><a href="background.html">5.3 · חזית, רקע ואיסוף זומבים</a></nav>
 </div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt>עץ תהליכים</dt><dd>ציור שבו כל <bdi dir="ltr">fork</bdi> מפצל ענף לשניים: הורה (ערך החזרה גדול מ-0) וילד (ערך החזרה 0).</dd>
+<dt>באפר</dt><dd>זיכרון שבו <bdi dir="ltr">printf</bdi> שומר טקסט לפני שהוא מדפיס אותו בפועל.</dd>
+<dt><bdi dir="ltr">setbuf(stdout, NULL)</bdi></dt><dd>מבטל את הבאפר, כך שכל הדפסה יוצאת מיד.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: תרגול 2 · מבחני עבר</summary><p>זה החומר של התרגול השני. השאלות בחלק „שאלות מבחינות” הן מ-SB20, SA20 ו-AA24. בקוד שלכם תמיד משתמשים ב-<code>setbuf(stdout, NULL)</code>, ובשאלות מבחן תמיד מניחים שהוא קיים.</p></details>
+
 
 <h2 id="count">שיטה: ספירת תהליכים ופלטים</h2>
 <div class="box theory"><div class="box-title">איך פותרים</div><div class="box-body">
@@ -529,525 +561,19 @@ int main(int argc, char *argv[])
 <p>בקוד שלכם <strong>תמיד</strong> משתמשים ב-<code>setbuf(stdout, NULL)</code>, ובשאלות מבחן <strong>תמיד</strong> מניחים שהוא קיים.</p>
 </div></div>
 
-<h2 id="zombie">יתומים וזומבים</h2>
-<div class="box theory" id="zombie-def"><div class="box-title">מה זה זומבי, איך הוא נוצר ואיך נמנעים ממנו</div><div class="box-body">
-<p><strong>ההגדרה:</strong> זומבי הוא תהליך שכבר הסתיים, אבל ההורה שלו עוד לא אסף אותו בעזרת <code>wait</code> או <code>waitpid</code>.</p>
-<p><strong>מה נשאר ממנו:</strong> כשתהליך מסתיים, הקרנל משחרר את הזיכרון שלו וסוגר את הקבצים הפתוחים. נשארת רק הרשומה שלו בטבלת התהליכים: ה-<bdi dir="ltr">PID</bdi>, קוד היציאה ונתונים על הריצה. הרשומה נשמרת כי ההורה עשוי לבקש אותם: בדיוק את זה <code>wait</code> מחזיר לו.</p>
-<p><strong>איך זה קורה:</strong> כל ילד שמסתיים הוא זומבי, לפחות לרגע: מהרגע שהוא מסתיים ועד שההורה קורא ל-<code>wait</code>. הבעיה מתחילה כשההורה ממשיך לרוץ ולא אוסף אף פעם. הזומבים מצטברים, וכל אחד מחזיק רשומה ו-<bdi dir="ltr">PID</bdi>, שהמספר שלהם מוגבל.</p>
-<p><strong>מתי הוא נעלם:</strong></p>
-<ul>
-<li>ההורה קורא ל-<code>wait</code> או ל-<code>waitpid</code>, ומקבל את קוד היציאה. רק אז הרשומה נמחקת. לזה קוראים „איסוף” (<bdi dir="ltr">reaping</bdi>).</li>
-<li>ההורה מסתיים. הזומבי מתייתם, <code>init</code> מאמץ אותו, ו-<code>init</code> אוסף את כל הילדים שלו.</li>
-</ul>
-<p><strong>אי אפשר להרוג זומבי.</strong> הוא כבר מת, ולכן גם <code>kill -9</code> לא עושה לו כלום. הדרך להיפטר ממנו היא לגרום להורה לאסוף אותו, או לסיים את ההורה.</p>
-<p>בדקתי בהרצה: ילד שהסתיים בלי שההורה קרא ל-<code>wait</code> נמצא במצב <bdi dir="ltr">Z</bdi>, ו-<code>ps</code> מציג אותו כ-<bdi dir="ltr">&lt;defunct&gt;</bdi>. אחרי <code>kill -9</code> הוא עדיין במצב <bdi dir="ltr">Z</bdi>. אחרי <code>waitpid</code> הרשומה שלו נעלמה, וההורה קיבל את קוד היציאה שלו.</p>
-<div class="tbl"><table>
-<tr><th></th><th>זומבי</th><th>יתום</th></tr>
-<tr><td>מי מת</td><td>הילד, וההורה עוד חי</td><td>ההורה, והילד עוד חי</td></tr>
-<tr><td>מה הוא</td><td>תהליך מת שנשארה ממנו רק רשומה</td><td>תהליך חי שרץ כרגיל</td></tr>
-<tr><td>מה קורה לו</td><td>נשאר עד שההורה אוסף אותו</td><td><code>init</code> מאמץ אותו, ויאסוף אותו כשיסתיים</td></tr>
-</table></div>
-<p><strong>איך נמנעים מזומבים:</strong> אוספים כל ילד. יש לזה ארבע דרכים, וכולן מפורטות בהמשך הפרק:</p>
-<div class="tbl"><table>
-<tr><th>דרך</th><th>מה כותבים</th><th>מתי מתאים</th></tr>
-<tr><td>לחכות לילד</td><td><code>wait(NULL)</code> או <code>waitpid(pid, NULL, 0)</code></td><td>כשההורה ממילא צריך לחכות שהילד יסיים (ילד „בחזית”)</td></tr>
-<tr><td>לבדוק בלי לחכות</td><td><code>waitpid(-1, NULL, WNOHANG)</code> בלולאה, בכל סיבוב של הלולאה הראשית</td><td>הורה שעסוק בעבודה משלו ומריץ ילדים ברקע</td></tr>
-<tr><td><bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi></td><td>ב-<bdi dir="ltr">handler</bdi>: <code>waitpid(-1, NULL, WNOHANG)</code> בלולאה</td><td>איסוף מיד כשילד מסתיים. בלולאה, כי כמה ילדים שמסתיימים יחד יכולים להגיע כסיגנל אחד</td></tr>
-<tr><td>להתעלם מ-<bdi dir="ltr">SIGCHLD</bdi></td><td><code>act.sa_handler = SIG_IGN</code></td><td>כשלא צריך את קוד היציאה: הקרנל לא משאיר זומבים בכלל</td></tr>
-</table></div>
-<p>את הדרך הרביעית בדקתי בהרצה: עם <code>SIG_IGN</code> ל-<bdi dir="ltr">SIGCHLD</bdi> לא נשארה רשומה של הילד שהסתיים, ו-<code>wait</code> החזיר ‎-1 עם <bdi dir="ltr">ECHILD</bdi> („אין ילדים”). כלומר, את קוד היציאה כבר אי אפשר לקבל.</p>
-<p><strong>בשאלות מבחן „האם ייתכנו זומבים?”:</strong> כמעט תמיד כן. כל ילד שמסתיים לפני שההורה שלו קורא ל-<code>wait</code> הוא זומבי לפחות לרגע. על התהליך הראשי אי אפשר לדעת, כי ההורה שלו הוא ה-<bdi dir="ltr">shell</bdi>.</p>
-</div></div>
-<p><a href="forklab.html">במעבדת עץ תהליכים</a> אפשר לראות זומבים ויתומים נוצרים ונאספים, צעד אחרי צעד.</p>
 
-<pre><code class="language-c">printf("PID: %d\n", getpid());
-int rc = fork();
-if (rc &lt; 0)       { fprintf(stderr, "fork failed\n"); exit(1); }
-else if (rc == 0) printf("Child %d of parent %d\n", getpid(), getppid());
-else              printf("Parent %d of child %d\n", getpid(), rc);</code></pre>
-<details class="sol course-src"><summary>הקוד המלא מהקורס: <code>orphan.c</code></summary>
-<pre><code class="language-c">#include &lt;sys/time.h&gt;
-#include &lt;sys/stat.h&gt;
-#include &lt;sys/types.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
+<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<li>מציירים עץ: כל <bdi dir="ltr">fork</bdi> מפצל ענף לשניים, ועוקבים אחרי ערך ההחזרה בכל ענף בנפרד.</li>
+<li><bdi dir="ltr">n</bdi> קריאות <bdi dir="ltr">fork</bdi> ברצף יוצרות <bdi dir="ltr">2ⁿ</bdi> תהליכים.</li>
+<li>ילד שנוצר מאוחר מקבל עותק של כל המשתנים של ההורה, כולל ערכי ההחזרה של קריאות <bdi dir="ltr">fork</bdi> קודמות.</li>
+<li><bdi dir="ltr">wait</bdi> חוזרת כשילד כלשהו מסתיים, לא בהכרח הילד שחשבתם. משם מגיעים סדרי פלט מפתיעים.</li>
+<li>טקסט שנשאר בבאפר לפני <bdi dir="ltr">fork</bdi> מועתק לילד ומודפס פעמיים.</li>
+</ul></div></div>
 
-int main(int argc, char *argv[])
-{
-    printf("PID: %d\n", getpid());
-    int rc = fork();
-    if (rc &lt; 0) {
-        fprintf(stderr, "fork failed\n");
-        exit(1);
-    }
-    else if (rc == 0) {
-        // child (new process)
-        printf("Child %d of parent %d\n", getpid(), getppid());
-        sleep(1);
-    }
-    else {
-        // parent
-        printf("Parent %d of child %d\n", getpid(), rc);
-    }
-    return 0;
-}</code></pre><p>כאן לילד יש <code>sleep(1)</code>, ולכן בדרך כלל ההורה מסיים קודם והילד הוא שמתייתם. שימו לב גם שאם מפנים את הפלט לקובץ (<code>./orphan &gt; out.txt</code>), השורה <code>PID: …</code> מופיעה <strong>פעמיים</strong>: הפלט לא הולך למסך, אז הוא בבאפר מלא ולא מתרוקן בירידת שורה, והבאפר הועתק ב-<code>fork</code> – בדיוק כמו בדוגמת <a href="#buf">Good afternoon</a>. בדקתי בהרצה.</p>
-</details>
-
-<p>לפעמים הילד מדפיס "<bdi dir="ltr">of parent 1</bdi>". זה קורה כש<strong>ההורה מסתיים לפני הילד.</strong> הילד נעשה <strong>יתום</strong> ומאומץ על ידי <code>init</code> <bdi dir="ltr">(PID 1)</bdi>.</p>
-<figure>
-<svg viewBox="0 0 440 230" width="440" role="img" aria-label="תהליך 5 מסתיים וילדו 7 עובר ל-init">
-  <g stroke="var(--line)" stroke-width="1.5">
-    <line x1="220" y1="40" x2="110" y2="90"/><line x1="220" y1="40" x2="330" y2="90"/><line x1="110" y1="110" x2="110" y2="150"/>
-    <line x1="330" y1="110" x2="270" y2="150"/><line x1="330" y1="110" x2="390" y2="150"/>
-  </g>
-  <line x1="270" y1="170" x2="250" y2="190" stroke="var(--line)" stroke-dasharray="4 3"/>
-  <path d="M220 40 C 180 120, 200 170, 222 190" stroke="var(--amber)" stroke-width="2" fill="none"/>
-  <g font-size="14" text-anchor="middle" class="mono">
-    <circle cx="220" cy="28" r="18" fill="var(--surface)" stroke="var(--fg)"/><text x="220" y="33" fill="var(--fg)" font-size="12">init</text>
-    <circle cx="110" cy="100" r="16" fill="var(--surface)" stroke="var(--fg)"/><text x="110" y="105" fill="var(--fg)">2</text>
-    <circle cx="330" cy="100" r="16" fill="var(--surface)" stroke="var(--fg)"/><text x="330" y="105" fill="var(--fg)">4</text>
-    <circle cx="110" cy="166" r="16" fill="var(--surface)" stroke="var(--fg)"/><text x="110" y="171" fill="var(--fg)">3</text>
-    <circle cx="270" cy="166" r="16" fill="var(--warn-bg)" stroke="var(--warn)" stroke-dasharray="3 2"/><text x="270" y="171" fill="var(--warn)">5✗</text>
-    <circle cx="390" cy="166" r="16" fill="var(--surface)" stroke="var(--fg)"/><text x="390" y="171" fill="var(--fg)">6</text>
-    <circle cx="236" cy="204" r="16" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="236" y="209" fill="var(--fg)">7</text>
-  </g>
-  <text x="160" y="150" font-size="12" fill="var(--amber)" text-anchor="middle" direction="rtl">אימוץ</text>
-</svg>
-<figcaption>5 יצר את 7 ומת; 7 עובר להיות ילד של <bdi dir="ltr">init</bdi></figcaption>
-</figure>
-
-<div class="box theory"><div class="box-title">זומבי</div><div class="box-body">
-<p>המקרה ההפוך: <strong>הילד מסתיים לפני ההורה</strong>. הוא לא נמחק – הוא נשאר בטבלת התהליכים כ<strong>זומבי</strong>, כי ההורה עלול לרצות את סטטוס היציאה שלו. הוא נשאר עד ש<strong>נאסף</strong>.</p>
-<ul>
-<li><code>wait</code> / <code>waitpid</code> אוספים זומבים.</li>
-<li>כשההורה מסתיים, <code>init</code> מאמץ ואוסף את הזומבים שלו.</li>
-</ul>
-<p><strong>זה לא מספיק:</strong> תהליך שמריץ ילדים ברקע, לא רוצה לחכות להם ולא מסתיים (שרת, <bdi dir="ltr">shell</bdi>) – יצבור זומבים. הפתרון: סיגנלים.</p>
-</div></div>
-
-<div class="trace" data-trace="zombie"></div>
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 2 (6.11)</div><div class="box-body"><ul><li>יתום מאומץ על ידי <code>init</code>, ולא על ידי „הסבא”.</li></ul></div></div>
-<h2 id="signals">סיגנלים</h2>
-<p><strong>סיגנל</strong> הוא מנגנון להעברת הודעות לתהליכים – מתהליך לתהליך, או ממערכת ההפעלה לתהליך. נקראים גם "פסיקות תוכנה", אבל לא להתבלבל:</p>
-<div class="tbl"><table>
-<tr><th>מונח</th><th>למי ההודעה</th></tr>
-<tr><td><strong>סיגנל</strong></td><td>אל <strong>תהליך</strong></td></tr>
-<tr><td><strong>פסיקה <bdi dir="ltr">(interrupt)</bdi></strong></td><td>אל <strong>המעבד / הקרנל</strong></td></tr>
-</table></div>
-<p>יש 31 סיגנלים סטנדרטיים (ממוספרים 1–31, קבועים שמתחילים ב-<code>SIG</code>), ועוד נוספים.</p>
-<div class="tbl"><table>
-<tr><th>סיגנל</th><th>מתי</th><th>אפשר לתפוס?</th></tr>
-<tr><td class="mono">SIGINT</td><td>Ctrl+C</td><td>כן</td></tr>
-<tr><td class="mono">SIGCHLD</td><td>הקרנל שולח להורה כשילד מסתיים</td><td>כן</td></tr>
-<tr><td class="mono">SIGKILL</td><td>הריגה מיידית</td><td><strong>לא</strong> – מטופל ע"י הקרנל</td></tr>
-<tr><td class="mono">SIGSTOP</td><td>השהיה</td><td><strong>לא</strong> – מטופל ע"י הקרנל</td></tr>
-</table></div>
-
-<div class="fn"><div class="fn-sig">int kill(pid_t pid, int sig);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>שולחת את הסיגנל <code>sig</code> לתהליך <code>pid</code>. השם מטעה – אפשר לשלוח <strong>כל</strong> סיגנל, לא רק להרוג.</dd>
-</dl></div></div>
-
-<div class="box example"><div class="box-title">דוגמה מהקורס: ההורה הורג את הילד</div><div class="box-body">
-<pre><code class="language-c">#include &lt;sys/time.h&gt;
-#include &lt;sys/stat.h&gt;
-#include &lt;sys/types.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;signal.h&gt;
-
-int main(int argc, char *argv[])
-{
-    int rc = fork();
-    if (rc &lt; 0) {
-        fprintf(stderr, "fork failed\n");
-        exit(1);
-    }
-    else if (rc == 0) {
-        while (1) {
-            sleep(1);
-            printf("Child %d active\n", getpid());
-        }
-    }
-    else {
-        printf("Parent %d active\n", getpid());
-        sleep(5);
-        kill(rc, SIGKILL);
-        printf("Parent %d done\n", getpid());
-    }
-    return 0;
-}</code></pre>
-<p>הפלט בהרצה אמיתית:</p>
-<pre><code>Parent 5576 active
-Child 5577 active
-Child 5577 active
-Child 5577 active
-Child 5577 active
-Parent 5576 done</code></pre>
-<p>(בהרצה הוספתי <code>setbuf(stdout, NULL)</code> בתחילת <code>main</code>, כדי שהשורות יופיעו מיד גם כשהפלט נשמר לקובץ.) ארבע שורות של הילד ולא חמש: הוא מדפיס אחרי כל שנייה, וההורה הורג אותו בסביבות השנייה החמישית, בערך באותו רגע שבו הוא היה מדפיס בפעם החמישית. בהרצה אחרת יכולות לצאת חמש. ההורה לא קורא ל-<code>wait</code>, אז הילד שנהרג נשאר זומבי לרגע, עד שההורה מסיים ו-<code>init</code> אוסף אותו.</p>
-</div></div>
-
-<div class="fn"><div class="fn-sig">int sigaction(int sig, const struct sigaction *act, struct sigaction *oldact);</div><div class="fn-body"><dl>
-<dt>מה</dt><dd>משנה את הטיפול בסוג סיגנל. לכל סיגנל יש טיפול ברירת מחדל, ואפשר להחליף אותו ב-<strong>signal handler</strong> – פונקציה של התהליך שמקבלת את מספר הסיגנל.</dd>
-<dt>act</dt><dd>הטיפול החדש: <code>sa_handler</code> הוא פונקציה, <code>SIG_DFL</code> (ברירת מחדל) או <code>SIG_IGN</code> (התעלמות).</dd>
-<dt>oldact</dt><dd><strong>פרמטר פלט:</strong> לכאן נכתב הטיפול הקודם. שימושי כדי לשחזר או להחליף.</dd>
-</dl></div></div>
-
-<div class="box example"><div class="box-title">דוגמה מהקורס: תוכנית ש-<bdi dir="ltr">Ctrl+C</bdi> לא עוצר</div><div class="box-body">
-<pre><code class="language-c">#include &lt;sys/time.h&gt;
-#include &lt;sys/stat.h&gt;
-#include &lt;sys/types.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;signal.h&gt;
-
-void sigint_handler(int sig) {
-    printf("SIGINT ignored: %d\n", getpid());
-}
-
-int main(int argc, char *argv[])
-{
-    struct sigaction act;
-    sigemptyset(&amp;act.sa_mask);
-    act.sa_handler = sigint_handler;
-    act.sa_flags = 0;
-
-    if (sigaction (SIGINT, &amp;act, NULL) == -1) {
-        fprintf(stderr, "sigaction failed\n");
-        exit(1);
-    }
-
-    printf("%d ignoring SIGINT\n", getpid());
-    while (1);
-    return 0;
-}</code></pre>
-<p>בהרצה אמיתית, עם שתי לחיצות <bdi dir="ltr">Ctrl+C</bdi>:</p>
-<pre><code>5622 ignoring SIGINT
-SIGINT ignored: 5622
-SIGINT ignored: 5622</code></pre>
-<p>ברירת המחדל של <bdi dir="ltr">SIGINT</bdi> היא לסיים את התהליך, אבל כאן היא הוחלפה בפונקציה שרק מדפיסה, ולכן התוכנית ממשיכה. איך עוצרים אותה? <bdi dir="ltr">SIGKILL</bdi>, שאי אפשר לתפוס: מטרמינל אחר, <code>kill -9 5622</code> (ה-<bdi dir="ltr">PID</bdi> מההדפסה הראשונה). ה-<bdi dir="ltr">shell</bdi> ידווח על קוד יציאה 137, כלומר 128 + 9: "נהרג על ידי סיגנל 9".</p>
-</div></div>
-
-<div class="box example"><div class="box-title">מניעת זומבים עם <bdi dir="ltr">SIGCHLD</bdi></div><div class="box-body">
-<pre><code class="language-c">void on_child(int sig) {
-    while (waitpid(-1, NULL, WNOHANG) &gt; 0)   // reap all zombies, without blocking
-        ;
-}
-...
-struct sigaction sa = {0};
-sa.sa_handler = on_child;
-sigaction(SIGCHLD, &amp;sa, NULL);</code></pre>
-<p>שני פרטים חשובים: <code>WNOHANG</code> כדי שה-<bdi dir="ltr">handler</bdi> לא ייחסם, ולולאה – כי סיגנלים מאותו סוג לא נספרים. אם שני ילדים מתו כמעט יחד, ייתכן שיגיע <bdi dir="ltr">SIGCHLD</bdi> אחד בלבד.</p>
-</div></div>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 2 (6.11)</div><div class="box-body"><ul><li><code>kill</code> – „השם שלה מאוד מבלבל”: היא שולחת סיגנל, ולא בהכרח הורגת. בפקודה <code>kill</code> בלי מספר נשלח <bdi dir="ltr">SIGTERM</bdi>, שהתהליך יכול לתפוס או להתעלם ממנו. <code>kill -9</code> שולח <bdi dir="ltr">SIGKILL</bdi>, שאי אפשר לתפוס.</li><li><bdi dir="ltr">SIGINT</bdi> (Ctrl+C) הוא מלשון „להפריע”: בקשה מהתהליך לעצור. אל תתבלבלו עם פסיקת חומרה.</li><li>ברישום <bdi dir="ltr">handler</bdi> יש שתי שורות חשובות, וכל השאר מועתק כמו שהוא: איזו פונקציה תיקרא (השדה <code>sa_handler</code>), ועל איזה סיגנל (הקריאה ל-<code>sigaction</code>).</li></ul></div></div>
-<h2 id="bg">חזית ורקע: איסוף זומבים בלי לחכות</h2>
-<p>ב-<bdi dir="ltr">bash</bdi>, <code>sleep 20</code> תוקע את הטרמינל ל-20 שניות, ו-<code>sleep 20 &amp;</code> מחזיר את ה-<bdi dir="ltr">prompt</bdi> מיד. ההבדל הוא רק בשאלה אם ה-<bdi dir="ltr">shell</bdi> מחכה לילד:</p>
-<div class="tbl"><table>
-<tr><th></th><th>חזית <bdi dir="ltr">(foreground)</bdi></th><th>רקע <bdi dir="ltr">(background)</bdi></th></tr>
-<tr><td><strong>ההורה אחרי <code>fork</code></strong></td><td>מחכה לילד <strong>הזה</strong> עד שהוא מסתיים</td><td>ממשיך מיד, בלי לחכות</td></tr>
-<tr><td><strong>כשהילד מסתיים</strong></td><td>ההמתנה אוספת אותו מיד</td><td>הוא נשאר <strong>זומבי</strong> עד שמישהו יאסוף אותו</td></tr>
-</table></div>
-<p>תהליך שרץ הרבה זמן ומריץ ילדים ברקע, כמו <bdi dir="ltr">shell</bdi>, חייב לאסוף אותם בעצמו, אחרת הזומבים מצטברים. יש כאן שני מוקשים, ושתי דרכים לאסוף.</p>
-
-<h3>מוקש 1: לחכות לילד הנכון</h3>
-<p><code>wait(NULL)</code> אוסף <strong>ילד כלשהו</strong>. אם ילד מהרקע כבר הסתיים ומחכה כזומבי, <code>wait</code> יחזור מיד איתו – וההורה ימשיך בזמן שהילד מהחזית עוד רץ:</p>
-<pre><code class="language-c">pid_t bg = fork();
-if (bg == 0) _exit(0);                 // background child: ends at once
-sleep(1);
-pid_t fg = fork();
-if (fg == 0) { sleep(2); _exit(0); }   // foreground child: 2 seconds
-pid_t got = wait(NULL);                // meant to wait for fg...
-printf("bg=%d fg=%d wait returned %d\n", bg, fg, got);
-printf("waitpid(fg) returned %d\n", waitpid(fg, NULL, 0));</code></pre>
-<pre><code>bg=4951 fg=4953 wait returned 4951
-waitpid(fg) returned 4953</code></pre>
-<p><code>wait</code> החזיר את הילד מהרקע בלי לחכות בכלל. לחזית מחכים עם <code>waitpid(pid, NULL, 0)</code>, ל-<bdi dir="ltr">PID</bdi> המדויק – ורק הוא באמת חיכה שתי שניות.</p>
-
-<h3>איסוף בלי לחסום: <code>WNOHANG</code></h3>
-<p><code>waitpid(-1, NULL, WNOHANG)</code> פירושו: "אם יש ילד כלשהו שכבר הסתיים, תאסוף אותו; אם אין, אל תחכה". הערך שחוזר אומר מה קרה. כל השורות בטבלה נבדקו בהרצה:</p>
-<div class="tbl"><table>
-<tr><th>מחזיר</th><th>פירוש</th></tr>
-<tr><td class="num"><bdi dir="ltr">&gt; 0</bdi></td><td>ילד שהסתיים נאסף, וזה ה-<bdi dir="ltr">PID</bdi> שלו. ייתכן שיש עוד, אז קוראים שוב</td></tr>
-<tr><td class="num">0</td><td>יש ילדים, אבל כולם עדיין רצים. אין מה לאסוף כרגע</td></tr>
-<tr><td class="num"><bdi dir="ltr">-1</bdi></td><td>אין ילדים בכלל (<code>errno</code> = <code>ECHILD</code>), או שגיאה</td></tr>
-</table></div>
-<p>קריאה אחת אוספת ילד <strong>אחד</strong>. כדי לאסוף את כולם קוראים בלולאה, עד שחוזר 0 או <bdi dir="ltr">-1</bdi>.</p>
-
-<h3>מוקש 2: סיגנל קוטע קריאה חוסמת</h3>
-<p>הדרך הראשונה לאסוף היא <bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi>, כמו בדוגמה למעלה. אבל כשמגיע סיגנל ויש לו <bdi dir="ltr">handler</bdi>, קריאת מערכת שהתהליך חסום בה <strong>נקטעת</strong>: אחרי שה-<bdi dir="ltr">handler</bdi> רץ, היא חוזרת מוקדם במקום להמשיך לחכות. רואים את זה בדוגמה מהקורס:</p>
-<pre><code class="language-c">#include &lt;sys/time.h&gt;
-#include &lt;sys/stat.h&gt;
-#include &lt;sys/types.h&gt;
-#include &lt;sys/wait.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;signal.h&gt;
-
-void sigchld_handler(int signal) {
-    int rc = wait(NULL);
-    printf("%d: Child %d terminated\n", getpid(), rc);
-}
-int main(int argc, char *argv[])
-{
-    struct sigaction act;
-    sigemptyset(&amp;act.sa_mask);
-    act.sa_handler = sigchld_handler; //or: act.sa_handler = SIG_IGN;
-    act.sa_flags = 0;
-
-    if (sigaction(SIGCHLD, &amp;act, NULL) == -1) {
-        fprintf(stderr, "sigaction failed\n");
-        exit(1);
-    }
-
-    while (1) {
-        if (!fork()) {
-            sleep(1);
-            break;
-        }
-        int slp = 5;
-        while (slp) {
-            slp = sleep(5);
-        }
-    }
-    return 0;
-}</code></pre>
-<p>למה <code>sleep</code> בלולאה? כי אחרי שנייה הילד מסתיים, מגיע <bdi dir="ltr">SIGCHLD</bdi>, וה-<code>sleep(5)</code> של ההורה נקטע. <code>sleep</code> מחזירה את מספר השניות שנשארו, והלולאה ממשיכה לישון את השאר. כשהוספתי הדפסה של הערך שחזר, ההרצה הראתה:</p>
-<pre><code>5590: Child 5591 terminated
-5590: sleep returned 3
-5590: sleep returned 0</code></pre>
-<p>אותו דבר קורה לכל קריאה חוסמת. בדקתי עם הורה שחסום ב-<code>read</code> (מחכה לקלט) ועם הורה שחסום ב-<code>waitpid(fg, NULL, 0)</code> (מחכה לילד מהחזית), כשילד אחר מסתיים באמצע. שתי הקריאות חזרו מיד עם <bdi dir="ltr">-1</bdi>:</p>
-<pre><code>read: Interrupted system call
-waitpid: Interrupted system call</code></pre>
-<p><code>errno</code> שווה ל-<code>EINTR</code>: זו לא שגיאה אמיתית, רק "נקטעתי". מי שמשתמש ב-<bdi dir="ltr">handler</bdi> צריך לצפות לזה בכל קריאה חוסמת בתוכנית, אחרת התוכנית תתנהג כאילו הקלט נגמר או שהילד הסתיים.</p>
-
-<h3>שתי דרכים לאסוף</h3>
-<div class="tbl"><table>
-<tr><th></th><th><bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi></th><th>בדיקה בנקודה קבועה בלולאה</th></tr>
-<tr><td><strong>איך</strong></td><td>ב-<bdi dir="ltr">handler</bdi>: <code>waitpid(-1, NULL, WNOHANG)</code> בלולאה</td><td>בכל סיבוב של הלולאה הראשית: <code>waitpid(-1, NULL, WNOHANG)</code> בלולאה</td></tr>
-<tr><td><strong>מתי זומבי נאסף</strong></td><td>מיד כשהילד מסתיים</td><td>בסיבוב הבא של הלולאה הראשית</td></tr>
-<tr><td><strong>המחיר</strong></td><td>קריאות חוסמות נקטעות (<code>EINTR</code>), וצריך לטפל בזה בכל מקום</td><td>זומבי קיים עד הסיבוב הבא. אין סיגנלים ואין קטיעות</td></tr>
-</table></div>
-<p>דוגמה לדרך השנייה: הורה שמריץ שלושה "עובדים" ברקע (עובד <bdi dir="ltr">i</bdi> רץ <bdi dir="ltr">i</bdi> שניות), ממשיך בעבודה שלו, ובכל סיבוב אוסף את מי שסיים:</p>
-<pre><code class="language-c">int main() {
-    setbuf(stdout, NULL);
-    for (int i = 1; i &lt;= 3; i++) {
-        pid_t pid = fork();
-        if (pid &lt; 0) { perror("fork"); return 1; }
-        if (pid == 0) { sleep(i); _exit(0); }   // worker i runs i seconds
-        printf("started worker %d\n", pid);
-    }
-    int left = 3;
-    while (left &gt; 0) {
-        printf("parent busy...\n");
-        sleep(1);
-        pid_t done;
-        while ((done = waitpid(-1, NULL, WNOHANG)) &gt; 0) {   // collect everyone who finished
-            printf("worker %d finished\n", done);
-            left--;
-        }
-    }
-    return 0;
-}</code></pre>
-<pre><code>started worker 4910
-started worker 4911
-started worker 4912
-parent busy...
-worker 4910 finished
-parent busy...
-worker 4911 finished
-parent busy...
-worker 4912 finished</code></pre>
-<p>ההורה אף פעם לא נחסם בגלל העובדים, ואף עובד לא נשאר זומבי יותר מסיבוב אחד.</p>
-
-<h2 id="errno">ניהול שגיאות</h2>
-<p>כמעט כל קריאת מערכת מחזירה <code>int</code>, ו<span class="keypoint">-1 תמיד מציין כישלון</span>. הסיבה נשמרת במשתנה הגלובלי <code>errno</code>, שמתעדכן אחרי כל קריאת מערכת – לכן בודקים אותו מיד.</p>
-<p>שני ערכים נפוצים בפרק הזה: <code>ECHILD</code> – אין ילדים לחכות להם, ו-<code>EINTR</code> – סיגנל קטע את הקריאה (<a href="#bg">למעלה</a>).</p>
-<pre><code class="language-c">if (fork() == -1) {
-    perror("fork");                          // fork: Resource temporarily unavailable
-    fprintf(stderr, "%s\n", strerror(errno)); // same text, as a string
-}</code></pre>
-
-<h2 id="ex5">תרגיל: טיפול בסיגנלים</h2>
-<div class="box exercise"><div class="box-title">תרגול נוסף (שקף 24)</div><div class="box-body">
-<p>כתבו תוכנית ש:</p>
-<ul>
-<li>מטפלת ב-<bdi dir="ltr">SIGINT</bdi> וב-<bdi dir="ltr">SIGCHLD</bdi> <strong>באותה פונקציה</strong> (רמז: הארגומנט של ה-<bdi dir="ltr">handler</bdi>).</li>
-<li>בכל <bdi dir="ltr">Ctrl+C</bdi> <strong>מחליפה</strong> בין טיפול בזומבים לבין ברירת מחדל (רמז: הארגומנט השלישי של <code>sigaction</code>).</li>
-<li>יוצרת ילד חדש (שרץ 5 שניות ומסיים) בכל <bdi dir="ltr">SIGCHLD</bdi>.</li>
-<li>בכל <bdi dir="ltr">SIGINT</bdi>: אם יש ילד (ככל שההורה יודע) – הורגת אותו עם <bdi dir="ltr">SIGKILL</bdi>; אחרת יוצרת ילד חדש (רמז: משתנה גלובלי).</li>
-<li>מדפיסה כל שלב.</li>
-</ul>
-<details class="sol"><summary>פתרון</summary>
-<pre><code class="language-c">#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;signal.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;sys/wait.h&gt;
-
-static volatile pid_t child = 0;   /* current child, as far as the parent knows */
-static struct sigaction other;      /* the inactive SIGCHLD handler, for toggling */
-static int reaping = 1;             /* 1 = reap zombies, 0 = default */
-
-static void spawn(void) {
-    pid_t p = fork();
-    if (p == 0) { sleep(5); _exit(0); }   /* child: runs 5 seconds, then exits */
-    child = p;
-    printf("[parent] created child %d\n", p);
-}
-
-static void handler(int sig) {
-    if (sig == SIGCHLD) {
-        pid_t p;
-        while ((p = waitpid(-1, NULL, WNOHANG)) &gt; 0) {
-            printf("[parent] reaped zombie %d\n", p);
-            if (p == child) child = 0;
-        }
-        spawn();
-    } else if (sig == SIGINT) {
-        if (child) {
-            printf("[parent] SIGKILL -&gt; %d\n", child);
-            kill(child, SIGKILL);
-            child = 0;
-        } else {
-            spawn();
-        }
-        struct sigaction cur;
-        sigaction(SIGCHLD, &amp;other, &amp;cur);  /* swap in, save the previous one */
-        other = cur;
-        reaping = !reaping;
-        printf("[parent] SIGCHLD mode: %s\n", reaping ? "reap zombies" : "default");
-    }
-}
-
-int main(void) {
-    setbuf(stdout, NULL);
-    struct sigaction sa = {0};
-    sa.sa_handler = handler;
-    sigemptyset(&amp;sa.sa_mask);
-    sigaction(SIGINT, &amp;sa, NULL);
-    sigaction(SIGCHLD, &amp;sa, NULL);
-    other.sa_handler = SIG_DFL;          /* the mode we switch to the first time */
-    sigemptyset(&amp;other.sa_mask);
-    spawn();
-    while (1) pause();
-}</code></pre>
-<p><strong>הרעיון המרכזי:</strong> <code>other</code> מחזיק תמיד את הטיפול שלא פעיל כרגע. קריאה אחת ל-<code>sigaction(SIGCHLD, &amp;other, &amp;cur)</code> מתקינה אותו ומחזירה ב-<code>cur</code> את הפעיל הקודם – וכך כל <bdi dir="ltr">Ctrl+C</bdi> מחליף בין השניים.</p>
-<p>פלט מהרצה אמיתית (ילד ראשון, אחרי 6 שניות <bdi dir="ltr">Ctrl+C</bdi>, ושוב <bdi dir="ltr">Ctrl+C</bdi>):</p>
-<pre><code>[parent] created child 3184
-[parent] reaped zombie 3184
-[parent] created child 3186
-[parent] SIGKILL -&gt; 3186
-[parent] SIGCHLD mode: default
-[parent] created child 3188
-[parent] SIGCHLD mode: reap zombies</code></pre>
-<p>במצב "<bdi dir="ltr">default</bdi>" ילד שמת נשאר זומבי ולא נוצר ילד חדש. הזומבי ייאסף בפעם הבאה שה-<bdi dir="ltr">handler</bdi> ירוץ במצב איסוף, כי <code>waitpid(-1, ...)</code> אוסף כל ילד. הערה: הפונקציה <code>printf</code> אינה בטוחה לשימוש בתוך <bdi dir="ltr">handler</bdi> (היא לא <bdi dir="ltr">async-signal-safe</bdi>), אבל בתרגיל הזה מקובל להשתמש בה לצורך הדגמה.</p>
-</details>
-<details class="sol course-src"><summary>הפתרון שמופיע בקורס</summary>
-<pre><code class="language-c">#include &lt;sys/time.h&gt;
-#include &lt;sys/stat.h&gt;
-#include &lt;sys/types.h&gt;
-#include &lt;sys/wait.h&gt;
-#include &lt;unistd.h&gt;
-#include &lt;assert.h&gt;
-#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
-#include &lt;signal.h&gt;
-#include &lt;time.h&gt;
-
-pid_t last_child = 0;
-struct sigaction act1;
-struct sigaction act2;
-
-void create_child() {
-    last_child = fork();
-    if (!last_child) {
-        // child process
-        printf("%d [%d] Child running\n", getpid(), getppid());
-        sleep(5);
-        exit(0);
-    }
-}
-
-void signal_handler(int signal) {
-    if (signal == SIGINT) {
-        if (last_child) {
-            printf("%d stopping child %d\n", getpid(), last_child);
-            kill(last_child, SIGKILL);
-            last_child = 0;
-        }
-        else {
-            create_child();
-        }
-        struct sigaction tmp = act1;
-        act1 = act2;
-        act2 = act1;
-        if (act1.sa_handler == signal_handler)
-            printf("%d handling SIGCHLD\n", getpid());
-        else
-            printf("%d default SIGCHLD\n", getpid());
-
-        if (sigaction(SIGCHLD, &amp;act1, &amp;act2) == -1) {
-            fprintf(stderr, "sigaction SIGCHLD failed\n");
-            exit(1);
-        }
-    }
-    else if (signal == SIGCHLD) {
-        int rc = wait(NULL);
-        printf("%d: Child %d terminated\n", getpid(), rc);
-        last_child = 0;
-        create_child();
-    }
-}
-
-int main(int argc, char *argv[])
-{
-    sigemptyset(&amp;act1.sa_mask);
-    act1.sa_handler = signal_handler; //or: act.sa_handler = SIG_IGN;
-    act1.sa_flags = 0;
-
-    if (sigaction(SIGCHLD, &amp;act1, &amp;act2) == -1) {
-        fprintf(stderr, "sigaction SIGCHLD failed\n");
-        exit(1);
-    }
-    if (sigaction(SIGINT, &amp;act1, NULL) == -1) {
-        fprintf(stderr, "sigaction SIGINIT failed\n");
-        exit(1);
-    }
-
-    while (1) {
-        sleep(1);
-    }
-    return 0;
-}</code></pre>
-<p>שני דברים שכדאי לשים לב אליהם בפתרון הזה. ההחלפה בין <code>act1</code> ל-<code>act2</code> נעשית דרך הפרמטר השלישי של <code>sigaction</code>: הקריאה מתקינה את <code>act1</code> וכותבת לתוך <code>act2</code> את הטיפול שהיה קודם, כך שבפעם הבאה הם מתחלפים שוב. בגלל זה השורות שלפניה לא באמת נחוצות: <code>tmp</code> לא בשימוש (כנראה הכוונה הייתה <code>act2 = tmp</code>), ו-<code>gcc -Wall</code> מזהיר עליו: <code>unused variable 'tmp'</code>. התוכנית עובדת בכל זאת.</p>
-<p>וב-<bdi dir="ltr">handler</bdi> של <bdi dir="ltr">SIGCHLD</bdi> יש <code>wait</code> רגיל ולא לולאה עם <code>WNOHANG</code>. כאן זה מספיק, כי יש לכל היותר ילד אחד בכל רגע.</p>
-</details>
-</div></div>
-
-<div class="box summary"><div class="box-title">סיכום פרק 5</div><div class="box-body">
-<ul>
-<li>ספירה: מציירים עץ, עוקבים אחרי ערך ההחזרה בכל ענף, זוכרים קיצור של <code>&amp;&amp;</code>.</li>
-<li><code>wait</code> מחכה לילד <em>כלשהו</em> – מקור למלכודות סדר.</li>
-<li>באפר לא שנשלח משוכפל ב-<code>fork</code>; תמיד <code>setbuf(stdout, NULL)</code>.</li>
-<li>הורה מת קודם ← יתום, מאומץ ע"י <code>init</code>. ילד מת קודם ← זומבי עד שנאסף.</li>
-<li>SIGCHLD + <code>waitpid(-1, NULL, WNOHANG)</code> בלולאה = אין זומבים.</li>
-<li><bdi dir="ltr">SIGKILL</bdi> ו-<bdi dir="ltr">SIGSTOP</bdi> אי אפשר לתפוס. <bdi dir="ltr">-1</bdi> = כישלון, הסיבה ב-<code>errno</code>.</li>
-</ul>
-</div></div>
 </section>
-<a class="mta-enrich" href="codes.html#g-sig"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">kill, SIGINT, SIGCHLD, זומבים ויתומים – רצים מול העיניים</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=signals" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
 <nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="scheduling.html"><span class="dir">הנושא הקודם</span><span class="nm">פרק 4 · תזמון</span></a>
-<a class="next" href="redir.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 6 · הפניות וצינורות</span></a>
+<a class="prev" href="scheduling.html"><span class="dir">הנושא הקודם</span><span class="nm">4 · תזמון</span></a>
+<a class="next" href="zombies.html"><span class="dir">הנושא הבא</span><span class="nm">5.2 · יתומים, זומבים וסיגנלים</span></a>
 </nav>
 </main>
 </div>
