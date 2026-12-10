@@ -543,7 +543,7 @@ void unlock(int idx) { slots[idx] = 0;  slots[(idx + 1) % N] = 1; }</code></pre>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
 <script>
-try { hljs.highlightAll(); } catch (e) {}
+try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); hljs.highlightAll(); } catch (e) {}
 
 /* ---------- dry run: two threads print A and B ---------- */
 (function () {

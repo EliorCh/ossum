@@ -547,7 +547,7 @@ else if (rc == 0) {                      // child
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
 <script>
-try { hljs.highlightAll(); } catch (e) {}
+try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); hljs.highlightAll(); } catch (e) {}
 
 /* ---------- scheduler core ---------- */
 function simulate(jobs, alg, q) {
