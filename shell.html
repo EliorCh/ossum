@@ -366,10 +366,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="ch" href="intro.html">1 · מבוא</a>
   <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
   <a class="ch here" href="processes.html" aria-current="page">3 · תהליכים</a>
-  <a class="sec" href="condvars.html#proc" data-id="proc">מהו תהליך</a>
-  <a class="sec" href="condvars.html#lde" data-id="lde">Limited Direct Execution</a>
-  <a class="sec" href="condvars.html#cs" data-id="cs">Context Switch</a>
-  <a class="sec" href="condvars.html#states" data-id="states">מצבי תהליך</a>
+  <a class="sec" href="processes.html#proc" data-id="proc">מהו תהליך</a>
+  <a class="sec" href="processes.html#lde" data-id="lde">Limited Direct Execution</a>
+  <a class="sec" href="processes.html#cs" data-id="cs">Context Switch</a>
+  <a class="sec" href="processes.html#states" data-id="states">מצבי תהליך</a>
   <a class="sec" href="fork.html#api" data-id="api">fork / wait / exec</a>
   <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
   <a class="ch" href="scheduling.html">4 · תזמון</a>
@@ -467,7 +467,7 @@ who am I? 4886</code></pre>
 <li>מדפיס <bdi dir="ltr">prompt</bdi>.</li>
 <li>קורא שורה אחת מהקלט. אם הקלט נגמר – יוצא מהלולאה.</li>
 <li>מפצל את השורה למילים: הראשונה היא שם התוכנית, השאר הארגומנטים.</li>
-<li><code>fork</code>: הילד קורא ל-<code>exec</code> עם המילים, וההורה מחליט אם לחכות לו (חזית) או לא (רקע – <a href="condvars.html#bg">פרק 5</a>).</li>
+<li><code>fork</code>: הילד קורא ל-<code>exec</code> עם המילים, וההורה מחליט אם לחכות לו (חזית) או לא (רקע – <a href="background.html#bg">פרק 5</a>).</li>
 </ol>
 <p>את שלב 4 כבר ראיתם למעלה. כאן שני השלבים שלפניו.</p>
 
@@ -500,7 +500,7 @@ int main() {
 total: 2 lines</code></pre>
 <p>כשהקלט מגיע מקובץ או מ-<bdi dir="ltr">pipe</bdi>, מה שהוקלד לא מופיע על המסך, רק מה שהתוכנית מדפיסה. לכן ה-<bdi dir="ltr">prompt</bdi> צמוד לשורה שאחריו. וה-<bdi dir="ltr">prompt</bdi> האחרון מודפס לפני ש-<code>fgets</code> מגלה שהקלט נגמר; ה-<code>\n</code> בתחילת ההודעה האחרונה מעביר את הסיום לשורה חדשה.</p>
 <div class="box warn"><div class="box-title"><code>setbuf(stdout, NULL)</code></div><div class="box-body">
-<p><code>printf</code> שומר טקסט בבאפר ומדפיס אותו בהמשך. <bdi dir="ltr">prompt</bdi> בלי <code>\n</code> עלול לא להופיע בזמן, ואחרי <code>fork</code> מה שנשאר בבאפר מודפס פעמיים – פעם מכל תהליך (פרק 5, <a href="condvars.html#buf">באפר ו-<bdi dir="ltr">setbuf</bdi></a>). ביטול הבאפר בתחילת <code>main</code> פותר את שתי הבעיות.</p>
+<p><code>printf</code> שומר טקסט בבאפר ומדפיס אותו בהמשך. <bdi dir="ltr">prompt</bdi> בלי <code>\n</code> עלול לא להופיע בזמן, ואחרי <code>fork</code> מה שנשאר בבאפר מודפס פעמיים – פעם מכל תהליך (פרק 5, <a href="signals.html#buf">באפר ו-<bdi dir="ltr">setbuf</bdi></a>). ביטול הבאפר בתחילת <code>main</code> פותר את שתי הבעיות.</p>
 </div></div>
 
 <h3>פיצול שורה למילים: <code>strtok</code></h3>
