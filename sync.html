@@ -404,14 +404,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="condvars.html#sy-lost" data-id="sy-lost">Lost signal</a>
   <a class="sec" href="condvars.html#sy-pc" data-id="sy-pc">יצרן-צרכן: while ולא if</a>
   <a class="sec" href="condvars.html#sy-bb" data-id="sy-bb">Bounded buffer</a>
-  <a class="sec" href="condvars.html#sy-sem" data-id="sy-sem">פתיח לסמפור</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
-<script>(function(){var M={"sy-cv": "condvars", "sy-lost": "condvars", "sy-pc": "condvars", "sy-bb": "condvars", "sy-sem": "condvars"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
+<script>(function(){var M={"sy-cv": "condvars", "sy-lost": "condvars", "sy-pc": "condvars", "sy-bb": "condvars", "sy-sem": "semaphores"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
 <section class="chapter" id="ch9" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 9 · סנכרון · חלק 1 מתוך 2</div>
+  <div class="ch-num">פרק 9 · סנכרון · חלק 1 מתוך 3</div>
   <h1>מנעול קוראים-כותבים</h1>
   <p class="hook">מנעול רגיל מונע משני חוטים להיות יחד בקטע הקריטי. אבל קריאה לא משנה כלום, אז אפשר לתת לכמה קוראים להיכנס יחד. בעמוד הזה: ההבדל בין ממשק למימוש, ואיך בונים מנעול קוראים-כותבים.</p>
 </div>

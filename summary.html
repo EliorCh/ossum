@@ -380,6 +380,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
   <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -401,7 +402,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h3>7.4 · חישובי גדלים</h3><p style="margin:8px 0 0">טבלה לינארית:</p><span class="fline mathl">VPN bits = VA bits − offset bits</span><span class="fline mathl">linear table size = 2^(VPN bits) × PTE size</span><p style="margin:8px 0 0">טבלה היררכית:</p><span class="fline mathl">levels = ⌈ VPN bits / log₂ k ⌉</span>
 <h3>7.6 · מדיניות החלפת דפים</h3><p style="margin:8px 0 0">שיעור פגיעה:</p><span class="fline mathl">hit rate = hits / accesses</span></div></div>
 <h2 id="glossary">📚 מילון מונחים</h2>
-<div class="box def"><div class="box-title">131 מונחים, לפי סדר האלף-בית</div><div class="box-body"><dl class="defs">
+<div class="box def"><div class="box-title">139 מונחים, לפי סדר האלף-בית</div><div class="box-body"><dl class="defs">
 <dt><a href="sync.html">אובייקט סנכרון</a></dt><dd>אובייקט שקובע מי מחכה ומתי בין חוטים: מנעול, מנעול קוראים-כותבים, משתנה תנאי וסמפור.</dd>
 <dt><a href="scripts.html">ארגומנט</a></dt><dd>מילה שמועברת לסקריפט בשורת הפקודה. בתוך הסקריפט: <bdi dir="ltr">$1</bdi>, <bdi dir="ltr">$2</bdi> וכן הלאה, ו-<bdi dir="ltr">$#</bdi> הוא המספר שלהם.</dd>
 <dt><a href="signals.html">באפר</a></dt><dd>זיכרון שבו <bdi dir="ltr">printf</bdi> שומר טקסט לפני שהוא מדפיס אותו בפועל.</dd>
@@ -438,7 +439,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="condvars.html">משתנה תנאי (<bdi dir="ltr">CV</bdi>)</a></dt><dd>תור של חוטים שמחכים. הוא לא מגן על קטע קריטי, אלא קובע סדר בין פעולות.</dd>
 <dt><a href="fork.html">סטטוס יציאה</a></dt><dd>המידע על אופן הסיום של הילד, ש-<bdi dir="ltr">wait</bdi> יכולה למלא. קוראים אותו עם מאקרו כמו <bdi dir="ltr">WEXITSTATUS</bdi>.</dd>
 <dt><a href="zombies.html">סיגנל</a></dt><dd>הודעה קצרה שנשלחת לתהליך, מתהליך אחר או ממערכת ההפעלה.</dd>
-<dt><a href="condvars.html">סמפור</a></dt><dd>אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.</dd>
+<dt><a href="semaphores.html">סמפור</a></dt><dd>אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.</dd>
+<dt><a href="semaphores.html">סמפור בינארי</a></dt><dd>סמפור שמאותחל ל-1 ומשמש כמנעול.</dd>
 <dt><a href="workenv.html">סקריפט</a></dt><dd>קובץ עם רצף פקודות <bdi dir="ltr">shell</bdi>, שאפשר היה להקליד גם ידנית.</dd>
 <dt><a href="signals.html">עץ תהליכים</a></dt><dd>ציור שבו כל <bdi dir="ltr">fork</bdi> מפצל ענף לשניים: הורה (ערך החזרה גדול מ-0) וילד (ערך החזרה 0).</dd>
 <dt><a href="shell.html">פונקציית ספרייה</a></dt><dd>פונקציה שרצה בתוך התוכנית (<bdi dir="ltr">man 3</bdi>), ולפעמים קוראת בעצמה לקריאת מערכת.</dd>
@@ -450,6 +452,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="scripts.html">קוד יציאה</a></dt><dd>המספר שכל פקודה מחזירה: 0 אם הצליחה, וכל מספר אחר אם נכשלה.</dd>
 <dt><a href="scheduling.html">קוטע (<bdi dir="ltr">preemptive</bdi>)</a></dt><dd>מתזמן שיכול לעצור עבודה באמצע ולהריץ עבודה אחרת.</dd>
 <dt><a href="locks.html">קטע קריטי</a></dt><dd>קטע קוד שרץ בכמה חוטים, ניגש למשאב משותף, ולפחות אחד מהחוטים משנה את המשאב.</dd>
+<dt><a href="deadlock.html">קיפאון (<bdi dir="ltr">deadlock</bdi>)</a></dt><dd>מצב שבו המערכת לא מתקדמת, למרות שיש משאבים פנויים, כי חוטים מחכים זה לזה.</dd>
 <dt><a href="intro.html">קריאת מערכת</a></dt><dd>הדרך המבוקרת של תוכנית לבקש מהקרנל פעולה רגישה, כמו פתיחת קובץ. היא מתבצעת דרך <bdi dir="ltr">trap</bdi>.</dd>
 <dt><a href="intro.html">קרנל</a></dt><dd>החלק המרכזי של מערכת ההפעלה, שתמיד נמצא בזיכרון. הוא לא תוכנית שרצה, אלא קוד שמופעל בתגובה לאירועים.</dd>
 <dt><a href="background.html">רקע</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
@@ -460,6 +463,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="workenv.html">תיקיית העבודה</a></dt><dd>התיקייה שבה כל פקודה רצה, ושממנה מחושבים נתיבים יחסיים.</dd>
 <dt><a href="lockperf.html"><bdi dir="ltr">ALock</bdi></a></dt><dd>מנעול תור שבו כל חוט מחכה על תא משלו במערך, והמשחרר כותב רק לתא של החוט הבא.</dd>
 <dt><a href="tlb.html"><bdi dir="ltr">ASID</bdi></a></dt><dd>מזהה תהליך בכל שורה של ה-<bdi dir="ltr">TLB</bdi>, כדי שתרגום של תהליך אחד לא ישמש תהליך אחר.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Atomicity violation</bdi></a></dt><dd>קטע קוד שאמור לקרות כיחידה אחת, אבל האטומיות שלו לא נאכפת (או נאכפת לא נכון).</dd>
 <dt><a href="vmem.html"><bdi dir="ltr">Base and bounds</bdi></a></dt><dd>שני אוגרים ב-<bdi dir="ltr">MMU</bdi>: הכתובת הפיזית היא הכתובת הווירטואלית ועוד <bdi dir="ltr">base</bdi>, ובתנאי שהיא קטנה מ-<bdi dir="ltr">bounds</bdi>.</dd>
 <dt><a href="replace.html"><bdi dir="ltr">Belady's anomaly</bdi></a></dt><dd>מצב שבו יותר מסגרות נותנות פחות פגיעות. קורה ב-<bdi dir="ltr">FIFO</bdi>, ולא ב-<bdi dir="ltr">LRU</bdi> או ב-<bdi dir="ltr">OPT</bdi>.</dd>
 <dt><a href="lockperf.html"><bdi dir="ltr">Bus</bdi></a></dt><dd>הערוץ המשותף שמחבר את כל המעבדים לזיכרון. הוא מעביר הודעה אחת בכל רגע.</dd>
@@ -492,6 +496,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="vmsize.html"><bdi dir="ltr">k</bdi></a></dt><dd>מספר הרשומות שנכנסות בדף אחד של טבלה: גודל דף חלקי גודל <bdi dir="ltr">PTE</bdi>.</dd>
 <dt><a href="zombies.html"><bdi dir="ltr">kill</bdi></a></dt><dd>שולחת סיגנל לתהליך. השם מבלבל: היא לא בהכרח הורגת.</dd>
 <dt><a href="processes.html"><bdi dir="ltr">Limited Direct Execution</bdi></a></dt><dd>מריצים את התוכנית ישירות על המעבד, אבל עם הגבלות: פעולות רגישות רק דרך הקרנל, ושעון שמחזיר את השליטה למערכת ההפעלה.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Livelock</bdi></a></dt><dd>חוטים שרצים ומנסים שוב ושוב, בלי קיפאון, אבל אף אחד לא מתקדם.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Lock-free</bdi></a></dt><dd>מבנה נתונים מקבילי שבנוי בלי מנעולים, בעזרת פקודות חומרה אטומיות.</dd>
 <dt><a href="condvars.html"><bdi dir="ltr">Lost signal</bdi></a></dt><dd><bdi dir="ltr">signal</bdi> שנשלח כשאף חוט לא חיכה, ולכן החוט שבא אחריו מחכה לנצח.</dd>
 <dt><a href="replace.html"><bdi dir="ltr">LRU</bdi></a></dt><dd>מפנה את הדף שלא השתמשו בו הכי הרבה זמן.</dd>
 <dt><a href="redir.html"><bdi dir="ltr">lseek</bdi></a></dt><dd>מזיזה את המיקום הנוכחי בקובץ, שממנו הקריאה או הכתיבה הבאה תתחיל.</dd>
@@ -499,6 +505,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="vmem.html"><bdi dir="ltr">MMU</bdi></a></dt><dd>רכיב חומרה שמתרגם כל כתובת וירטואלית לכתובת פיזית.</dd>
 <dt><a href="redir.html"><bdi dir="ltr">open</bdi></a></dt><dd>פותחת קובץ ומחזירה את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</dd>
 <dt><a href="replace.html"><bdi dir="ltr">OPT</bdi></a></dt><dd>מפנה את הדף שישמש הכי מאוחר בעתיד. אופטימלי, אבל אי אפשר לממש כי לא יודעים את העתיד.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Order violation</bdi></a></dt><dd>שתי גישות לזיכרון שאמורות לקרות בסדר מסוים, אבל הסדר לא נאכף ויכול להתהפך.</dd>
 <dt><a href="vmsize.html"><bdi dir="ltr">PA bits</bdi></a></dt><dd>מספר הביטים בכתובת פיזית: לוג בבסיס 2 של גודל הזיכרון הפיזי.</dd>
 <dt><a href="swap.html"><bdi dir="ltr">Page fault</bdi></a></dt><dd>גישה לדף ששייך לתהליך אבל לא נמצא ב-<bdi dir="ltr">RAM</bdi>. זו לא שגיאה: מערכת ההפעלה מביאה את הדף ומנסה שוב.</dd>
 <dt><a href="processes.html"><bdi dir="ltr">PCB</bdi></a></dt><dd>הרשומה שמערכת ההפעלה מחזיקה לכל תהליך: מזהה, תהליך הורה, מצב, ואת האוגרים שנשמרים כשהתהליך מושהה.</dd>
@@ -511,6 +518,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="locks.html"><bdi dir="ltr">Race condition</bdi></a></dt><dd>מצב שבו נכונות התוצאה תלויה בתזמון, כלומר בסדר שבו המתזמן מריץ את החוטים.</dd>
 <dt><a href="scheduling.html"><bdi dir="ltr">Response time</bdi></a></dt><dd>הזמן מהגעת העבודה ועד הפעם הראשונה שהיא מקבלת מעבד.</dd>
 <dt><a href="vmem.html"><bdi dir="ltr">Segmentation</bdi></a></dt><dd>זוג <bdi dir="ltr">base</bdi> ו-<bdi dir="ltr">size</bdi> נפרד לכל סגמנט (קוד, ערימה, מחסנית), כך שהרווח ביניהם לא תופס זיכרון.</dd>
+<dt><a href="semaphores.html"><bdi dir="ltr">sem_post</bdi> (<bdi dir="ltr">V</bdi>, <bdi dir="ltr">up</bdi>)</a></dt><dd>מגדילה את הערך ב-1 ומעירה חוט אחד שמחכה.</dd>
+<dt><a href="semaphores.html"><bdi dir="ltr">sem_wait</bdi> (<bdi dir="ltr">P</bdi>, <bdi dir="ltr">down</bdi>)</a></dt><dd>מחכה עד שהערך חיובי, ואז מקטינה אותו ב-1.</dd>
 <dt><a href="signals.html"><bdi dir="ltr">setbuf(stdout, NULL)</bdi></a></dt><dd>מבטל את הבאפר, כך שכל הדפסה יוצאת מיד.</dd>
 <dt><a href="workenv.html"><bdi dir="ltr">Shell</bdi></a></dt><dd>התוכנית שרצה בתוך הטרמינל, קוראת את הפקודות ומריצה אותן. בקורס: <bdi dir="ltr">bash</bdi>.</dd>
 <dt><a href="shell.html"><bdi dir="ltr">Short-circuit</bdi></a></dt><dd><bdi dir="ltr">&&</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>

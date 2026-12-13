@@ -411,6 +411,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
   <a class="sec" href="#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -429,6 +430,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><a href="lockperf.html">8.5 · ביצועים: <bdi dir="ltr">cache, TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi></a></td><td>כתיבה לזיכרון משותף יקרה. <bdi dir="ltr">TTAS</bdi> מחכה בקריאה, ו-<bdi dir="ltr">ALock</bdi> נותן לכל חוט תא משלו.</td></tr>
 <tr><td><a href="sync.html">9.1 · מנעול קוראים-כותבים</a></td><td>כמה קוראים יחד או כותב אחד. הקורא הראשון נועל, האחרון משחרר, והכותבים עלולים לחכות לנצח.</td></tr>
 <tr><td><a href="condvars.html">9.2 · משתני תנאי ויצרן-צרכן</a></td><td><bdi dir="ltr">CV</bdi> קובע סדר: דגל תחת מנעול, <bdi dir="ltr">wait</bdi> בתוך <bdi dir="ltr">while</bdi>, ו-<bdi dir="ltr">CV</bdi> נפרד לכל תנאי.</td></tr>
+<tr><td><a href="semaphores.html">9.3 · סמפורים</a></td><td>ערך שלם עם <bdi dir="ltr">wait</bdi> ו-<bdi dir="ltr">post</bdi>. מאתחלים למספר המשאבים: 1 למנעול, 0 לסדר. ב-<bdi dir="ltr">bounded buffer</bdi> קודם <bdi dir="ltr">empty</bdi>/<bdi dir="ltr">full</bdi> ורק אז <bdi dir="ltr">mutex</bdi>.</td></tr>
+<tr><td><a href="deadlock.html">10 · באגים וקיפאון</a></td><td>רוב הבאגים: <bdi dir="ltr">atomicity</bdi> ו-<bdi dir="ltr">order violation</bdi>. קיפאון דורש ארבעה תנאים, ומספיק לשבור אחד, בדרך כלל בסדר קבוע של מנעולים.</td></tr>
 </table></div>
 <h2 id="rules">מה חייבים לזכור</h2>
 <div class="box summary"><div class="box-title">הכללים של היחידה</div><div class="box-body"><ul>
@@ -438,6 +441,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><bdi dir="ltr">TAS</bdi> ו-<bdi dir="ltr">CAS</bdi> לא הוגנים. <bdi dir="ltr">ticket lock</bdi> ו-<bdi dir="ltr">ALock</bdi> הוגנים.</li>
 <li>כתיבה לזיכרון משותף שולחת <bdi dir="ltr">invalidate</bdi>, ולכן <bdi dir="ltr">TAS</bdi> איטי ו-<bdi dir="ltr">TTAS</bdi> מחכה בקריאה.</li>
 <li>משתנה תנאי: דגל תחת אותו מנעול, <bdi dir="ltr">wait</bdi> בתוך <bdi dir="ltr">while</bdi>, ו-<bdi dir="ltr">CV</bdi> נפרד לכל תנאי.</li>
+<li>סמפור מאתחלים למספר המשאבים בהתחלה, ואף פעם לא נרדמים על סמפור כשמחזיקים במנעול.</li>
+<li>קיפאון דורש <bdi dir="ltr">circular wait</bdi>, <bdi dir="ltr">no preemption</bdi>, <bdi dir="ltr">hold-and-wait</bdi> ו-<bdi dir="ltr">mutual exclusion</bdi> יחד. מספיק לשבור אחד, למשל בסדר קבוע של מנעולים.</li>
 </ul></div></div>
 <h2 id="gloss">📚 מילון המושגים של היחידה</h2>
 <div class="box def"><div class="box-title">כל ההגדרות, לפי סדר הפרקים</div><div class="box-body"><dl class="defs">
@@ -478,7 +483,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="condvars.html"><bdi dir="ltr">signal(cv)</bdi></a></dt><dd>מעירה חוט אחד שמחכה בתור. אם אין אף אחד, הסיגנל הולך לאיבוד.</dd>
 <dt><a href="condvars.html"><bdi dir="ltr">Lost signal</bdi></a></dt><dd><bdi dir="ltr">signal</bdi> שנשלח כשאף חוט לא חיכה, ולכן החוט שבא אחריו מחכה לנצח.</dd>
 <dt><a href="condvars.html">יצרן-צרכן</a></dt><dd>בעיה שבה חוטים מייצרים פריטים וחוטים אחרים צורכים אותם. ב-<bdi dir="ltr">bounded buffer</bdi> גם המקום מוגבל.</dd>
-<dt><a href="condvars.html">סמפור</a></dt><dd>אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.</dd>
+<dt><a href="semaphores.html">סמפור</a></dt><dd>אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.</dd>
+<dt><a href="semaphores.html"><bdi dir="ltr">sem_wait</bdi> (<bdi dir="ltr">P</bdi>, <bdi dir="ltr">down</bdi>)</a></dt><dd>מחכה עד שהערך חיובי, ואז מקטינה אותו ב-1.</dd>
+<dt><a href="semaphores.html"><bdi dir="ltr">sem_post</bdi> (<bdi dir="ltr">V</bdi>, <bdi dir="ltr">up</bdi>)</a></dt><dd>מגדילה את הערך ב-1 ומעירה חוט אחד שמחכה.</dd>
+<dt><a href="semaphores.html">סמפור בינארי</a></dt><dd>סמפור שמאותחל ל-1 ומשמש כמנעול.</dd>
+<dt><a href="deadlock.html">קיפאון (<bdi dir="ltr">deadlock</bdi>)</a></dt><dd>מצב שבו המערכת לא מתקדמת, למרות שיש משאבים פנויים, כי חוטים מחכים זה לזה.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Atomicity violation</bdi></a></dt><dd>קטע קוד שאמור לקרות כיחידה אחת, אבל האטומיות שלו לא נאכפת (או נאכפת לא נכון).</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Order violation</bdi></a></dt><dd>שתי גישות לזיכרון שאמורות לקרות בסדר מסוים, אבל הסדר לא נאכף ויכול להתהפך.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Livelock</bdi></a></dt><dd>חוטים שרצים ומנסים שוב ושוב, בלי קיפאון, אבל אף אחד לא מתקדם.</dd>
+<dt><a href="deadlock.html"><bdi dir="ltr">Lock-free</bdi></a></dt><dd>מבנה נתונים מקבילי שבנוי בלי מנעולים, בעזרת פקודות חומרה אטומיות.</dd>
 </dl></div></div>
 </section>
 <nav class="pager" aria-label="מעבר בין נושאים">

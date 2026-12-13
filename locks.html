@@ -411,6 +411,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="atomic.html#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
   <a class="sec" href="lockperf.html#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -575,6 +576,20 @@ void unlock(int me) { flag[me] = 0; }</code></pre>
 <h3 id="th-sim">סימולטור: נסו לשבור את המנעול</h3>
 <p>בחרו מנעול, ולחצו על „צעד” של חוט A או של חוט B כדי לבצע את הפקודה הבאה שלו. כל צעד הוא פקודה אחת, ובין כל שני צעדים יכולה לקרות החלפת הקשר. נסו להביא את שני החוטים לקטע הקריטי, או את שניהם להמתנה נצחית. „הראו ריצה שמפילה” מריץ את הדוגמה מהטבלה.</p>
 <div class="lsim" id="lsim"></div>
+<div class="box exercise"><div class="box-title">שאלות ממבחנים שהמתרגל הביא למעבדה 7 (מנעולים)</div><div class="box-body">
+<p>לפי מצגת המעבדה. את כולן אפשר לפתור עם מה שבחלק הזה ובחלק הבא (פקודות אטומיות), וכולן נמצאות ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a> עם פתרון מלא:</p>
+<div class="tbl"><table>
+<tr><th>שאלה</th><th>על מה</th></tr>
+<tr><td>20SB שאלה 4</td><td>נכון או לא: מנעול מונע החלפת הקשר בקטע הקריטי.</td></tr>
+<tr><td>23BA שאלה 2</td><td>נכון או לא: מנעול הוגן מבטיח שכל חוט שמנסה לתפוס אותו יצליח בשלב מסוים.</td></tr>
+<tr><td>25AC</td><td>מה הקשר בין קיפאון להרעבה במנעול (אמריקאית).</td></tr>
+<tr><td>20SA שאלה 8</td><td>מנעול ל-2 חוטים עם <code>turn = i;</code> ואז <code>while (turn != i);</code>. האם הוא מקיים את שלוש התכונות?</td></tr>
+<tr><td>23SA שאלה 7</td><td>מנעול עם <code>flag</code> ו-<code>label</code>: להדגים שאין מניעה הדדית, ואחרי החלפת <code>&gt;</code> ב-<code>&gt;=</code> להוכיח שאין <bdi dir="ltr">deadlock freedom</bdi>.</td></tr>
+<tr><td>24SC שאלה 1</td><td>קידום אטומי בעזרת <bdi dir="ltr">TAS</bdi> בלולאה: האם המימוש תקין?</td></tr>
+<tr><td>24SB שאלה 1</td><td>מימוש <bdi dir="ltr">CAS</bdi> בעזרת <bdi dir="ltr">F&amp;A</bdi> ו-<bdi dir="ltr">ticket</bdi>: האם המימוש תקין?</td></tr>
+</table></div>
+<p>תרגול נוסף לפי המצגת: 20SB שאלה 8, ‏23SA שאלות 7.3 ו-7.4, ‏22AC שאלה 7, ‏24SA שאלה 1, ‏23BB שאלה 7.</p>
+</div></div>
 
 
 <div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>

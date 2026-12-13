@@ -404,13 +404,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#sy-lost" data-id="sy-lost">Lost signal</a>
   <a class="sec" href="#sy-pc" data-id="sy-pc">יצרן-צרכן: while ולא if</a>
   <a class="sec" href="#sy-bb" data-id="sy-bb">Bounded buffer</a>
-  <a class="sec" href="#sy-sem" data-id="sy-sem">פתיח לסמפור</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
 <section class="chapter" id="ch9" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 9 · סנכרון · חלק 2 מתוך 2</div>
+  <div class="ch-num">פרק 9 · סנכרון · חלק 2 מתוך 3</div>
   <h1>משתני תנאי ויצרן-צרכן</h1>
   <p class="hook">לפעמים צריך לקבוע סדר בין פעולות בחוטים שונים: הלקוח אוכל רק אחרי שהטבח סיים. בעמוד הזה: משתני תנאי, למה <bdi dir="ltr">signal</bdi> יכול ללכת לאיבוד, למה תמיד <bdi dir="ltr">while</bdi> ולא <bdi dir="ltr">if</bdi>, ו-<bdi dir="ltr">bounded buffer</bdi>.</p>
 </div>
@@ -514,8 +514,7 @@ void consume() {
 </div></div>
 <div class="box warn"><div class="box-title">כלל אצבע 2: לא לערבב תנאים שונים באותו <bdi dir="ltr">CV</bdi></div><div class="box-body"><p>„אם פשוט נשתמש בשני <bdi dir="ltr">condition</bdi> במקום אחד, זה יעבוד.” <bdi dir="ltr">CV</bdi> לכל תנאי: מי שמחכה למקום (<code>empty</code>), ומי שמחכה לארוחה (<code>full</code>).</p></div></div>
 
-<h2 id="sy-sem">פתיח לסמפור</h2>
-<div class="box theory"><div class="box-title">סמפור</div><div class="box-body"><p>סמפור הוא אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי. הוא כבר כולל בתוכו את המונה ואת לולאת ה-<code>while</code>. ההרצאה הבאה ממשיכה ממנו.</p></div></div>
+
 
 
 
@@ -526,12 +525,12 @@ void consume() {
 <li>ב-<bdi dir="ltr">bounded buffer</bdi> עם <bdi dir="ltr">CV</bdi> אחד, סיגנל יכול להעיר את החוט הלא נכון, וכולם נרדמים: קיפאון.</li>
 <li>התיקון: <bdi dir="ltr">CV</bdi> לכל תנאי. <bdi dir="ltr">empty</bdi> למי שמחכה למקום, ו-<bdi dir="ltr">full</bdi> למי שמחכה לפריט.</li>
 </ul></div></div>
-<div class="box theory"><div class="box-title">מה הלאה</div><div class="box-body"><p>בתרגול בשבוע הבא: מנעולים, עם „סגנון מאוד שונה של שאלות”, ומנעול קוראים-כותבים הוגן. שאלות ממבחנים על קוראים-כותבים (22BA שאלה 7, 24BB שאלה 7) ועל משתני תנאי יש ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a>.</p></div></div>
+<div class="box theory"><div class="box-title">מה הלאה</div><div class="box-body"><p>עם משתנה תנאי צריך שלושה דברים יחד: ה-<bdi dir="ltr">CV</bdi>, משתנה שזוכר את המצב, ומנעול. בחלק הבא, <a href="semaphores.html">סמפורים</a>, אובייקט אחד שמאחד את שלושתם. שאלות ממבחנים על קוראים-כותבים (22BA שאלה 7, 24BB שאלה 7) ועל משתני תנאי יש ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a>.</p></div></div>
 </section>
 
 <nav class="pager" aria-label="מעבר בין נושאים">
 <a class="prev" href="sync.html"><span class="dir">הנושא הקודם</span><span class="nm">9.1 · מנעול קוראים-כותבים</span></a>
-<a class="next" href="sum-concurrency.html"><span class="dir">הנושא הבא</span><span class="nm">📌 סיכום: מקביליות</span></a>
+<a class="next" href="semaphores.html"><span class="dir">הנושא הבא</span><span class="nm">9.3 · סמפורים</span></a>
 </nav>
 </main>
 </div>

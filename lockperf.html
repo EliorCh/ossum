@@ -411,6 +411,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="atomic.html#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
   <a class="sec" href="#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -442,6 +443,16 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p>כדי להבין את הגרף צריך להבין איך הזיכרון בנוי.</p>
 </div></div>
 
+<div class="box example"><div class="box-title">כמה עולה הגנה על המונה: הקבצים ממעבדה 7</div><div class="box-body">
+<p>במודל יש שלושה קבצים של אותה תוכנית: שני חוטים, וכל אחד מגדיל מונה משותף 10,000,000 פעמים. ההבדל הוא רק איך מגדילים. הרצתי כל אחד שלוש פעמים, על מחשב עם 2 ליבות:</p>
+<div class="tbl"><table>
+<tr><th>קובץ</th><th>איך מגדילים</th><th class="num">counter בסוף</th><th class="num">זמן</th></tr>
+<tr><td class="mono">pthread3.c</td><td><code>counter = counter + 1</code>, בלי הגנה</td><td class="num mono">15.9–17.6 מיליון</td><td class="num mono">0.06 s</td></tr>
+<tr><td class="mono">atomic.c</td><td><code>__atomic_fetch_add</code>, כלומר <bdi dir="ltr">F&amp;A</bdi></td><td class="num mono">20,000,000</td><td class="num mono">0.50–0.59 s</td></tr>
+<tr><td class="mono">mutex.c</td><td><code>pthread_mutex_lock</code> ו-<code>unlock</code> סביב כל קידום</td><td class="num mono">20,000,000</td><td class="num mono">1.57–1.62 s</td></tr>
+</table></div>
+<p>בלי הגנה התוכנית מהירה ושגויה. פקודה אטומית נותנת תוצאה נכונה, אבל איטית בערך פי 9. מנעול איטי עוד פי 3 בערך, כי כל קידום הוא קטע קריטי שלם. זה מה שהניסוי מההרצאה מודד, וזו הסיבה שהקומפיילר לא הופך כל <code>counter++</code> לפקודה אטומית.</p>
+</div></div>
 <h3 id="th-cache">איך נראה הזיכרון: <bdi dir="ltr">cache</bdi>, <bdi dir="ltr">bus</bdi> ו-<bdi dir="ltr">invalidate</bdi></h3>
 <figure>
 <svg viewBox="0 0 620 210" width="620" role="img" aria-label="שלושה מעבדים עם cache פרטי, bus משותף וזיכרון">
