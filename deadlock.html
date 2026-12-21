@@ -402,8 +402,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#dl-phil" data-id="dl-phil">הפילוסופים הסועדים</a>
   <a class="sec" href="#dl-bugs" data-id="dl-bugs">באגים שהם לא קיפאון</a>
   <a class="sec" href="#dl-cond" data-id="dl-cond">ארבעת התנאים לקיפאון</a>
+  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -420,7 +422,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><bdi dir="ltr">Livelock</bdi></dt><dd>חוטים שרצים ומנסים שוב ושוב, בלי קיפאון, אבל אף אחד לא מתקדם.</dd>
 <dt><bdi dir="ltr">Lock-free</bdi></dt><dd>מבנה נתונים מקבילי שבנוי בלי מנעולים, בעזרת פקודות חומרה אטומיות.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת Synchronization</summary><p>התוכן בעמוד לפי החלק האחרון של מצגת <bdi dir="ltr">Synchronization</bdi> (הפילוסופים הסועדים, באגים במקביליות וקיפאון). בהרצאה 9 המרצה הבטיח „שיעור שלם על קיפאון”. שאלה ממבחן על קיפאון עם סמפורים: 23AA (צריכה מכמה מחסנים בבת אחת).</p></details>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 12 ומעבדה 9</summary><p>התוכן בעמוד לפי החלק האחרון של מצגת <bdi dir="ltr">Synchronization</bdi> (הפילוסופים הסועדים, באגים במקביליות וקיפאון). בהרצאה 9 המרצה הבטיח „שיעור שלם על קיפאון”. שאלה ממבחן על קיפאון עם סמפורים: 23AA (צריכה מכמה מחסנים בבת אחת).</p><p>מהרצאה 12 (10.12): ארבעת התנאים, „רק כשכל הארבעה מתקיימים יכול להיות קיפאון”. מספיק לדאוג שאחד מהם לא יתקיים. ממעבדה 9 (18.12): „אל תנסו להריץ עד שיקרה קיפאון, אלא הפוך”: מניחים שכולם חסומים ושואלים מה גרם לזה. ועל 23AA שאלה 7.3: „מי שעושה את הרעיון נכון עושה 90 אחוז מהעסק” (בדרך של <bdi dir="ltr">no preemption</bdi> עם <code>sem_trywait</code>, או עם מנעול <code>master</code>). הכל מרוכז ב<a href="quiz2.html">לקראת בוחן 2</a>.</p></details>
 
 <h2 id="dl-phil">הפילוסופים הסועדים</h2>
 <p>חמישה פילוסופים יושבים סביב שולחן, ובין כל שניים יש מזלג אחד. כל פילוסוף חושב ואוכל, וכדי לאכול הוא צריך את שני המזלגות שלידו, משמאל ומימין. סמפור בינארי לכל מזלג:</p>

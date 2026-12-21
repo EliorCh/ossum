@@ -402,8 +402,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#sy-sembb" data-id="sy-sembb">Bounded buffer עם סמפורים</a>
   <a class="sec" href="#sy-posix" data-id="sy-posix">הגרסאות ב-POSIX</a>
   <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -419,7 +421,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><bdi dir="ltr">sem_post</bdi> (<bdi dir="ltr">V</bdi>, <bdi dir="ltr">up</bdi>)</dt><dd>מגדילה את הערך ב-1 ומעירה חוט אחד שמחכה.</dd>
 <dt>סמפור בינארי</dt><dd>סמפור שמאותחל ל-1 ומשמש כמנעול.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת Synchronization ומעבדה 8</summary><p>הסמפור הוא „האובייקט האחרון שנלמד” באובייקטי הסנכרון (הרצאה 11). התוכן בעמוד לפי שקפי הסמפור במצגת <bdi dir="ltr">Synchronization</bdi> ולפי מצגת מעבדה 8 (אובייקטי סנכרון ב-<bdi dir="ltr">POSIX</bdi>). שאלות ממבחנים עם סמפורים: 24AC, 23AA, 23AC, 22BA שאלה 7.</p></details>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 12 ומעבדות 8–9</summary><p>הסמפור הוא „האובייקט האחרון שנלמד” באובייקטי הסנכרון (הרצאה 11). התוכן בעמוד לפי שקפי הסמפור במצגת <bdi dir="ltr">Synchronization</bdi> ולפי מצגת מעבדה 8 (אובייקטי סנכרון ב-<bdi dir="ltr">POSIX</bdi>). שאלות ממבחנים עם סמפורים: 24AC, 23AA, 23AC, 22BA שאלה 7.</p><p>מהרצאה 12 (10.12): חוק האתחול, „ערך האתחול הוא כמה משאבים זמינים בהתחלה”. סמפור שמאותחל ל-0 מזכיר משתנה תנאי, אבל לסמפור יש זיכרון, ולכן בדוגמת הטבח והלקוח הוא עובד בלי משתנה עזר. בלי <code>mutex</code> ביצרן-צרכן, שני טבחים כותבים לאותו תא.</p><p>ממעבדה 8 (18.12): „כל הקריאות האלה מחזירות ערך שצריך לבדוק”, חוץ מ-<code>destroy</code>. הפרמטר השני של <code>sem_init</code>: ‏0 אומר שהסמפור לא משותף בין תהליכים. ערך אחר אומר שהוא נשמר בזיכרון של הקרנל ומשותף גם אחרי <code>fork</code>. ממעבדה 9: אי אפשר לממש משתנה תנאי עם סמפורים, אבל בכיוון ההפוך אפשר (<a href="#sy-posix">zem</a>). סמפורים יופיעו בבוחן 2: <a href="quiz2.html">לקראת בוחן 2</a>.</p></details>
 
 <h2 id="sy-sem">איך סמפור עובד</h2>
 <div class="box formula"><div class="box-title">ההגדרה (מהמצגת)</div><div class="box-body">

@@ -405,8 +405,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#sy-pc" data-id="sy-pc">יצרן-צרכן: while ולא if</a>
   <a class="sec" href="#sy-bb" data-id="sy-bb">Bounded buffer</a>
   <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -424,7 +426,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt>יצרן-צרכן</dt><dd>בעיה שבה חוטים מייצרים פריטים וחוטים אחרים צורכים אותם. ב-<bdi dir="ltr">bounded buffer</bdi> גם המקום מוגבל.</dd>
 <dt>סמפור</dt><dd>אובייקט כללי עם שתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 11</summary><p>הדוגמה של הלקוח והטבח היא מהרצאה 11. „שלחנו סיגנל שלא הגיע לאף אחד.” על הפתרון עם שני משתני תנאי המרצה אמר: „אם פשוט נשתמש בשני condition במקום אחד, זה יעבוד.”</p></details>
+<details class="ctx"><summary>📅 מהקורס: הרצאה 11 ומעבדה 8</summary><p>הדוגמה של הלקוח והטבח היא מהרצאה 11. „שלחנו סיגנל שלא הגיע לאף אחד.” על הפתרון עם שני משתני תנאי המרצה אמר: „אם פשוט נשתמש בשני condition במקום אחד, זה יעבוד.”</p><p>ממעבדה 8 (18.12): חוט שהתעורר לא בהכרח ממשיך מיד, ולא בהכרח הבא בתור. הוא צריך לתפוס שוב את המנעול. גם אחרי <code>broadcast</code> כולם מתחרים על המנעול. ב-<bdi dir="ltr">Linux</bdi> יש גם <code>pthread_cond_timedwait</code>, שמתעורר אחרי זמן קצוב, וזו דרך נוספת להתגבר על <bdi dir="ltr">lost signal</bdi>. משתנה תנאי יופיע בבוחן 2: <a href="quiz2.html">לקראת בוחן 2</a>.</p></details>
 <h2 id="sy-cv">משתני תנאי (<bdi dir="ltr">condition variables</bdi>)</h2>
 <div class="box theory"><div class="box-title">לא קטע קריטי, אלא סדר</div><div class="box-body">
 <p>משתנה תנאי (<bdi dir="ltr">CV</bdi>) לא נועד להגן על קטע קריטי. הוא נועד לקבוע <strong>סדר</strong> בין פעולות בחוטים שונים: „הלקוח אוכל רק אחרי שהטבח בישל”. <code>pthread_join</code> הוא מקרה פרטי: „סוג בסיסי של <bdi dir="ltr">condition variable</bdi> כבר למדנו.” משתני תנאי עובדים רק בין חוטים של אותו תהליך.</p>

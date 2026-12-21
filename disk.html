@@ -417,6 +417,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="ch" href="threads.html">8 · מקביליות</a>
   <a class="ch" href="sync.html">9 · סנכרון</a>
   <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch here" href="disk.html" aria-current="page">11 · קלט/פלט ודיסקים</a>
   <a class="sec" href="#dk-iface" data-id="dk-iface">הממשק: סקטורים</a>
   <a class="sec" href="#dk-geo" data-id="dk-geo">המבנה הפיזי</a>
@@ -424,6 +425,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="sec" href="#dk-better" data-id="dk-better">שיפורים: skew, אזורים, cache</a>
   <a class="sec" href="#dk-sched" data-id="dk-sched">תזמון דיסק</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -441,7 +443,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt>השהיית סיבוב</dt><dd>ההמתנה עד שהסקטור המבוקש מסתובב אל מתחת לראש.</dd>
 <dt><bdi dir="ltr">Torn write</bdi></dt><dd>כתיבה גדולה שרק חלק ממנה הושלם, למשל בגלל הפסקת חשמל.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת I/O Devices</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">I/O Devices</bdi> (שקפים 18–42), בלי תמלול של ההרצאה. שאלות ממבחנים על ביצועי דיסק ותזמון דיסק יש באתר התרגול (למשל 23AA שאלה 8).</p></details>
+<details class="ctx"><summary>📅 מהקורס: מצגת I/O Devices והרצאה 13</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">I/O Devices</bdi> (שקפים 18–42). הרצאה 13 (17.12) הגיעה עד חישובי הזמן והקצב, וממשיכה משם בשבוע הבא. הדגשים של המרצה בתיבה „איך המרצה מחשב” בהמשך. שאלות ממבחנים על ביצועי דיסק ותזמון דיסק יש באתר התרגול (למשל 23AA שאלה 8).</p></details>
 
 <h2 id="dk-iface">הממשק: מערך של סקטורים</h2>
 <div class="box theory"><div class="box-title">מה מערכת ההפעלה רואה</div><div class="box-body"><ul>
@@ -478,6 +480,19 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">average rotation = 8.3 / 2 = 4.15 ms</span>
 <p>וההעברה של 512 בתים, ב-100 <bdi dir="ltr">MB/s</bdi>:</p>
 <span class="fline">512 B · (1 s / 100 MB) = 5 µs</span>
+</div></div>
+
+<div class="box warn"><div class="box-title">איך המרצה מחשב (הרצאה 13)</div><div class="box-body"><ul>
+<li><strong>זמן או מהירות?</strong> „הצעד הראשון וכנראה החשוב ביותר.” קצב (<bdi dir="ltr">MB/s</bdi>) הוא כמות חלקי זמן, כמו קמ״ש. אם מחפשים זמן, הופכים אותו: זמן חלקי כמות.</li>
+<li><strong>המרת יחידות: „תמיד מכפילים ב-1”.</strong> כופלים בשברים ששווים 1, כמו 1000ms חלקי 1s, או 1MB חלקי 1024KB, עד שהיחידות שלא רוצים מצטמצמות.</li>
+<li><strong>בבחינה יש מחשבון,</strong> אבל אם השאלה היא רק „מה המהירות”, שבר שלא חושב עד הסוף הוא „תשובה לגיטימית. לא מבחן בחשבון.”</li>
+<li><strong>רק ראש אחד פעיל בכל רגע,</strong> „משהו חשוב מאוד שתמיד מתבלבלים עליו”, וכל הראשים זזים יחד על אותו מוט.</li>
+<li><strong>סקטור מול בלוק:</strong> הדיסק עובד בסקטורים (לרוב 512 בתים). מערכת ההפעלה מקבצת אותם לבלוק של 4K, באותו גודל כמו דף ומסגרת. „כל פעם שכתבתם ביט אחד לקובץ, בפועל כתבתם 4K.”</li>
+</ul>
+<p>הדוגמה מההרצאה: גישה אקראית לוקחת בין 8 ל-14 מילישניות. נניח 10ms, וקראנו סקטור אחד של 512 בתים. הקצב בפועל:</p>
+<span class="fline">R = 512 B / 10 ms</span>
+<span class="fline">R = (512 · 1000) / (10 · 1024 · 1024) MB/s ≈ 0.049 MB/s</span>
+<p>פחות מ-1 <bdi dir="ltr">MB/s</bdi>, מול 100 <bdi dir="ltr">MB/s</bdi> „על הנייר”. כמו רכבת שנוסעת 200 קמ״ש, אבל עוצרת בכל תחנה.</p>
 </div></div>
 
 <div class="box example"><div class="box-title">הדוגמה מהמצגת: גישה אקראית מול רציפה</div><div class="box-body">
