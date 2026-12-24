@@ -451,7 +451,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>לכל חוט:</strong> רגיסטרים, מחסנית ומזהה. <strong>משותף:</strong> קוד, משתנים גלובליים, <bdi dir="ltr">heap</bdi>, קבצים פתוחים. חוט יכול לגשת למחסנית של חוט אחר, אם הוא יודע את הכתובת.</li>
 <li><code>return</code> מ-<code>main</code> או <code>exit</code> מכל חוט מסיימים את כל התהליך. <code>pthread_exit</code> בחוט הראשי מסיים רק אותו.</li>
 <li><code>join</code>: לחוט מסוים, פעם אחת, מכל חוט באותו תהליך. <code>fork</code> משכפל רק את החוט הקורא.</li>
-<li>פונקציות <code>pthread</code> ו-<code>sem</code> מחזירות 0 בהצלחה ואת קוד השגיאה בכישלון: בודקים תמיד, ומדפיסים עם <code>strerror</code>.</li>
+<li>כל הפונקציות מחזירות 0 בהצלחה, ובודקים תמיד. בכישלון, פונקציות <code>pthread</code> מחזירות את קוד השגיאה עצמו (מדפיסים עם <code>strerror</code>), ופונקציות <code>sem</code> מחזירות 1− ומעדכנות את <code>errno</code> (מדפיסים עם <code>perror</code>).</li>
 </ul></div></div>
 <div class="box formula"><div class="box-title">מנעולים</div><div class="box-body">
 <div class="tbl"><table>
