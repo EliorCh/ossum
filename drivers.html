@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}img{max-width:100%}
+/* ---- chapters 11-12 widgets ---- */
+.ds-in{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0}
+.ds-in label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.ds-in input{font:inherit;font-size:15px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);min-width:90px}
+.ds-in input[type=text]{min-width:260px}
+.ds-alg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.dsched,.rcalc,.icalc{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);margin:10px 0 18px}
+table.raid{direction:ltr}
+table.raid td,table.raid th{text-align:center;font-family:var(--f-mono)}
+table.raid td.par{background:color-mix(in srgb,var(--warn) 16%,var(--surface));font-weight:700}
+table.raid td.hit{outline:2.5px solid var(--ink);outline-offset:-2.5px;font-weight:800}
+.vs-map{direction:ltr;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;max-width:640px;margin:8px 0}
+.vs-map .vb{display:flex;align-items:center;justify-content:center;height:30px;border-radius:4px;font-family:var(--f-mono);font-weight:700;font-size:13px;border:1px solid var(--line)}
+.vs-map .s{background:color-mix(in srgb,var(--warn) 22%,var(--surface))}
+.vs-map .b{background:var(--exercise-bg)}
+.vs-map .i{background:var(--theory-bg)}
+.vs-map .d{background:var(--example-bg)}
+</style>
+<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+</head>
+<body>
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>מנהלי התקן · מערכות הפעלה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --sunk:#eceff3; --fg:#1b2430; --muted:#5b6676; --line:#d6dbe2;
+  --ink:#1d5f8f;           /* course blue, from the slides */
+  --amber:#b86a00;         /* highlight / keypoint */
+  --theory:#1d5f8f; --theory-bg:#e8f1f8;
+  --formula:#6b3fa0; --formula-bg:#f1ebf8;
+  --example:#1f7a4d; --example-bg:#e7f4ed;
+  --warn:#b3261e; --warn-bg:#fbebea;
+  --exercise:#8a5a00; --exercise-bg:#fbf2df;
+  --summary:#3c4757; --summary-bg:#eef0f3;
+  --code-bg:#f2f4f7; --code-fg:#1b2430;
+  --hl-kw:#a4237a; --hl-str:#1f7a4d; --hl-num:#b86a00; --hl-com:#7a8494; --hl-fn:#1d5f8f; --hl-type:#6b3fa0;
+  --f-display:"Secular One","IBM Plex Sans Hebrew",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Hebrew",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#171e27; --sunk:#1f2833; --fg:#e3e8ef; --muted:#9aa5b4; --line:#2c3744;
+  --ink:#6db3e6; --amber:#f0a83c;
+  --theory:#6db3e6; --theory-bg:#16283a; --formula:#b892ea; --formula-bg:#241b36;
+  --example:#5ccb93; --example-bg:#13291f; --warn:#f08079; --warn-bg:#331816;
+  --exercise:#e8b04f; --exercise-bg:#2e2412; --summary:#b6c0cd; --summary-bg:#1e2630;
+  --code-bg:#0d1218; --code-fg:#dde3ea;
+  --hl-kw:#e48ac6; --hl-str:#7fd6a6; --hl-num:#f0b45c; --hl-com:#7d8898; --hl-fn:#7cc0ef; --hl-type:#c3a3f0;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#11161d; --surface:#171e27; --sunk:#1f2833; --fg:#e3e8ef; --muted:#9aa5b4; --line:#2c3744;
+  --ink:#6db3e6; --amber:#f0a83c;
+  --theory:#6db3e6; --theory-bg:#16283a; --formula:#b892ea; --formula-bg:#241b36;
+  --example:#5ccb93; --example-bg:#13291f; --warn:#f08079; --warn-bg:#331816;
+  --exercise:#e8b04f; --exercise-bg:#2e2412; --summary:#b6c0cd; --summary-bg:#1e2630;
+  --code-bg:#0d1218; --code-fg:#dde3ea;
+  --hl-kw:#e48ac6; --hl-str:#7fd6a6; --hl-num:#f0b45c; --hl-com:#7d8898; --hl-fn:#7cc0ef; --hl-type:#c3a3f0;
+  color-scheme:dark }
+
+*{box-sizing:border-box}
+body{direction:rtl;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16.5px;line-height:1.75;margin:0}
+.wrap{display:flex;gap:32px;max-width:1240px;margin:0 auto;padding-block:24px 80px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.side{flex:0 0 250px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:flex-start;
+  max-height:calc(100vh - 32px);overflow-y:auto;font-size:14.5px;padding-inline-end:8px}
+nav.side .brand{font-family:var(--f-display);font-size:22px;color:var(--ink);line-height:1.3;margin-bottom:4px}
+nav.side .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+nav.side a{display:block;color:var(--fg);text-decoration:none;padding:3px 10px;border-inline-start:2px solid transparent}
+nav.side a:hover{color:var(--ink)}
+nav.side a.ch{font-weight:700;margin-top:14px}
+nav.side a.xlink{margin:26px 0 8px;border:1.5px solid var(--theory);border-radius:8px;padding:6px 10px;color:var(--theory);font-weight:600}
+nav.side a.sec{color:var(--muted);font-size:13.5px}
+nav.side a.active{border-inline-start-color:var(--ink);color:var(--ink)}
+main{flex:1;min-width:0;max-width:820px}
+main p, main li, .box-body p, .box-body li{direction:rtl;unicode-bidi:isolate;text-align:right}
+main strong, .box-body strong{margin-inline-end:.15em}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;text-wrap:balance;line-height:1.3}
+.chapter{margin-top:56px;padding-top:8px}
+.chapter:first-of-type{margin-top:8px}
+.ch-head{border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:8px}
+.ch-num{font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+h1{font-size:34px;margin:4px 0 6px;color:var(--fg)}
+.hook{color:var(--muted);margin:0}
+h2{font-size:24px;margin:40px 0 10px;color:var(--ink)}
+h3{font-size:19px;margin:26px 0 6px}
+.t,.ltr{direction:ltr;unicode-bidi:isolate}
+code{direction:ltr;unicode-bidi:isolate}
+main :not(pre) > code{white-space:nowrap}
+svg{direction:ltr}
+code,.t{font-family:var(--f-mono);font-size:.9em}
+p code, li code, td code, .box-body code{background:var(--sunk);padding:1px 5px;border-radius:4px;direction:ltr;unicode-bidi:isolate}
+pre{direction:ltr;text-align:left;background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  border-radius:8px;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:14px;line-height:1.6;margin:12px 0}
+main pre code, .box-body pre code{background:none;padding:0;font-size:inherit;border-radius:0}
+.hljs-keyword,.hljs-built_in{color:var(--hl-kw)} .hljs-string{color:var(--hl-str)} .hljs-number,.hljs-literal{color:var(--hl-num)}
+.hljs-comment{color:var(--hl-com);font-style:italic} .hljs-title,.hljs-function .hljs-title{color:var(--hl-fn)} .hljs-type,.hljs-meta{color:var(--hl-type)}
+.hljs-variable,.hljs-params{color:inherit}
+
+/* boxes */
+.box{border:1px solid var(--line);border-inline-start:4px solid var(--c);background:var(--cb);border-radius:6px;padding:12px 16px;margin:16px 0}
+.box-title{font-weight:700;color:var(--c);font-size:14px;letter-spacing:.02em;margin-bottom:4px}
+.box-body > :first-child{margin-top:0} .box-body > :last-child{margin-bottom:0}
+.theory{--c:var(--theory);--cb:var(--theory-bg)} .formula{--c:var(--formula);--cb:var(--formula-bg)}
+.example{--c:var(--example);--cb:var(--example-bg)} .warn{--c:var(--warn);--cb:var(--warn-bg)}
+.exercise{--c:var(--exercise);--cb:var(--exercise-bg)} .summary{--c:var(--summary);--cb:var(--summary-bg)}
+.keypoint{background:linear-gradient(transparent 60%, color-mix(in srgb,var(--amber) 28%, transparent) 60%);font-weight:500}
+.fline{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:var(--f-mono);font-size:15px;margin:8px 0;padding:6px;background:var(--surface);border-radius:4px}
+
+/* function cards */
+.fn{border:1px solid var(--line);background:var(--surface);border-radius:8px;margin:14px 0;overflow:hidden}
+.fn-sig{direction:ltr;text-align:left;font-family:var(--f-mono);font-size:14.5px;background:var(--sunk);padding:8px 14px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.fn-body{padding:10px 14px}
+.fn-body dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.fn-body dt{color:var(--muted);font-size:14px;font-weight:700}
+.fn-body dd{margin:0;min-width:0}
+
+/* tables */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:right;vertical-align:top}
+th{background:var(--sunk);font-weight:700}
+td.mono,td.num{direction:ltr;unicode-bidi:isolate;text-align:center;font-family:var(--f-mono);font-size:14px;font-variant-numeric:tabular-nums}
+
+/* figures */
+figure{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto}
+figure svg{display:block;margin:0 auto;max-width:100%}
+figcaption{color:var(--muted);font-size:14px;text-align:center;margin-top:6px}
+svg text{font-family:var(--f-body)}
+svg .mono{font-family:var(--f-mono)}
+
+/* reveal */
+details.sol{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.sol summary{cursor:pointer;color:var(--exercise);font-weight:700;list-style:none}
+details.sol summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.sol[open] summary::before{transform:rotate(-90deg)}
+details.sol summary:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* simulator */
+.sim{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin:18px 0}
+.sim-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.sim label{font-size:14px;color:var(--muted)}
+.sim select,.sim input,.sim button{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.sim input[type=number]{width:64px;direction:ltr}
+.sim button{cursor:pointer;background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sim button.ghost{background:transparent;color:var(--ink)}
+.jobs{display:flex;flex-wrap:wrap;gap:8px}
+.job{display:flex;gap:6px;align-items:center;background:var(--sunk);padding:4px 8px;border-radius:6px;font-family:var(--f-mono);font-size:13px}
+.gantt{overflow-x:auto}
+.legend{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sim .chip{font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer}
+
+
+/* dry-run tracer */
+.trace{border:1px solid var(--line);background:var(--surface);border-radius:10px;margin:18px 0;overflow:hidden}
+.trace:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tr-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.tr-title{font-family:var(--f-display);color:var(--ink);font-size:17px}
+.tr-vars{display:flex;flex-wrap:wrap;gap:6px}
+.trace .chip{font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:3px 10px;cursor:pointer;font-family:var(--f-body)}
+.trace .chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tr-body{display:flex;flex-direction:column}
+.tr-vis{min-width:0}
+.tr-note{padding:12px 14px;background:var(--theory-bg);border-top:1px solid var(--line);direction:rtl;unicode-bidi:isolate;text-align:right;line-height:1.7}
+.tr-grid{display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px}
+.tr-code{flex:1 1 330px;min-width:0}
+.tr-side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tr-pre{margin:0;padding:8px 0;font-size:13.5px;overflow-x:auto}
+.tr-pre > code{display:block;min-width:max-content}
+.tr-ln{display:flex;gap:10px;align-items:center;padding:1px 10px;min-height:1.7em}
+.tr-ln.act{background:color-mix(in srgb,var(--amber) 18%,transparent)}
+.tr-num{color:var(--muted);min-width:1.6em;text-align:right;user-select:none}
+.tr-src{flex:1;white-space:pre}
+.tr-mk{display:flex;gap:4px}
+.tr-pid{font-size:11px;font-weight:600;border:1.5px solid var(--pc);color:var(--pc);border-radius:999px;padding:0 6px;line-height:1.5;background:var(--surface)}
+.tr-pid.on{background:var(--pc);color:var(--surface)}
+.tr-table{font-size:13.5px}
+.tr-table th,.tr-table td{padding:4px 8px}
+.tr-table tr.act td{background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.tr-table tr.st-reaped td{color:var(--muted);text-decoration:line-through}
+.tr-table tr.st-zombie .tr-st{color:var(--warn);font-weight:700}
+.tr-table tr.st-blocked .tr-st{color:var(--exercise);font-weight:700}
+.tr-table tr.st-running .tr-st,.tr-table tr.st-kernel .tr-st{color:var(--example);font-weight:700}
+.tr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-inline-end:6px;vertical-align:middle}
+.tr-buf{white-space:pre-wrap;font-size:12.5px;min-width:11em}
+.tr-table td.num{white-space:nowrap}
+.tr-tree{overflow-x:auto}
+.tr-tree svg{display:block;margin:0 auto}
+.tr-outwrap{padding:0 14px 10px}
+.tr-label{font-size:13px;color:var(--muted);margin-bottom:4px}
+.tr-out{margin:0;min-height:2.4em;white-space:pre-wrap}
+.tr-o{color:var(--pc);font-weight:600}
+.tr-o.new{background:color-mix(in srgb,var(--pc) 16%,transparent)}
+.tr-empty{color:var(--muted);font-family:var(--f-body);direction:rtl;unicode-bidi:isolate}
+.tr-ctrl{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--sunk)}
+.tr-ctrl button{font:inherit;font-size:14px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
+.tr-ctrl button.ghost{background:transparent;color:var(--ink)}
+.tr-ctrl button:disabled{opacity:.4;cursor:default}
+.tr-count{font-size:13px;color:var(--muted);margin-inline-start:auto}
+
+@media (max-width:860px){
+  .wrap{flex-direction:column;gap:8px}
+  nav.side{position:static;max-height:none;flex:none;border-bottom:1px solid var(--line);padding-bottom:12px}
+  nav.side a.sec{display:none}
+  h1{font-size:28px}
+}
+
+/* ---- wide screens: the page widens, prose keeps its reading width, dry runs sit side by side ---- */
+@media (min-width:1400px){
+  .wrap{max-width:1700px}
+  main{max-width:none}
+  main > section > *, main .box, main details > *{max-width:820px}
+  main > section > .trace, main .box:has(.trace), main details:has(.trace) > *, main .box .trace, main > section > .sim{max-width:none}
+  main .box:has(.trace) > .box-body > :not(details):not(.trace){max-width:788px}
+  .tr-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);grid-template-areas:"vis note";align-items:stretch}
+  .tr-vis{grid-area:vis}
+  .tr-note{grid-area:note;border-top:none;border-inline-start:1px solid var(--line);font-size:16px}
+}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+nav.side a.brand{display:block;font-family:var(--f-display);font-size:22px;color:var(--ink);line-height:1.3;margin-bottom:4px;padding:0;border:0;text-decoration:none}
+nav.side a.ch.here{color:var(--ink);border-inline-start-color:var(--ink)}
+.pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:56px;padding-top:18px;border-top:2px solid var(--line)}
+.pager a{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 16px}
+.pager a:hover{border-color:var(--ink)}
+.pager a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pager .dir{font-size:13px;color:var(--muted)}
+.pager .nm{font-family:var(--f-display);font-size:19px;color:var(--ink)}
+.pager a.next{text-align:left}
+a.drill{display:flex;flex-direction:column;gap:2px;margin-top:48px;text-decoration:none;border:1.5px solid var(--theory);background:var(--theory-bg);border-radius:10px;padding:14px 18px}
+a.drill .dir{font-size:13px;color:var(--muted)}
+a.drill .nm{font-family:var(--f-display);font-size:19px;color:var(--theory)}
+a.drill:hover{filter:brightness(.97)}
+a.drill+.pager{margin-top:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+@media (min-width:1100px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.card{grid-column:span 2}.card:nth-child(4){grid-column:2 / span 2}}
+main bdi, .tr-note bdi{white-space:nowrap}
+.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card:hover{border-color:var(--ink)}
+.card:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.card .num{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.card h2{margin:0;font-size:22px;color:var(--ink)}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card ul{margin:4px 0 0;padding-inline-start:18px;font-size:14px;color:var(--fg)}
+.card .tag{font-size:12.5px;color:var(--exercise);font-weight:700;margin-top:auto;padding-top:6px}
+.hero{padding:8px 0 4px;border-bottom:2px solid var(--line)}
+.hero h1{font-size:38px;margin:4px 0 8px}
+</style>
+
+
+<style id="theme2">
+/* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
+:root{
+  --bg:#fbf9f3; --surface:#fffefa; --sunk:#f3f0e8; --fg:#1c1917; --muted:#6f6863; --line:#e7e5e0;
+  --ink:#4338ca; --amber:#b45309;
+  --theory:#1d4ed8; --theory-bg:#eff6ff; --theory-edge:#bfdbfe;
+  --formula:#6d28d9; --formula-bg:#f5f3ff; --formula-edge:#ddd6fe;
+  --example:#047857; --example-bg:#ecfdf5; --example-edge:#a7f3d0;
+  --warn:#be123c; --warn-bg:#fff1f2; --warn-edge:#fecdd3;
+  --exercise:#b45309; --exercise-bg:#fef9e7; --exercise-edge:#fcd34d;
+  --summary:#334155; --summary-bg:#f1f5f9; --summary-edge:#cbd5e1;
+  --code-bg:#f5f3ee; --code-fg:#1c1917;
+  --chip-fg:#be185d; --chip-bg:#f5f5f4; --chip-edge:#e7e5e4;
+  --rail-1:#1e1b4b; --rail-2:#312e81; --rail-fg:#c7d2fe; --rail-hi:#fbbf24;
+  --shadow-sm:0 1px 2px rgba(28,25,23,.04),0 1px 3px rgba(28,25,23,.06);
+  --f-display:"Frank Ruhl Libre",Georgia,serif;
+  --f-body:"Assistant","IBM Plex Sans Hebrew",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15131d; --surface:#1c1a26; --sunk:#24212f; --fg:#ece9f4; --muted:#a29db3; --line:#34304a;
+  --ink:#a5b4fc; --amber:#fbbf24;
+  --theory:#93c5fd; --theory-bg:#16213a; --theory-edge:#2a4373;
+  --formula:#c4b5fd; --formula-bg:#221b3b; --formula-edge:#40346b;
+  --example:#6ee7b7; --example-bg:#0f2a23; --example-edge:#1f5646;
+  --warn:#fda4af; --warn-bg:#33151d; --warn-edge:#6b2535;
+  --exercise:#fcd34d; --exercise-bg:#2c230f; --exercise-edge:#5d4815;
+  --summary:#cbd5e1; --summary-bg:#1f2431; --summary-edge:#3b4357;
+  --code-bg:#100e17; --code-fg:#e6e3ee;
+  --chip-fg:#f9a8d4; --chip-bg:#2a2236; --chip-edge:#46395a;
+  --rail-1:#12102b; --rail-2:#1f1b4d; --shadow-sm:none;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15131d; --surface:#1c1a26; --sunk:#24212f; --fg:#ece9f4; --muted:#a29db3; --line:#34304a;
+  --ink:#a5b4fc; --amber:#fbbf24;
+  --theory:#93c5fd; --theory-bg:#16213a; --theory-edge:#2a4373;
+  --formula:#c4b5fd; --formula-bg:#221b3b; --formula-edge:#40346b;
+  --example:#6ee7b7; --example-bg:#0f2a23; --example-edge:#1f5646;
+  --warn:#fda4af; --warn-bg:#33151d; --warn-edge:#6b2535;
+  --exercise:#fcd34d; --exercise-bg:#2c230f; --exercise-edge:#5d4815;
+  --summary:#cbd5e1; --summary-bg:#1f2431; --summary-edge:#3b4357;
+  --code-bg:#100e17; --code-fg:#e6e3ee;
+  --chip-fg:#f9a8d4; --chip-bg:#2a2236; --chip-edge:#46395a;
+  --rail-1:#12102b; --rail-2:#1f1b4d; --shadow-sm:none;
+  color-scheme:dark }
+body{font-size:17px;background-image:radial-gradient(circle at 20% 0%,rgba(99,102,241,.05),transparent 40%),radial-gradient(circle at 80% 100%,rgba(245,158,11,.05),transparent 40%);background-attachment:fixed}
+/* indigo side rail */
+nav.side{background:linear-gradient(180deg,var(--rail-1),var(--rail-2));color:var(--rail-fg);border-radius:16px;padding:22px 14px 18px;box-shadow:0 6px 24px rgba(30,27,75,.18);max-height:calc(100vh - 32px)}
+nav.side a{color:var(--rail-fg);border-radius:7px;border-inline-start:3px solid transparent}
+nav.side a:hover{background:rgba(255,255,255,.07);color:#fff}
+nav.side a.brand,nav.side .brand{color:#fff;font-weight:700;padding:0 10px}
+nav.side .sub{color:#a5b4fc;padding:0 10px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:14px}
+nav.side a.ch{color:#e0e7ff}
+nav.side a.ch.here,nav.side a.active{color:#fff;background:rgba(255,255,255,.12);border-inline-start-color:var(--rail-hi)}
+nav.side a.sec{color:#a5b4fc}
+nav.side a.xlink{border:1.5px solid var(--rail-hi);color:var(--rail-hi);text-align:center}
+nav.side a.xlink:hover{background:var(--rail-hi);color:var(--rail-1)}
+nav.side::-webkit-scrollbar{width:6px} nav.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+/* headings */
+h1,h2,h3{font-family:var(--f-display);font-weight:700}
+h1{font-size:44px;letter-spacing:-.02em;line-height:1.15}
+h2{font-size:29px;color:var(--fg);position:relative;padding-inline-start:18px}
+h2::before{content:"";position:absolute;inset-inline-start:0;top:.32em;bottom:.32em;width:4px;border-radius:2px;background:var(--ink)}
+h3{font-family:var(--f-body);font-weight:700;font-size:20px}
+.ch-num{display:inline-block;font-family:var(--f-body);font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,var(--surface));padding:5px 12px;border-radius:99px}
+.ch-head{border-bottom:1px solid var(--line)}
+.hook{font-size:18.5px}
+/* role boxes: full coloured edge, tinted paper, strong title */
+.theory{--ce:var(--theory-edge)} .formula{--ce:var(--formula-edge)} .example{--ce:var(--example-edge)}
+.warn{--ce:var(--warn-edge)} .exercise{--ce:var(--exercise-edge)} .summary{--ce:var(--summary-edge)}
+.box{border:1px solid var(--ce,var(--line));border-inline-start:5px solid var(--c);border-radius:10px;box-shadow:var(--shadow-sm);padding:14px 18px}
+.box-title{font-size:15px;letter-spacing:0;font-weight:800}
+/* inline code as a coloured chip */
+:not(pre)>code{color:var(--chip-fg);background:var(--chip-bg);border:1px solid var(--chip-edge);border-radius:5px;padding:0 6px}
+/* glossary tooltips */
+.gloss{border-bottom:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent);cursor:help;text-decoration:none}
+code.gloss{border-bottom-style:dashed}
+.gloss:hover,.gloss:focus{background:color-mix(in srgb,var(--ink) 10%,transparent);outline:none;border-radius:3px}
+#gloss-tip{position:fixed;z-index:9999;max-width:340px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:9px;font:400 13.5px/1.6 var(--f-body);direction:rtl;text-align:right;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s}
+#gloss-tip.show{opacity:1}
+#gloss-tip b{display:block;font-size:14px;margin-bottom:2px;color:var(--rail-hi);unicode-bidi:isolate;text-align:right}
+#gloss-tip bdi{unicode-bidi:isolate;font-weight:600}
+#gloss-tip .arrow{position:absolute;width:0;height:0;border:6px solid transparent}
+#gloss-tip.above .arrow{top:100%;border-top-color:var(--fg)}
+#gloss-tip.below .arrow{bottom:100%;border-bottom-color:var(--fg)}
+@media (max-width:860px){nav.side{border-radius:12px;max-height:none}}
+@media (max-width:600px){h1{font-size:34px} h2{font-size:24px} h1 bdi,h2 bdi,h3 bdi{white-space:normal}}
+/* ---- chapter 8 ---- */
+.muted-note{color:var(--muted);font-size:14px}
+.tbl tr.hl td{background:color-mix(in srgb,var(--warn) 14%,var(--surface));font-weight:700}
+td.ok{color:var(--example);font-weight:700;text-align:center}
+td.no{color:var(--warn);font-weight:700;text-align:center}
+.thr .tr-st{font-weight:600}
+.lsim .ls-body{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;padding:12px 14px}
+.lsim .ls-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.lsim .ls-col{display:flex;flex-direction:column;gap:6px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.lsim .ls-h{font-weight:700;display:flex;align-items:center;gap:4px}
+.lsim .ls-me{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-inline-start:auto;direction:ltr}
+.lsim .tr-pre{direction:ltr;text-align:left;min-height:9.5em}
+.lsim .tr-ln.cs .tr-src{color:var(--example);font-weight:700}
+.lsim .ls-step{align-self:stretch;font:inherit;font-size:14px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:var(--surface);cursor:pointer}
+.lsim .ls-step:disabled{opacity:.4;cursor:default}
+.lsim .ls-side{display:flex;flex-direction:column;gap:6px;min-width:0}
+.lsim .ls-vars{direction:ltr;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px;font-size:14px}
+.lsim .ls-status{min-height:4.4em;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.5;background:var(--sunk)}
+.lsim .ls-status.bad{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--fg);border-inline-start:4px solid var(--warn)}
+.lsim .ls-status.ok{background:var(--example-bg);border-inline-start:4px solid var(--example)}
+.lsim .ls-log{margin:0;padding-inline-start:22px;max-height:11em;overflow:auto;font-size:13px;line-height:1.6}
+.lsim .ls-empty{list-style:none;color:var(--muted);margin-inline-start:-22px}
+.lsim .ls-note:empty{display:none}
+.lsim .tr-ctrl button:not(.ghost){background:var(--ink);color:var(--surface)}
+@media (max-width:860px){.lsim .ls-body{grid-template-columns:1fr}.lsim .ls-cols{grid-template-columns:1fr}}
+</style>
+<style id="learn-template">:root{--defc:var(--ink)}
+.box.def{--c:var(--ink);--cb:#fff}
+.box.def .box-title::before{content:"📘 "}
+.box.summary .box-title::before{content:"📌 "}
+.hook{margin-bottom:4px}
+dl.defs{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0}
+dl.defs dt{font-weight:800;color:var(--defc);white-space:nowrap}
+dl.defs dd{margin:0;min-width:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{white-space:normal}dl.defs dd{margin-bottom:6px}}
+details.ctx{margin:10px 0 18px;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;color:var(--muted);font-size:.95em}
+details.ctx summary{cursor:pointer;font-weight:700;list-style:none}
+details.ctx summary::-webkit-details-marker{display:none}
+details.ctx summary::before{content:"◂ ";display:inline-block;transition:transform .15s}
+details.ctx[open] summary::before{transform:rotate(-90deg)}
+details.ctx[open]{color:inherit}
+details.ctx p{margin:.5em 0}
+.box.summary li{margin:.3em 0}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.subnav a{font-size:14px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted);background:var(--surface)}
+.subnav a.here{color:#fff;background:var(--defc);border-color:var(--defc)}
+.fline.mathl{display:block;direction:ltr;unicode-bidi:isolate;text-align:center;font-family:"JetBrains Mono",monospace;margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table.unit td:first-child{white-space:nowrap;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+<nav class="side" aria-label="תוכן העניינים">
+  <a class="brand" href="index.html">מערכות הפעלה</a>
+  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+  <a class="ch" href="intro.html">1 · מבוא</a>
+  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+  <a class="ch" href="processes.html">3 · תהליכים</a>
+  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+  <a class="ch" href="scheduling.html">4 · תזמון</a>
+  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+  <a class="ch" href="threads.html">8 · מקביליות</a>
+  <a class="ch" href="sync.html">9 · סנכרון</a>
+  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק (מעבדה)</a>
+  <a class="ch" href="files.html">12 · מערכות קבצים</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
+  <a class="ch here" href="drivers.html" aria-current="page">🔌 מנהלי התקן (מעבדה)</a>
+  <a class="sec" href="#dr-what" data-id="dr-what">מה זה דרייבר</a>
+  <a class="sec" href="#dr-file" data-id="dr-file">כל דבר הוא קובץ</a>
+  <a class="sec" href="#dr-steps" data-id="dr-steps">שלושת השלבים</a>
+  <a class="sec" href="#dr-ops" data-id="dr-ops">הפעולות על ההתקן</a>
+  <a class="sec" href="#dr-zero" data-id="dr-zero">דוגמה 1: התקן אפס</a>
+  <a class="sec" href="#dr-ioctl" data-id="dr-ioctl">ioctl</a>
+  <a class="sec" href="#dr-const" data-id="dr-const">דוגמה 2: ערך קבוע</a>
+  <a class="sec" href="#dr-caesar" data-id="dr-caesar">תרגיל: צופן קיסר</a>
+  <a class="sec" href="#dr-exam" data-id="dr-exam">שאלות ממבחנים</a>
+  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+</nav>
+<main>
+<section class="chapter" style="margin-top:8px">
+<div class="ch-head">
+  <div class="ch-num">מעבדה · מנהלי התקן (דרייברים)</div>
+  <h1>מנהלי התקן: לכתוב דרייבר משלנו</h1>
+<p class="hook">בעמוד <a href="kmod.html">מודול גרעין</a> טענו קוד לתוך הקרנל. כאן משתמשים בזה כדי לכתוב דרייבר: קוד שגורם להתקן להיראות כמו קובץ, כך שתוכנית רגילה תוכל לעשות עליו <code>open</code>, <code>read</code> ו-<code>write</code>.</p>
+</div>
+<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
+<dt>מנהל התקן (<bdi dir="ltr">device driver</bdi>)</dt><dd>קוד ייעודי לרכיב חומרה, שיושב בין הקרנל לרכיב. כלפי הקרנל יש לו ממשק קבוע, וכלפי הרכיב ממשק ספציפי.</dd>
+<dt>קובץ התקן (<bdi dir="ltr">device file</bdi>)</dt><dd>קובץ וירטואלי שמייצג התקן. אין לו תוכן בכונן. הוא רק הממשק אל הדרייבר.</dd>
+<dt><bdi dir="ltr">major</bdi></dt><dd>המספר שמזהה את הדרייבר.</dd>
+<dt><bdi dir="ltr">minor</bdi></dt><dd>המספר שמזהה את ההתקן, מבין ההתקנים של אותו דרייבר.</dd>
+<dt><bdi dir="ltr">ioctl</bdi></dt><dd>פעולה כללית לפקודות מיוחדות של החומרה, שאינן קריאה או כתיבה.</dd>
+</dl></div></div>
+<details class="ctx"><summary>📅 מהקורס: מצגת המעבדה <bdi dir="ltr">11_kernel2</bdi></summary><p>התוכן לפי מצגת המעבדה „מנהלי התקן” (משה סולאמי). עדיין אין תמלול של המעבדה. במצגת יש רק את חתימות הפונקציות, ולכן הקוד המלא נכתב במיוחד לעמוד הזה, ולא על ידי המתרגל. הוא קומפל והורץ על קרנל <bdi dir="ltr">Ubuntu 22.04</bdi> ל-<bdi dir="ltr">ARM</bdi> (גרסה <bdi dir="ltr">5.15</bdi>), והפלטים בעמוד הם מההרצה הזו.</p></details>
+
+<h2 id="dr-what">מה זה דרייבר</h2>
+<div class="box theory"><div class="box-title">שכבה בין הקרנל לחומרה</div><div class="box-body">
+<div class="tbl"><table>
+<tr><th>שכבה</th><th>הממשק שלה</th></tr>
+<tr><td><strong>קרנל</strong></td><td>מדבר עם כל הדרייברים באותו <strong>ממשק קבוע</strong>.</td></tr>
+<tr><td><strong>דרייבר</strong></td><td>קוד ייעודי לרכיב, או לכמה רכיבים. מתרגם בין שני הצדדים.</td></tr>
+<tr><td><strong>רכיב החומרה</strong></td><td><strong>ממשק ספציפי</strong> לרכיב: דיסק, <bdi dir="ltr">SSD</bdi>, <bdi dir="ltr">USB</bdi>.</td></tr>
+</table></div>
+<p>דרייבר נטען באחת משתי דרכים: <strong>סטטית</strong>, כשהוא מובנה במערכת ההפעלה, או <strong>דינמית</strong>, עם מודול גרעין. אנחנו נכתוב מודול.</p>
+</div></div>
+
+<h2 id="dr-file">כל דבר הוא קובץ</h2>
+<div class="box theory"><div class="box-title">קובץ התקן</div><div class="box-body">
+<p>בלינוקס כל רכיב מיוצג על ידי קובץ וירטואלי: מקלדת, עכבר, זיכרון וירטואלי ועוד. הקבצים נמצאים ב-<code>/dev</code>, ורכיב בשם <code>udev</code> מנהל אותם.</p>
+<p>מה קורה כשתוכנית ניגשת לקובץ התקן:</p>
+<ol><li>התוכנית קוראת ל-<code>read</code> על הקובץ, כמו על כל קובץ אחר.</li><li>הקרנל רואה שזה קובץ התקן, ומפעיל את פונקציית ה-<code>read</code> של הדרייבר.</li><li>הדרייבר שולח פקודות לרכיב, ומחזיר את התוצאה.</li></ol>
+</div></div>
+<div class="tbl"><table>
+<tr><th>סוג ההתקן</th><th>מה הוא</th><th>הרישום</th></tr>
+<tr><td><strong><bdi dir="ltr">Character device</bdi></strong></td><td>רצף של בתים</td><td><code>register_chrdev</code></td></tr>
+<tr><td><bdi dir="ltr">Block device</bdi></td><td>אחסון נתונים בבלוקים</td><td><code>register_blkdev</code></td></tr>
+<tr><td><bdi dir="ltr">Network device</bdi></td><td>תקשורת עם אחרים</td><td><code>register_netdev</code></td></tr>
+</table></div>
+<p>בקורס מממשים רק <bdi dir="ltr">character device</bdi>.</p>
+
+<h2 id="dr-steps">שלושת השלבים</h2>
+<div class="box formula"><div class="box-title">1 · הגדרת הדרייבר (במודול)</div><div class="box-body">
+<pre><code class="language-c">int register_chrdev(unsigned int major,            /* driver id */
+                    const char *name,
+                    struct file_operations *ops);  /* pointers to our functions */
+
+int unregister_chrdev(unsigned int major, const char *name);</code></pre>
+<p>רושמים ב-<code>init_module</code>, ומבטלים ב-<code>cleanup_module</code>. <strong>איזה <bdi dir="ltr">major</bdi> לבחור?</strong></p>
+<ul>
+<li><strong>מספר קבוע:</strong> אם הוא תפוס, הרישום נכשל ו-<code>insmod</code> מדפיס <code>Device or resource busy</code>. כשניסינו 240, 241 ו-242, שלושתם היו תפוסים.</li>
+<li><strong>0:</strong> הקרנל בוחר מספר פנוי, ו-<code>register_chrdev</code> מחזירה אותו. זו הדרך הבטוחה, וכך עשינו בדוגמאות.</li>
+</ul>
+<p>המספרים התפוסים מופיעים בקובץ <code>/proc/devices</code>.</p>
+</div></div>
+<div class="box formula"><div class="box-title">2 · יצירת קובץ ההתקן</div><div class="box-body">
+<p>בשורת הפקודה (<code>c</code> אומר <bdi dir="ltr">character</bdi>):</p>
+<span class="fline">mknod &lt;path&gt; &lt;type&gt; &lt;major&gt; &lt;minor&gt;</span>
+<span class="fline">sudo mknod /dev/zerodev c 237 0</span>
+<p>או מתוך קוד, עם הפונקציה. <code>mode</code> הוא ההרשאות יחד עם הסוג <code>S_IFCHR</code>, ואת <code>dev</code> בונים משני המזהים:</p>
+<pre><code class="language-c">int mknod(const char *pathname, mode_t mode, dev_t dev);
+
+mknod("/dev/zerodev", S_IFCHR | 0666, makedev(major, minor));</code></pre>
+</div></div>
+<div class="box formula"><div class="box-title">3 · שימוש</div><div class="box-body"><p>תוכנית משתמש רגילה, שניגשת לקובץ ההתקן כמו לכל קובץ אחר: <code>open</code>, <code>read</code>, <code>close</code>.</p></div></div>
+
+<h2 id="dr-ops">הפעולות על ההתקן</h2>
+<p>המבנה <code>struct file_operations</code> מחזיק מצביע לכל פעולה. ממלאים רק את מה שההתקן תומך בו.</p>
+<div class="tbl"><table>
+<tr><th>פעולה</th><th>הפרמטרים</th><th>אם לא מימשנו (<code>NULL</code>)</th></tr>
+<tr><td><code>open</code></td><td>ה-<code>inode</code> של קובץ ההתקן, ואובייקט ה-<code>file</code> של הפתיחה הזו</td><td>מצליחה תמיד</td></tr>
+<tr><td><code>release</code></td><td>כמו <code>open</code></td><td>מצליחה תמיד</td></tr>
+<tr><td><code>read</code></td><td>אובייקט הקובץ, חוצץ, כמה בתים, ומצביע להיסט</td><td>הפעולה לא נתמכת</td></tr>
+<tr><td><code>write</code></td><td>כמו <code>read</code></td><td>הפעולה לא נתמכת</td></tr>
+<tr><td><code>llseek</code></td><td>אובייקט הקובץ, היסט, ומאיפה למדוד</td><td>בקרנל שבדקנו, <code>lseek</code> נכשלת</td></tr>
+<tr><td><code>flush</code></td><td>אובייקט הקובץ</td><td></td></tr>
+<tr><td><code>ioctl</code></td><td>אובייקט הקובץ, מזהה פקודה, ופרמטר חופשי</td><td>אין פקודות מיוחדות</td></tr>
+</table></div>
+<div class="box warn"><div class="box-title">שלוש נקודות שקל לפספס</div><div class="box-body"><ul>
+<li><strong>את ההיסט מעדכנים ידנית.</strong> הפרמטר האחרון של <code>read</code> ו-<code>write</code> הוא מצביע למקום שממנו הפעולה מתחילה. אם לא מגדילים אותו, הקריאה הבאה תתחיל שוב מאותו מקום.</li>
+<li><strong>החוצץ הוא מצביע של המשתמש.</strong> לא ניגשים אליו ישירות, אלא עם <code>put_user</code> ו-<code>get_user</code>.</li>
+<li><strong><code>private_data</code>:</strong> שדה באובייקט ה-<code>file</code> לנתונים משלנו. כל <code>open</code> יוצר אובייקט חדש, ולכן הערך פרטי לכל פתיחה. זו בדיוק שאלה 3 מ-25BB.</li>
+</ul></div></div>
+
+<h2 id="dr-zero">דוגמה 1: התקן שמחזיר רק 0</h2>
+<p>התקן לקריאה בלבד: כל בית שקוראים ממנו הוא 0. התקן כזה כבר קיים, <code>/dev/zero</code>. <strong>לא להתבלבל</strong> עם <code>/dev/null</code>, שמחזיר תמיד <bdi dir="ltr">EOF</bdi> (אף בית).</p>
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+#include &lt;linux/fs.h&gt;         /* register_chrdev, struct file_operations */
+#include &lt;linux/uaccess.h&gt;    /* put_user, get_user */
+MODULE_LICENSE("GPL");
+
+#define DEV_NAME  "zerodev"
+
+static ssize_t zero_read(struct file *f, char __user *buf, size_t len, loff_t *off)
+{
+    size_t i;
+    for (i = 0; i &lt; len; ++i)
+        if (put_user(0, buf + i))      /* buf is a user pointer */
+            return -EFAULT;
+    *off += len;                       /* must be updated by hand */
+    return len;                        /* how many bytes we gave */
+}
+
+static int major;                      /* the driver id */
+
+static struct file_operations ops = {
+    .owner = THIS_MODULE,
+    .read  = zero_read,                /* no .write: writing is not supported */
+};
+
+int init_module(void)
+{
+    major = register_chrdev(0, DEV_NAME, &amp;ops);   /* 0: the kernel picks a free number */
+    if (major &lt; 0)
+        return major;                             /* registration failed */
+    printk(KERN_INFO "%s: major %d\n", DEV_NAME, major);
+    return 0;
+}
+
+void cleanup_module(void)
+{
+    unregister_chrdev(major, DEV_NAME);
+}</code></pre>
+<p>טעינה ובדיקה. במקום 237 כותבים את המספר שהופיע אצלכם ב-<code>dmesg</code>:</p>
+<pre><code class="language-bash">$ sudo insmod zero.ko
+$ dmesg | tail -1
+zerodev: major 237
+$ sudo mknod /dev/zerodev c 237 0
+$ head -c 4 /dev/zerodev | od -An -tu1
+   0   0   0   0
+$ sudo sh -c 'echo x &gt; /dev/zerodev'
+sh: write error: Invalid argument        # no .write in ops</code></pre>
+<p>שימו לב: ה-<code>open</code> הצליח למרות שלא מימשנו אותו, וה-<code>write</code> נכשל כי לא מימשנו אותו. בדיוק כמו בטבלה.</p>
+
+<h2 id="dr-ioctl">פעולות מיוחדות: ioctl</h2>
+<div class="box theory"><div class="box-title">כשקריאה וכתיבה לא מספיקות</div><div class="box-body">
+<p>איך אומרים להתקן „תחליף מהירות” או „תאפס”? עם <code>ioctl</code>. לכל פקודה יש מזהה שמוסכם מראש על הדרייבר ועל התוכנית, ופרמטר חופשי אחד (שקול ל-<code>void*</code>: אפשר להעביר בו מספר או מצביע).</p>
+<pre><code class="language-c">/* in the driver */
+int (*ioctl)(struct file*, unsigned int cmd_id, unsigned long arg);
+
+/* in user space: a system call */
+int ioctl(int fd, int op, ...);</code></pre>
+<p>שני הצדדים צריכים אותם מספרים, ולכן שמים אותם ב<strong>קובץ <bdi dir="ltr">H</bdi> משותף</strong>, עם מספר „קסם” קבוע כלשהו שמבדיל את הפקודות שלנו מפקודות של דרייברים אחרים.</p>
+</div></div>
+<div class="box warn"><div class="box-title">במצגת <code>ioctl</code>, בקרנל <code>unlocked_ioctl</code></div><div class="box-body"><p>בקרנל <bdi dir="ltr">5.15</bdi> אין במבנה שדה בשם <code>ioctl</code>. בדקנו: הקומפילציה נכשלת עם <code>has no member named 'ioctl'</code>. השדה נקרא <code>unlocked_ioctl</code>, והפונקציה מחזירה <code>long</code>. הפרמטרים זהים.</p></div></div>
+
+<h2 id="dr-const">דוגמה 2: התקן שמחזיר ערך קבוע</h2>
+<p>כל בית שקוראים הוא אותו ערך, והערך נקבע בפקודת <code>ioctl</code>. שומרים אותו ב-<code>private_data</code>, כך שלכל פתיחה יש ערך משלה. במצגת לא נאמר איפה לשמור אותו. עם משתנה גלובלי, כל מי שפתח את ההתקן היה רואה את אותו ערך.</p>
+<h3>הקובץ המשותף: constdev.h</h3>
+<pre><code class="language-c">#ifndef CONSTDEV_H
+#define CONSTDEV_H
+#include &lt;linux/ioctl.h&gt;
+
+#define DEV_NAME  "constdev"
+#define MAGIC     'k'                               /* the "magic" number */
+#define SET_VALUE _IOW(MAGIC, 1, unsigned long)     /* command id */
+#endif</code></pre>
+<h3>הדרייבר: constdev.c</h3>
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+#include &lt;linux/fs.h&gt;
+#include &lt;linux/uaccess.h&gt;
+#include "constdev.h"
+MODULE_LICENSE("GPL");
+
+static int const_open(struct inode *inode, struct file *f)
+{
+    f-&gt;private_data = (void *)0;                    /* private to this open */
+    return 0;
+}
+
+static ssize_t const_read(struct file *f, char __user *buf, size_t len, loff_t *off)
+{
+    char value = (char)(unsigned long)f-&gt;private_data;
+    size_t i;
+    for (i = 0; i &lt; len; ++i)
+        if (put_user(value, buf + i))
+            return -EFAULT;
+    *off += len;
+    return len;
+}
+
+static long const_ioctl(struct file *f, unsigned int cmd_id, unsigned long arg)
+{
+    if (cmd_id != SET_VALUE)
+        return -ENOTTY;                             /* unknown command */
+    f-&gt;private_data = (void *)(arg &amp; 0xFF);
+    return 0;
+}
+
+static int major;                      /* the driver id */
+
+static struct file_operations ops = {
+    .owner          = THIS_MODULE,
+    .open           = const_open,
+    .read           = const_read,
+    .unlocked_ioctl = const_ioctl,                  /* the field's real name */
+};
+
+int init_module(void)
+{
+    major = register_chrdev(0, DEV_NAME, &amp;ops);
+    if (major &lt; 0)
+        return major;
+    printk(KERN_INFO "%s: major %d\n", DEV_NAME, major);
+    return 0;
+}
+
+void cleanup_module(void)
+{
+    unregister_chrdev(major, DEV_NAME);
+}</code></pre>
+<h3>תוכנית משתמש: user.c</h3>
+<pre><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/ioctl.h&gt;
+#include "constdev.h"
+
+int main()
+{
+    char a[3], b[3];
+    int fd1 = open("/dev/constdev", O_RDONLY);
+    int fd2 = open("/dev/constdev", O_RDONLY);
+    if (fd1 &lt; 0 || fd2 &lt; 0) { perror("open"); return 1; }
+
+    if (ioctl(fd1, SET_VALUE, 7) &lt; 0) { perror("ioctl"); return 1; }
+    if (ioctl(fd2, SET_VALUE, 9) &lt; 0) { perror("ioctl"); return 1; }
+
+    read(fd1, a, 3);
+    read(fd2, b, 3);
+    printf("fd1: %d %d %d\n", a[0], a[1], a[2]);
+    printf("fd2: %d %d %d\n", b[0], b[1], b[2]);
+
+    if (write(fd1, a, 3) &lt; 0) perror("write");
+    if (ioctl(fd1, 12345, 0) &lt; 0) perror("ioctl 12345");
+    close(fd1);
+    close(fd2);
+    return 0;
+}</code></pre>
+<p>הפלט:</p>
+<pre><code class="language-bash">fd1: 7 7 7
+fd2: 9 9 9
+write: Bad file descriptor
+ioctl 12345: Inappropriate ioctl for device</code></pre>
+<ul>
+<li>שתי הפתיחות של אותו קובץ קיבלו ערכים שונים: <code>private_data</code> פרטי לכל <code>open</code>.</li>
+<li>ה-<code>write</code> נכשל כבר לפני הדרייבר, כי פתחנו עם <code>O_RDONLY</code>.</li>
+<li>פקודה לא מוכרת מחזירה <code>-ENOTTY</code>, והמשתמש רואה <bdi dir="ltr">Inappropriate ioctl for device</bdi>.</li>
+</ul>
+
+<h2 id="dr-caesar">תרגיל מהמצגת: התקן עם צופן קיסר</h2>
+<div class="box exercise"><div class="box-title">צרו מנהל התקן ש:</div><div class="box-body">
+<ul>
+<li>מחזיק מערך של נתונים, בגודל ראשוני כלשהו. אפשר לשנות את הגודל בפקודת <code>ioctl</code>;</li>
+<li>קריאה וכתיבה פועלות על המערך. שימו לב לעדכן את ההיסט ולהתייחס אליו;</li>
+<li>מצפין את הנתונים בקריאה ומפענח בכתיבה: הוספת ערך לכל בית (צופן קיסר);</li>
+<li>הערך, כלומר המפתח, נקבע בפקודת <code>ioctl</code> נוספת.</li>
+</ul>
+<details class="sol"><summary>רמז: על מה לחשוב לפני שכותבים</summary>
+<ul>
+<li><strong>גלובלי או פרטי?</strong> המערך, הגודל והמפתח שייכים להתקן עצמו ולכן גלובליים. ומה שמשותף לכמה תהליכים צריך מנעול.</li>
+<li><strong>קריאה בסוף המערך</strong> מחזירה 0, כלומר <bdi dir="ltr">EOF</bdi>. אם נשארו פחות בתים ממה שביקשו, מחזירים רק את מה שיש.</li>
+<li><strong>הקטנת המערך:</strong> ההיסט של קובץ פתוח יכול להיות עכשיו אחרי הסוף. לכן בודקים את ההיסט בכל פעולה.</li>
+<li><strong>שינוי גודל:</strong> מקצים מערך חדש, מעתיקים, ומשחררים את הישן. וב-<code>cleanup_module</code> משחררים את האחרון.</li>
+</ul></details>
+<details class="sol"><summary>פתרון: caesar.h</summary><pre><code class="language-c">#ifndef CAESAR_H
+#define CAESAR_H
+#include &lt;linux/ioctl.h&gt;
+
+#define DEV_NAME  "caesar"
+#define MAGIC     'c'
+#define SET_SIZE  _IOW(MAGIC, 1, unsigned long)
+#define SET_KEY   _IOW(MAGIC, 2, unsigned long)
+#define MAX_SIZE  (1UL &lt;&lt; 20)
+#endif</code></pre></details>
+<details class="sol"><summary>פתרון: caesar.c</summary><pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+#include &lt;linux/fs.h&gt;
+#include &lt;linux/slab.h&gt;       /* kzalloc, kfree */
+#include &lt;linux/mutex.h&gt;
+#include &lt;linux/uaccess.h&gt;
+#include "caesar.h"
+MODULE_LICENSE("GPL");
+
+static char *data;
+static size_t size = 16;                 /* initial size */
+static char key = 0;
+static DEFINE_MUTEX(m);                  /* data, size and key are shared */
+
+static ssize_t caesar_read(struct file *f, char __user *buf, size_t len, loff_t *off)
+{
+    size_t i;
+    ssize_t ret;
+    mutex_lock(&amp;m);
+    if (*off &gt;= size)       len = 0;               /* past the end: EOF */
+    else if (len &gt; size - *off) len = size - *off;
+    ret = len;
+    for (i = 0; i &lt; len; ++i)
+        if (put_user((char)(data[*off + i] + key), buf + i)) {   /* encrypt */
+            ret = -EFAULT;
+            break;
+        }
+    if (ret &gt; 0) *off += ret;
+    mutex_unlock(&amp;m);
+    return ret;
+}
+
+static ssize_t caesar_write(struct file *f, const char __user *buf, size_t len, loff_t *off)
+{
+    size_t i;
+    ssize_t ret;
+    char c;
+    mutex_lock(&amp;m);
+    if (*off &gt;= size) { mutex_unlock(&amp;m); return -ENOSPC; }
+    if (len &gt; size - *off) len = size - *off;
+    ret = len;
+    for (i = 0; i &lt; len; ++i) {
+        if (get_user(c, buf + i)) { ret = -EFAULT; break; }
+        data[*off + i] = c - key;                                /* decrypt */
+    }
+    if (ret &gt; 0) *off += ret;
+    mutex_unlock(&amp;m);
+    return ret;
+}
+
+static loff_t caesar_llseek(struct file *f, loff_t off, int whence)
+{
+    loff_t pos;
+    mutex_lock(&amp;m);
+    if      (whence == SEEK_SET) pos = off;
+    else if (whence == SEEK_CUR) pos = f-&gt;f_pos + off;
+    else if (whence == SEEK_END) pos = size + off;
+    else                         pos = -1;
+    if (pos &lt; 0 || pos &gt; size)   pos = -EINVAL;
+    else                         f-&gt;f_pos = pos;
+    mutex_unlock(&amp;m);
+    return pos;
+}
+
+static long caesar_ioctl(struct file *f, unsigned int cmd_id, unsigned long arg)
+{
+    char *p;
+    switch (cmd_id) {
+    case SET_KEY:
+        mutex_lock(&amp;m);
+        key = (char)arg;
+        mutex_unlock(&amp;m);
+        return 0;
+    case SET_SIZE:
+        if (arg == 0 || arg &gt; MAX_SIZE) return -EINVAL;
+        p = kzalloc(arg, GFP_KERNEL);              /* new bytes are 0 */
+        if (!p) return -ENOMEM;
+        mutex_lock(&amp;m);
+        memcpy(p, data, min_t(size_t, size, arg)); /* keep the old data */
+        kfree(data);
+        data = p;
+        size = arg;
+        mutex_unlock(&amp;m);
+        return 0;
+    }
+    return -ENOTTY;
+}
+
+static int major;                      /* the driver id */
+
+static struct file_operations ops = {
+    .owner          = THIS_MODULE,
+    .read           = caesar_read,
+    .write          = caesar_write,
+    .llseek         = caesar_llseek,       /* without it, lseek fails */
+    .unlocked_ioctl = caesar_ioctl,
+};
+
+int init_module(void)
+{
+    data = kzalloc(size, GFP_KERNEL);
+    if (!data) return -ENOMEM;
+    major = register_chrdev(0, DEV_NAME, &amp;ops);
+    if (major &lt; 0) { kfree(data); return major; }
+    printk(KERN_INFO "%s: major %d\n", DEV_NAME, major);
+    return 0;
+}
+
+void cleanup_module(void)
+{
+    unregister_chrdev(major, DEV_NAME);
+    kfree(data);
+}</code></pre>
+<p>הבדיקה שהרצנו: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></details>
+</div></div>
+
+<h2 id="dr-exam">שאלות ממבחנים</h2>
+<div class="box exercise"><div class="box-title">25BB שאלה 3</div><div class="box-body">
+<p>רוצים לפתח מנהל התקן שבו נשמר ערך פרטי לכל גישה להתקן, שלא משותף עם שאר הגישות לאותו התקן. מה הדרך הנכונה ביותר?</p>
+<ol style="list-style:hebrew">
+<li>להגדיר פרמטר למודול, כך שאפשר יהיה להתקין אותו עם ערך שונה לפי הצורך.</li>
+<li>להגדיר מערך גלובלי ולגשת אליו לפי ה-<bdi dir="ltr">minor</bdi> של ההתקן.</li>
+<li>ארגומנט הקובץ (<code>struct file</code>) מאפשר לשמור ערך פרטי לכל גישה.</li>
+<li>ארגומנט ההיסט בקריאה ובכתיבה מאפשר לשמור ערך פרטי.</li>
+<li>כל התשובות האחרות אינן נכונות.</li></ol>
+<details class="sol"><summary>פתרון</summary><p><strong>ארגומנט הקובץ.</strong> זה השדה <code>private_data</code>. פרמטר של מודול משותף לכל ההתקנים, ו-<bdi dir="ltr">minor</bdi> משותף לכל מי שפתח את אותו התקן. ההיסט הוא המיקום בקובץ, ולא מקום לנתונים שלנו.</p></details></div></div>
+<div class="box exercise"><div class="box-title">25BA שאלה 3</div><div class="box-body">
+<p>איזו מהטענות הבאות נכונה לגבי מודול גרעין?</p>
+<ol style="list-style:hebrew">
+<li>המודול רץ עם מרחב זיכרון משלו, נפרד מה-<bdi dir="ltr">kernel space</bdi>.</li>
+<li>אין בעיה לגשת ישירות לזיכרון של המשתמש באופן חופשי.</li>
+<li>אפשר לבצע קריאות מערכת כרגיל, כי הן רצות ב-<bdi dir="ltr">kernel mode</bdi>.</li>
+<li>אחרי שנטען, אי אפשר להסיר מודול בלי להפעיל מחדש את המערכת.</li>
+<li>כל התשובות האחרות אינן נכונות.</li></ol>
+<details class="sol"><summary>פתרון</summary><p><strong>כל התשובות האחרות אינן נכונות.</strong> המודול רץ במרחב של הקרנל, ניגש לזיכרון המשתמש רק עם <code>get_user</code> ו-<code>put_user</code>, לא מבצע קריאות מערכת כי הוא כבר בקרנל, ומוסר בחופשיות עם <code>rmmod</code>.</p></details></div></div>
+<div class="box summary"><div class="box-title">סיכום</div><div class="box-body"><ul>
+<li>דרייבר: ממשק קבוע כלפי הקרנל, ממשק ספציפי כלפי הרכיב. קובץ התקן: הדרך של תוכנית משתמש להגיע אליו.</li>
+<li>שלושה שלבים: <code>register_chrdev</code> במודול, <code>mknod</code>, ושימוש רגיל בקובץ. <bdi dir="ltr">major</bdi> מזהה דרייבר, <bdi dir="ltr">minor</bdi> מזהה התקן.</li>
+<li><code>open</code> ו-<code>release</code> בלי מימוש מצליחות. <code>read</code> ו-<code>write</code> בלי מימוש לא נתמכות.</li>
+<li>ערך פרטי לכל פתיחה: <code>private_data</code>. פקודות מיוחדות: <code>ioctl</code>, עם קובץ <bdi dir="ltr">H</bdi> משותף.</li>
+</ul></div></div>
+</section>
+
+<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="prev" href="kmod.html"><span class="dir">הנושא הקודם</span><span class="nm">🔧 מודול גרעין</span></a>
+<a class="next" href="codes.html"><span class="dir">הנושא הבא</span><span class="nm">העשרה · מעבדת קוד</span></a>
+</nav>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script>
+try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); hljs.highlightAll(); } catch (e) {}
+</script>
+
+<script id="gloss2">
+/* ===== glossary tooltips =====
+   Hovering (or tapping) a course term shows a short definition.
+   Only the first occurrence of each term in every section (h2) is marked, so the text stays calm.
+   One floating tip on <body> (position:fixed), clamped to the viewport. */
+(function () {
+  const DEFS = [
+    // [definition, ...term variants]   — Hebrew variants may take prefixes ו/ה/ב/ל/כ/מ/ש
+    // --- מבוא ומצבי מעבד
+    ['Central Processing Unit — המעבד: מריץ את הפקודות של התהליכים, אחת אחרי השנייה.', 'CPU'],
+    ['Random Access Memory — הזיכרון הראשי (הפיזי) של המחשב. מהיר, אבל נמחק כשהמחשב כבוי.', 'RAM'],
+    ['Input/Output — קלט ופלט: גישה לדיסק, למקלדת, לרשת וכו׳. איטי מאוד ביחס למעבד.', 'I/O'],
+    ['Kernel — הגרעין של מערכת ההפעלה: רץ ב-kernel mode ומנהל את החומרה, הזיכרון והתהליכים.', 'kernel', 'Kernel', 'קרנל'],
+    ['מצב מעבד עם הרשאות מלאות: אפשר לגשת לחומרה ולבצע פקודות מוגנות. רק הקרנל רץ בו.', 'kernel mode', 'Kernel mode', 'Kernel Mode'],
+    ['מצב מעבד מוגבל: אין גישה ישירה לחומרה. פעולה רגישה דורשת קריאת מערכת.', 'user mode', 'User mode', 'User Mode'],
+    ['קריאת מערכת — בקשה של תהליך מהקרנל לבצע פעולה מוגנת (למשל read או fork). המעבר לקרנל נעשה בפקודת trap.', 'system call', 'syscall', 'System call', 'קריאת מערכת', 'קריאות מערכת', 'קריאות המערכת'],
+    ['פקודה שמעבירה את המעבד ל-kernel mode וקופצת לקוד קרנל שנקבע מראש (לפי טבלת ה-trap). כך מתבצעת קריאת מערכת.', 'trap', 'Trap'],
+    ['החזרה מהקרנל לתהליך: משחזרת את הרגיסטרים ומחזירה את המעבד ל-user mode.', 'return-from-trap'],
+    ['פסיקה — אות מהחומרה (טיימר, דיסק, מקלדת) שעוצר את מה שרץ ומעביר את השליטה לקרנל.', 'interrupt', 'Interrupt', 'פסיקה', 'פסיקות', 'פסיקת טיימר'],
+    ['התהליך רץ ישירות על המעבד (מהיר), אבל עם שתי הגבלות: user mode, ופסיקת טיימר שמחזירה את השליטה לקרנל.', 'Limited Direct Execution'],
+    ['החלפת הקשר — שמירת המצב של התהליך הנוכחי (רגיסטרים) ב-PCB שלו, וטעינת המצב של תהליך אחר כדי להריץ אותו.', 'context switch', 'Context Switch', 'Context switch', 'החלפת הקשר', 'החלפות הקשר'],
+    // --- תהליכים
+    ['תהליך — תוכנית בזמן ריצה: עם מרחב כתובות, רגיסטרים וקבצים פתוחים משלו.', 'Process'],
+    ['Process Control Block — המבנה שבו הקרנל שומר את כל המידע על תהליך: מצב, PID, רגיסטרים שמורים, קבצים פתוחים.', 'PCB'],
+    ['Process ID — מספר מזהה ייחודי של תהליך.', 'PID'],
+    ['יוצר תהליך בן שהוא העתק של ההורה. מחזיר 0 לבן ואת ה-PID של הבן להורה; בכישלון מחזיר מספר שלילי.', 'fork', 'fork()'],
+    ['מחליף את התוכנית שרצה בתהליך בתוכנית חדשה. ה-PID נשאר. אם הצליח – לא חוזר.', 'exec', 'execvp', 'exec()', 'execvp()'],
+    ['ההורה מחכה שבן יסתיים ואוסף את סטטוס היציאה שלו (כך הבן לא נשאר זומבי). אם אין בנים – מחזיר מיד מספר שלילי.', 'wait', 'waitpid', 'wait()', 'waitpid()'],
+    ['מסיים את התהליך עם קוד יציאה, שההורה יכול לקבל ב-wait.', 'exit', 'exit()'],
+    ['זומבי — תהליך שהסתיים, אבל ההורה עוד לא אסף אותו ב-wait. נשארת ממנו רק רשומה בטבלת התהליכים.', 'zombie', 'Zombie', 'זומבי', 'זומבים'],
+    ['יתום — תהליך שההורה שלו הסתיים לפניו. init מאמץ אותו, ויאסוף אותו כשיסתיים.', 'orphan', 'יתום', 'יתומים'],
+    ['התהליך הראשון במערכת (PID 1). מאמץ יתומים ואוסף אותם.', 'init'],
+    ['תהליך שרץ ברקע, בלי טרמינל, ומספק שירות (למשל שרת).', 'daemon'],
+    ['תוכנית שקוראת פקודות מהמשתמש ומריצה אותן – בעזרת fork, exec ו-wait.', 'shell', 'Shell'],
+    ['מצב של תהליך: מוכן לרוץ, ומחכה שהמתזמן ייתן לו את המעבד.', 'Ready'],
+    ['מצב של תהליך: רץ עכשיו על המעבד.', 'Running'],
+    ['מצב של תהליך: מחכה לאירוע (למשל סיום I/O) ולא יכול לרוץ עד שיקרה.', 'Blocked'],
+    // --- תזמון
+    ['מתזמן — החלק בקרנל שמחליט איזה תהליך ירוץ עכשיו על המעבד.', 'scheduler', 'מתזמן', 'המתזמן'],
+    ['First In First Out — מי שהגיע ראשון מטופל ראשון. בתזמון: לפי סדר ההגעה, כל עבודה עד הסוף. בהחלפת דפים: מפנים את הדף שנטען הכי מוקדם.', 'FIFO'],
+    ['First Come First Served — שם נוסף ל-FIFO בתזמון: מריצים לפי סדר ההגעה, כל עבודה עד הסוף.', 'FCFS'],
+    ['Shortest Job First — מריצים קודם את העבודה הקצרה ביותר מבין אלה שכבר הגיעו. לא מפקיע.', 'SJF'],
+    ['Shortest Remaining Time First — כמו SJF, אבל מפקיע: כשמגיעה עבודה שנשאר לה פחות זמן, היא מקבלת את המעבד.', 'SRTF', 'STCF'],
+    ['Round Robin — כל עבודה רצה quantum אחד ועוברת לסוף התור. זמן תגובה טוב, turnaround גרוע.', 'Round Robin', 'RR'],
+    ['Multi-Level Feedback Queue — כמה תורים בעדיפויות שונות. עבודה שמנצלת quantum שלם יורדת בעדיפות, וכל פרק זמן מעלים את כולן למעלה (boost) כדי למנוע הרעבה.', 'MLFQ'],
+    ['פרק הזמן שתהליך רץ לפני שהמתזמן מחליף אותו (ב-RR וב-MLFQ). נקרא גם time slice.', 'quantum', 'time slice', 'קוונטום'],
+    ['הזמן מהגעת העבודה ועד שהיא מסתיימת: T_completion − T_arrival.', 'Turnaround', 'turnaround'],
+    ['הזמן מהגעת העבודה ועד שהיא רצה בפעם הראשונה: T_firstrun − T_arrival.', 'Response', 'response time'],
+    ['מפקיע — אלגוריתם שיכול לעצור עבודה באמצע ולתת את המעבד לעבודה אחרת.', 'preemptive', 'מפקיע'],
+    ['הרעבה — עבודה שמחכה בלי סוף, כי תמיד יש עבודה אחרת שקודמת לה.', 'starvation', 'הרעבה'],
+    ['תרשים זמנים: איזו עבודה רצה על המעבד בכל רגע.', 'Gantt'],
+    // --- סיגנלים
+    ['סיגנל — הודעה אסינכרונית לתהליך על אירוע. התהליך מגיב לפי ה-handler שרשם, או לפי ברירת המחדל.', 'signal', 'סיגנל', 'סיגנלים'],
+    ['פונקציה שהתהליך רושם (ב-signal או ב-sigaction) כדי לטפל בסיגנל מסוים.', 'handler'],
+    ['נשלח להורה כשבן שלו מסתיים (או נעצר). ברירת המחדל: התעלמות.', 'SIGCHLD'],
+    ['הורג את התהליך מיד. אי אפשר לתפוס, לחסום או להתעלם ממנו.', 'SIGKILL'],
+    ['נשלח כשלוחצים Ctrl+C בטרמינל. ברירת המחדל: סיום התהליך.', 'SIGINT'],
+    ['משהה את התהליך (עד SIGCONT). אי אפשר לתפוס או להתעלם ממנו.', 'SIGSTOP'],
+    ['קריאת מערכת שרושמת handler לסיגנל, עם שליטה מלאה (מסכה ודגלים).', 'sigaction'],
+    ['שליחת סיגנל לתהליך – לא בהכרח כדי להרוג אותו.', 'kill'],
+    // --- הפניות וצינורות
+    ['File Descriptor — מספר שמייצג קובץ פתוח בתהליך: אינדקס בטבלת הקבצים הפתוחים שלו. 0 = stdin, 1 = stdout, 2 = stderr.', 'fd', 'FD', 'file descriptor', 'descriptors'],
+    ['קלט סטנדרטי – fd 0. כברירת מחדל: המקלדת.', 'stdin'],
+    ['פלט סטנדרטי – fd 1. כברירת מחדל: הטרמינל.', 'stdout'],
+    ['פלט שגיאות – fd 2. כברירת מחדל: הטרמינל. בלי חוצץ.', 'stderr'],
+    ['dup2(oldfd, newfd) — סוגר את newfd (אם פתוח) וגורם לו להצביע לאותו קובץ כמו oldfd. כך עושים הפניה.', 'dup2', 'dup2()'],
+    ['יוצר עותק של fd, במספר הפנוי הנמוך ביותר.', 'dup', 'dup()'],
+    ['צינור — ערוץ חד-כיווני בין תהליכים, עם fd לקריאה ו-fd לכתיבה. read חוסם כשאין נתונים, ומחזיר 0 (EOF) רק כשכל צדי הכתיבה סגורים.', 'pipe', 'pipe()', 'צינור', 'צינורות'],
+    ['End Of File — read מחזיר 0: אין יותר מה לקרוא.', 'EOF'],
+    ['חוצץ — printf כותב קודם לחוצץ בזיכרון של התהליך. לטרמינל הוא נשפך בכל ירידת שורה; לקובץ או ל-pipe רק כשהוא מתמלא. fork משכפל גם את החוצץ.', 'buffer', 'חוצץ'],
+    ['קובע איך יעבוד החוצץ של stream. setbuf(stdout, NULL) מבטל אותו – כל printf נכתב מיד.', 'setbuf'],
+    ['מזיז את מיקום הקריאה/הכתיבה בקובץ פתוח.', 'lseek'],
+    // --- זיכרון וירטואלי
+    ['זיכרון וירטואלי — לכל תהליך נראה שיש לו מרחב כתובות פרטי ורציף משלו; החומרה והקרנל מתרגמים כל כתובת וירטואלית לפיזית.', 'VM', 'virtual memory', 'זיכרון וירטואלי'],
+    ['מרחב כתובות — כל הכתובות שתהליך רואה: קוד, נתונים, ערימה ומחסנית.', 'address space', 'מרחב כתובות', 'מרחב הכתובות'],
+    ['Memory Management Unit — רכיב חומרה שמתרגם כל כתובת וירטואלית לכתובת פיזית.', 'MMU'],
+    ['לכל תהליך רגיסטר base שמוסיפים לכל כתובת, ורגיסטר bounds שבודק שהכתובת בתחום.', 'Base and Bounds'],
+    ['חלוקת מרחב הכתובות לסגמנטים (קוד, ערימה, מחסנית), לכל אחד base ו-bounds משלו.', 'Segmentation', 'סגמנטציה'],
+    ['מקום פנוי שמפוזר בחורים קטנים בין הקצאות: בסך הכל יש מספיק, אבל אין רצף גדול מספיק.', 'External fragmentation', 'external fragmentation'],
+    ['מקום מבוזבז בתוך יחידה שהוקצתה (למשל סוף דף שלא נוצל).', 'Internal fragmentation', 'internal fragmentation'],
+    ['חלוקת הזיכרון הווירטואלי לדפים בגודל קבוע, והפיזי למסגרות באותו גודל. כל דף יכול לשבת בכל מסגרת.', 'Paging'],
+    ['דף — יחידה בגודל קבוע של הזיכרון הווירטואלי.', 'page', 'Page'],
+    ['מסגרת — יחידה של הזיכרון הפיזי, בגודל של דף.', 'frame', 'frames', 'מסגרת', 'מסגרות'],
+    ['טבלת דפים — טבלה (לכל תהליך) שממפה כל מספר דף וירטואלי (VPN) למספר מסגרת (PFN).', 'page table', 'Page table', 'טבלת דפים', 'טבלת הדפים', 'טבלאות דפים'],
+    ['Page Table Entry — כניסה בטבלת הדפים: ה-PFN, וביטים כמו valid, present, dirty והרשאות.', 'PTE'],
+    // --- מקביליות
+    ['חוט — מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים, מזהה ומחסנית משלו; הזיכרון, הקבצים וה-PID משותפים לכל החוטים בתהליך.', 'thread', 'threads', 'Thread', 'חוט', 'חוטים', 'החוט', 'החוטים'],
+    ['Thread Control Block — המבנה שבו הקרנל שומר את המידע על חוט (רגיסטרים, מצב, מזהה). רשימת ה-TCB-ים נמצאת בתוך ה-PCB של התהליך.', 'TCB'],
+    ['יוצר חוט חדש באותו תהליך. מקבל מצביע שאליו נכתב מזהה החוט, attributes (אצלנו NULL), פונקציה מסוג void* f(void*) וארגומנט.', 'pthread_create', 'pthread_create()'],
+    ['מחכה שחוט מסוים יסתיים ואוסף אותו. מותר פעם אחת לכל חוט, ורק חוט אחד יכול לעשות את זה.', 'pthread_join', 'pthread_join()'],
+    ['מצב שבו הנכונות של התוצאה תלויה בתזמון: בסדר שבו המתזמן מריץ את החוטים.', 'race condition', 'Race condition', 'race'],
+    ['קטע קריטי — קוד שניגש למשאב משותף, כשלפחות חוט אחד משנה אותו. רק חוט אחד מותר בו בכל רגע.', 'critical section', 'Critical section', 'קטע קריטי', 'קטע הקריטי', 'הקטע הקריטי', 'קטעים קריטיים'],
+    ['מניעה הדדית — לכל היותר חוט אחד בקטע הקריטי בכל רגע. התכונה הראשונה (וחובה) של מנעול.', 'mutual exclusion', 'Mutual exclusion', 'מניעה הדדית'],
+    ['אם מישהו מנסה לתפוס את המנעול, מישהו מצליח. תכונה שנייה (וחובה) של מנעול.', 'deadlock freedom', 'Deadlock freedom'],
+    ['הוגנות (bounded waiting) — מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים. תכונה רשות.', 'fairness', 'Fairness', 'bounded waiting', 'הוגנות'],
+    ['קיפאון — קבוצת חוטים שכל אחד מהם מחכה לאחר, ואף אחד לא יכול להתקדם לעולם.', 'deadlock', 'Deadlock', 'קיפאון'],
+    ['פקודת מעבד אטומית: כותבת ערך חדש ומחזירה את הקודם, בבת אחת. מנעול TAS מקיים מניעה הדדית ו-deadlock freedom, אבל לא הוגנות.', 'test-and-set', 'Test-and-set', 'TAS'],
+    ['compare-and-set — פקודה אטומית: כותבת ערך חדש רק אם הערך הנוכחי שווה לערך הצפוי, ותמיד מחזירה את הערך הקודם (בחלק מהמבחנים: בוליאני, האם נכתב).', 'CAS', 'compare-and-set', 'compare-and-swap'],
+    ['fetch-and-add — פקודה אטומית שמגדילה ב-1 ומחזירה את הערך הקודם.', 'fetch-and-add', 'Fetch-and-add', 'F&A'],
+    ['מנעול שבו כל חוט לוקח מספר עם fetch-and-add ומחכה עד ש-turn מגיע למספר שלו. מקיים את שלוש התכונות.', 'ticket lock', 'Ticket lock'],
+    ['קריאת מערכת שמוותרת על שארית ה-quantum, כדי לא לשרוף את המעבד בהמתנה.', 'yield'],
+    ['מנגנון של Linux: החוט הולך לישון עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול.', 'futex'],
+    ['test-and-test-and-set — מנסים TAS, ואם נכשלו מסתחררים על קריאה מה-cache עד שהמנעול נראה פנוי.', 'TTAS', 'test-and-test-and-set'],
+    ['מנעול תור של Anderson: מערך עם תא לכל חוט, וכל חוט מסתחרר רק על התא שלו. מערך קטן ממספר החוטים שובר אותו.', 'ALock', 'Anderson'],
+    ['שמירה על עותקים עקביים של אותו נתון ב-cache של כמה מעבדים: לפני כתיבה שולחים invalidate, וכולם זורקים את העותק שלהם.', 'cache coherence', 'invalidate'],
+    ['מנעול שמאפשר כמה קוראים יחד, או כותב אחד לבד.', 'מנעול קוראים-כותבים', 'קוראים-כותבים', 'readers-writers'],
+    ['משתנה תנאי — אובייקט סנכרון לקביעת סדר בין חוטים: wait (משחרר את המנעול ונרדם בבת אחת), signal (מעיר אחד), broadcast (מעיר את כולם).', 'condition variable', 'משתנה תנאי', 'משתני תנאי', 'CV'],
+    ['signal שנשלח כשאף חוט לא מחכה בתור הולך לאיבוד: ל-CV אין זיכרון.', 'lost signal'],
+    ['בעיית יצרן-צרכן עם מקום מוגבל (MAX). פותרים עם שני משתני תנאי: full ו-empty.', 'bounded buffer'],
+    ['אובייקט סנכרון כללי עם מונה ושתי פעולות, שיכול להחליף גם מנעול וגם משתנה תנאי.', 'semaphore', 'סמפור', 'סמפורים'],
+    // --- אחסון קבוע
+    ['המעבד בודק שוב ושוב את רגיסטר הסטטוס של ההתקן עד שהוא מוכן. מבזבז את המעבד, אבל עדיף להתקן מהיר.', 'polling'],
+    ['Direct Memory Access — רכיב חומרה שמעתיק נתונים בין הזיכרון להתקן בלי המעבד, ושולח פסיקה כשהוא מסיים.', 'DMA'],
+    ['קוד בקרנל שמכיר את הפרטים של התקן מסוים ומסתיר אותם משאר מערכת ההפעלה. רוב הקוד של Linux.', 'device driver', 'מנהל התקן', 'מנהלי התקנים'],
+    ['יחידת הכתיבה של הדיסק, 512 בתים. כתיבה של סקטור אחד אטומית.', 'סקטור', 'סקטורים', 'sector'],
+    ['הזזת זרוע הדיסק לרצועה הנכונה. בדרך כלל כמה מילישניות.', 'seek'],
+    ['Redundant Array of Independent Disks — כמה דיסקים שנראים כמו דיסק אחד גדול, מהיר ואמין יותר.', 'RAID'],
+    ['XOR של בלוקי הנתונים בפס. בעזרתו משחזרים בלוק של דיסק שהתקלקל.', 'parity'],
+    ['מבנה ששומר את המטא-דאטה של קובץ: סוג, בעלים, הרשאות, גודל, מצביעים לבלוקים, זמנים ומספר קישורים. בלי השם.', 'inode', 'inodes'],
+    ['מידע על מערכת הקבצים כולה, שנקרא ב-mount.', 'superblock'],
+    ['עוד שם (רשומה בתיקייה) לאותו inode. הקובץ משתחרר רק כשאין לו יותר שמות.', 'hard link', 'hard links'],
+    ['קובץ מיוחד שהתוכן שלו הוא נתיב לקובץ אחר, כמו קיצור דרך.', 'symbolic link', 'soft link'],
+    ['כלי שסורק את כל מערכת הקבצים אחרי קריסה ומתקן סתירות במטא-דאטה. איטי.', 'fsck'],
+    ['לפני שמעדכנים את מערכת הקבצים, כותבים ליומן מה עומדים לעשות. אחרי קריסה מבצעים מחדש כל טרנזקציה שהושלמה ביומן.', 'journaling', 'journal', 'write-ahead logging'],
+    ['מנעול ל-2 חוטים עם דגל לכל חוט ומשתנה turn. כל חוט מרים דגל, מוותר על התור לשני, ומחכה. מקיים את שלוש התכונות.', 'פטרסון', 'Peterson'],
+    ['ריפוד (padding) — ביטים ריקים שמוסיפים לרשומה בטבלת הדפים כדי שגודלה יהיה חזקה של 2 בבתים (1, 2, 4, 8). לדוגמה: PFN של 18 ביט + 2 ביטי סטטוס = 20 ביט, ולכן הרשומה 4 בתים ו-12 ביט ריפוד.', 'ריפוד', 'מרפדים', 'מרפד', 'padding'],
+    ['ביטים בכל רשומה בטבלת הדפים שמתארים את מצב הדף: valid (תקף), present (נמצא ב-RAM), dirty (נכתב), הרשאות. הם לא חלק מהכתובת.', 'ביטי סטטוס', 'ביטי הסטטוס'],
+    ['Virtual Page Number — הביטים העליונים של הכתובת הווירטואלית: מספר הדף.', 'VPN'],
+    ['Physical Frame Number — מספר המסגרת בזיכרון הפיזי.', 'PFN'],
+    ['היסט — הביטים התחתונים של הכתובת: המיקום בתוך הדף. לא משתנה בתרגום.', 'offset', 'היסט'],
+    ['האם הדף שייך בכלל למרחב הכתובות של התהליך. גישה לדף לא valid – segmentation fault.', 'valid'],
+    ['האם הדף נמצא עכשיו בזיכרון הפיזי (ולא ב-swap). גישה לדף לא present – page fault.', 'Present', 'present'],
+    ['האם הדף שונה מאז שנטען. דף dirty צריך לכתוב לדיסק לפני שמפנים אותו.', 'Dirty', 'dirty'],
+    ['Translation Lookaside Buffer — מטמון חומרה קטן של תרגומים אחרונים (VPN ← PFN). חוסך גישה לטבלת הדפים.', 'TLB'],
+    ['Address Space ID — מזהה תהליך בכל כניסה ב-TLB, כדי שלא צריך לרוקן את ה-TLB בכל החלפת הקשר.', 'ASID'],
+    ['הרמה העליונה בטבלה היררכית: מצביעה לדפים של טבלת הדפים. מקצים רק דפי טבלה שבשימוש.', 'Page Directory', 'PD'],
+    ['Page Directory Entry — כניסה ב-page directory: מצביעה לדף אחד של טבלת הדפים.', 'PDE'],
+    ['גישה לדף שלא נמצא בזיכרון (present = 0). הקרנל מביא אותו מה-swap, ואז מריץ שוב את הפקודה.', 'Page Fault', 'page fault', 'page faults'],
+    ['אזור בדיסק שאליו מפנים דפים כשאין מקום בזיכרון הפיזי.', 'swap', 'Swap', 'Swapping', 'swapping'],
+    ['האלגוריתם האופטימלי: מפנה את הדף שישמש הכי רחוק בעתיד. אי אפשר לממש אותו – משמש להשוואה.', 'OPT'],
+    ['Least Recently Used — מפנה את הדף שלא השתמשו בו הכי הרבה זמן.', 'LRU'],
+    ['קירוב ל-LRU: מחוג עובר על הדפים במעגל. דף עם ביט שימוש 1 מקבל הזדמנות שנייה (הביט מתאפס); דף עם 0 מפונה.', 'Clock'],
+    ['אנומליית Belady — ב-FIFO, הוספת מסגרות יכולה דווקא להגדיל את מספר ה-page faults.', 'Belady'],
+    ['אחרי fork, ההורה והבן חולקים את אותן מסגרות לקריאה בלבד. רק כשאחד מהם כותב לדף – מעתיקים אותו.', 'Copy-on-Write', 'copy-on-write'],
+    ['ערימה — אזור להקצאות דינמיות (malloc). גדל לכיוון הכתובות הגבוהות – לכיוון המחסנית.', 'Heap', 'heap', 'ערימה'],
+    ['מחסנית — אזור למשתנים מקומיים ולקריאות לפונקציות. גדל לכיוון הכתובות הנמוכות – לכיוון הערימה.', 'Stack', 'stack', 'מחסנית'],
+    ['הקוד של התוכנית. לקריאה ולהרצה בלבד, ולכן אפשר לשתף אותו בין תהליכים.', 'Text'],
+    ['החלק במערכת ההפעלה שטוען את הקובץ הבינארי לזיכרון ומכין את התהליך לריצה.', 'loader'],
+    // --- סביבת העבודה
+    ['תוכנה שמריצה מכונות וירטואליות – מחשב שלם בתוך המחשב שלך.', 'VirtualBox'],
+    ['כלי שמקים מכונה וירטואלית מוגדרת מראש, מתוך קובץ הגדרות אחד.', 'Vagrant'],
+    ['משנה את ההרשאות של קובץ (קריאה, כתיבה, הרצה).', 'chmod'],
+  ];
+
+  const HEBR = /[֐-׿]/;
+  const GLOSSARY = {}, KEY = {};
+  DEFS.forEach((row, k) => { for (let i = 1; i < row.length; i++) { GLOSSARY[row[i]] = row[0]; KEY[row[i]] = k; } });
+  const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const EN = Object.keys(GLOSSARY).filter(t => !HEBR.test(t)).sort((a, b) => b.length - a.length);
+  const HE = Object.keys(GLOSSARY).filter(t => HEBR.test(t)).sort((a, b) => b.length - a.length);
+  // English: whole word. Hebrew: optional one/two-letter prefix (ו ה ב ל כ מ ש) kept outside the mark.
+  const RE = new RegExp('(?<![A-Za-z0-9_])(' + EN.map(esc).join('|') + ')(?![A-Za-z0-9_])' +
+                        '|(?<![א-ת])([ובלכמהש]{0,2})(' + HE.map(esc).join('|') + ')(?![א-ת])', 'g');
+
+  const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'PRE', 'TEXTAREA', 'A', 'BUTTON', 'H1', 'H2', 'H3', 'NAV', 'SVG', 'INPUT', 'SELECT', 'LABEL', 'OPTION', 'TH']);
+  function skipped(el) {
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      if (SKIP_TAGS.has(n.tagName.toUpperCase())) return true;
+      if (n.classList && (n.classList.contains('gloss') || n.classList.contains('box-title') || n.classList.contains('pager') || n.classList.contains('sim') || n.classList.contains('drill'))) return true;
+    }
+    return false;
+  }
+
+  let tip = null, arrow = null, current = null, pinned = false;
+  function ensureTip() {
+    if (tip) return;
+    tip = document.createElement('div'); tip.id = 'gloss-tip'; tip.setAttribute('role', 'tooltip');
+    arrow = document.createElement('div'); arrow.className = 'arrow';
+    tip.appendChild(arrow); document.body.appendChild(tip);
+  }
+  function setContent(span) {
+    while (tip.childNodes.length > 1) tip.removeChild(tip.firstChild);
+    const text = span.getAttribute('data-tip') || '';
+    const head = document.createElement('b'); head.textContent = span.getAttribute('data-term');
+    head.dir = HEBR.test(head.textContent) ? 'rtl' : 'ltr';
+    const sep = text.indexOf(' — ');
+    const body = document.createElement('span');
+    if (sep > 0 && !HEBR.test(text.slice(0, sep))) {
+      const bdi = document.createElement('bdi'); bdi.dir = 'ltr'; bdi.textContent = text.slice(0, sep);
+      body.appendChild(bdi); body.appendChild(document.createTextNode(text.slice(sep)));
+    } else body.textContent = sep > 0 ? text.slice(sep + 3) : text;   // a Hebrew name before the dash repeats the heading
+    tip.insertBefore(body, tip.firstChild); tip.insertBefore(head, tip.firstChild);
+  }
+  function show(span) {
+    ensureTip(); current = span; setContent(span);
+    tip.classList.remove('above', 'below'); tip.classList.add('show');
+    const r = span.getBoundingClientRect(), vw = window.innerWidth, margin = 8, gap = 9;
+    tip.style.maxWidth = Math.min(340, vw - 2 * margin) + 'px';
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const rb = (function(){var m=document.querySelector('.mta-menu'),q=m&&m.getBoundingClientRect();return q&&q.width&&q.left>r.right?Math.min(q.left,vw):vw})();
+    let left = Math.max(margin, Math.min(r.left + r.width / 2 - tw / 2, rb - tw - margin));
+    let top = r.top - th - gap;
+    if (top < margin) { top = r.bottom + gap; tip.classList.add('below'); } else tip.classList.add('above');
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    arrow.style.left = Math.max(10, Math.min(r.left + r.width / 2 - left - 6, tw - 22)) + 'px';
+  }
+  function hide() { current = null; if (tip) tip.classList.remove('show'); }
+  function mark(el, term) {
+    el.classList.add('gloss'); el.setAttribute('data-tip', GLOSSARY[term]); el.setAttribute('data-term', term);
+    el.tabIndex = 0;
+  }
+
+  function run() {
+    const root = document.querySelector('main') || document.body;
+    const h2s = [...root.querySelectorAll('h2')];
+    let hi = 0, seen = new Set();
+    const section = node => { while (hi < h2s.length && (h2s[hi].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) { hi++; seen = new Set(); } };
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+      acceptNode(n) {
+        if (n.nodeType === 1) return SKIP_TAGS.has(n.tagName.toUpperCase()) || skipped(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return n.nodeValue && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      }
+    });
+    const jobs = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      section(n);
+      if (n.nodeType === 1) {
+        // <code>fork</code> – the whole element is a term
+        if (n.tagName === 'CODE') {
+          const t = n.textContent.trim();
+          if (GLOSSARY[t] !== undefined && !seen.has(KEY[t])) { seen.add(KEY[t]); jobs.push(['el', n, t]); }
+        }
+        continue;
+      }
+      if (n.parentElement && n.parentElement.closest('code, .fline')) continue;
+      const text = n.nodeValue, hits = [];
+      RE.lastIndex = 0; let m;
+      while ((m = RE.exec(text)) !== null) {
+        const term = m[1] || m[3], pre = m[1] ? '' : m[2];
+        if (seen.has(KEY[term])) continue;
+        seen.add(KEY[term]); hits.push([m.index + pre.length, term]);
+      }
+      if (hits.length) jobs.push(['txt', n, hits]);
+    }
+    for (const [kind, n, x] of jobs) {
+      if (kind === 'el') { mark(n, x); continue; }
+      const text = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;
+      for (const [i, term] of x) {
+        if (i > last) frag.appendChild(document.createTextNode(text.slice(last, i)));
+        const s = document.createElement('span'); s.textContent = term; mark(s, term);
+        frag.appendChild(s); last = i + term.length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    }
+    document.addEventListener('mouseover', e => {
+      const g = e.target.closest && e.target.closest('.gloss');
+      if (g && g !== current) { show(g); pinned = false; } else if (!g && current && !pinned) hide();
+    });
+    document.addEventListener('click', e => {
+      const g = e.target.closest && e.target.closest('.gloss');
+      // a click pins the tip (a tap on a phone also fires mouseover first); a second click on the same term closes it
+      if (g) { if (g === current && pinned && tip.classList.contains('show')) { hide(); pinned = false; } else { show(g); pinned = true; } }
+      else { hide(); pinned = false; }
+    });
+    let pointer = false;   // keyboard focus shows the tip; a click/tap is handled by the click toggle above
+    document.addEventListener('pointerdown', () => { pointer = true; setTimeout(() => pointer = false, 400); });
+    document.addEventListener('focusin', e => { if (!pointer && e.target.classList && e.target.classList.contains('gloss')) show(e.target); });
+    document.addEventListener('focusout', hide);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', hide, { passive: true });
+    window.addEventListener('resize', hide);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+</script>
+</body>
+</html>
+
+</body>
+</html>

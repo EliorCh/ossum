@@ -403,14 +403,16 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק (מעבדה)</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
   <a class="ch here" href="kmod.html" aria-current="page">🔧 מודול גרעין (מעבדה 8)</a>
   <a class="sec" href="#km-space" data-id="km-space">מרחב הגרעין</a>
   <a class="sec" href="#km-rules" data-id="km-rules">הכללים של תכנות בקרנל</a>
   <a class="sec" href="#km-first" data-id="km-first">מודול ראשון</a>
   <a class="sec" href="#km-build" data-id="km-build">קומפילציה וטעינה</a>
-  <a class="sec" href="#km-param" data-id="km-param">פרמטרים</a>
-  <a class="sec" href="#km-sys" data-id="km-sys">החלפת קריאת מערכת</a>
+  <a class="sec" href="#km-param" data-id="km-param">פרמטרים (params.c)</a>
+  <a class="sec" href="#km-sys" data-id="km-sys">החלפת קריאת מערכת (sysmod.c)</a>
+  <a class="ch" href="drivers.html">🔌 מנהלי התקן (מעבדה)</a>
   <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
@@ -425,7 +427,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt>מודול גרעין (<bdi dir="ltr">kernel module</bdi>)</dt><dd>קוד שמרחיב את מערכת ההפעלה בלי לקמפל אותה מחדש ובלי לאתחל. נטען ומוסר בזמן ריצה, כמו ספרייה משותפת של הקרנל, ורץ ב-<bdi dir="ltr">kernel mode</bdi>.</dd>
 <dt>טבלת קריאות המערכת (<bdi dir="ltr">syscall table</bdi>)</dt><dd>מערך של מצביעים לפונקציות הקרנל שמממשות את קריאות המערכת, לפי מספר הקריאה.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מעבדה 8 ומצגת <bdi dir="ltr">09_kernel1</bdi></summary><p>התוכן בעמוד לפי המצגת „מודול גרעין” (משה סולאמי) והחצי הראשון של מעבדה 8 (18.12). בהרצאה 13 נשאלה השאלה אם זה בבוחן: לא. „זה יהיה בתרגיל”, ו„זה חומר למבחן”.</p><p>המתרגל: „כל דבר שאנחנו עושים, אנחנו צריכים מאוד מאוד להיזהר ולשים לב לכל שורת קוד.” שורה אחת לא תקינה יכולה להפיל את כל המחשב, ולכן עובדים רק במכונה הווירטואלית. אם היא נתקעת, עושים לה <bdi dir="ltr">restart</bdi>. אם היא לא עולה יותר, מוחקים ויוצרים חדשה.</p></details>
+<details class="ctx"><summary>📅 מהקורס: מעבדה 8 ומצגת <bdi dir="ltr">09_kernel1</bdi></summary><p>הקבצים <code>hello.c</code>, <code>params.c</code>, <code>sysmod.c</code> ו-<code>Makefile</code> הם הקבצים שהמתרגל העלה.</p><p>התוכן בעמוד לפי המצגת „מודול גרעין” (משה סולאמי) והחצי הראשון של מעבדה 8 (18.12). בהרצאה 13 נשאלה השאלה אם זה בבוחן: לא. „זה יהיה בתרגיל”, ו„זה חומר למבחן”.</p><p>המתרגל: „כל דבר שאנחנו עושים, אנחנו צריכים מאוד מאוד להיזהר ולשים לב לכל שורת קוד.” שורה אחת לא תקינה יכולה להפיל את כל המחשב, ולכן עובדים רק במכונה הווירטואלית. אם היא נתקעת, עושים לה <bdi dir="ltr">restart</bdi>. אם היא לא עולה יותר, מוחקים ויוצרים חדשה.</p></details>
 
 <h2 id="km-space">מרחב הגרעין</h2>
 <div class="box theory"><div class="box-title">איפה הקרנל בזיכרון</div><div class="box-body">
@@ -506,6 +508,51 @@ clean:
 module_param(iVal, int, S_IRUSR);
 MODULE_PARM_DESC(iVal, "Integer value");</code></pre>
 <span class="fline">sudo insmod hello.ko iVal=3</span>
+<p>הקובץ מהמעבדה, <code>params.c</code>, מראה את שלושת הסוגים: מספר, מחרוזת (<code>charp</code>) ומערך:</p>
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/moduleparam.h&gt;
+#include &lt;linux/kernel.h&gt;
+#include &lt;linux/init.h&gt;
+MODULE_LICENSE("GPL");
+
+static int iVal;
+static char *sVal;
+static int iArr[4];
+static int arr_argc;
+
+module_param(iVal, int, 0000);
+MODULE_PARM_DESC(iVal, "Integer value");
+
+module_param(sVal, charp, 0000);
+MODULE_PARM_DESC(sVal, "String value");
+
+module_param_array(iArr, int, &amp;arr_argc, 0000);
+MODULE_PARM_DESC(iArr, "Array of ints (max 4)");
+
+int init_module(void)
+{
+    int i;
+    printk(KERN_INFO "Params: %d %s\n", iVal, sVal);
+    for (i = 0; i &lt; arr_argc; ++i) {
+        printk(KERN_INFO "\tiArr[%d]=%d\n", i, iArr[i]);
+    }
+    return 0;
+}
+
+void cleanup_module(void)
+{
+    printk(KERN_INFO "Goodbye\n");
+}</code></pre>
+<p>הרצנו אותו, והלוג אחרי הטעינה:</p>
+<pre><code class="language-bash">$ sudo insmod params.ko iVal=3 sVal=abc iArr=5,6,7
+Params: 3 abc
+    iArr[0]=5
+    iArr[1]=6
+    iArr[2]=7</code></pre>
+<ul>
+<li><strong>מערך:</strong> <code>module_param_array</code> מקבל גם מצביע למשתנה (<code>arr_argc</code>), והקרנל כותב לתוכו כמה ערכים הועברו בפועל. כאן 3, למרות שיש מקום ל-4.</li>
+<li><strong>הפרמטר האחרון הוא הרשאות</strong> של הקובץ שדרכו רואים את הפרמטר ב-<code>/sys</code>. <code>0000</code> אומר שלא יהיה קובץ כזה. <code>S_IRUSR</code> מהמצגת מאפשר ל-<code>root</code> לקרוא אותו.</li>
+</ul>
 
 <h2 id="km-sys">החלפת קריאת מערכת</h2>
 <div class="box theory"><div class="box-title">שלושה צעדים</div><div class="box-body">
@@ -516,6 +563,124 @@ MODULE_PARM_DESC(iVal, "Integer value");</code></pre>
 <li><strong>מחליפים את התא המתאים בטבלה.</strong> הבעיה: הזיכרון של הטבלה מוגן לקריאה בלבד. אבל אנחנו בקרנל, ולכן אפשר לעדכן רגיסטר של המעבד שמבטל את בדיקת הרשאות הכתיבה.</li>
 </ol>
 <p>וב-<code>cleanup_module</code> מחזירים את המצביע המקורי. אחרת, אחרי ההסרה, הטבלה מצביעה לקוד שכבר לא קיים.</p>
+</div></div>
+<h3>הקוד מהמעבדה: sysmod.c</h3>
+<p>המודול מחליף את <code>mkdir</code>, ומדפיס ללוג את שם התיקייה בכל פעם שמישהו יוצר תיקייה:</p>
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+MODULE_LICENSE("GPL");
+
+#include &lt;linux/syscalls.h&gt;
+#include &lt;linux/delay.h&gt;
+
+/* ***** Example w/ minimal error handling - for ease of reading ***** */
+
+unsigned long **sys_call_table;
+unsigned long original_cr0;
+
+asmlinkage long (*ref_mkdir)(const char __user *pathname, umode_t mode);
+
+asmlinkage long new_mkdir(const char __user *pathname, umode_t mode)
+{
+    int i;
+    long ret;
+    char kpath_name[11];
+    ret = ref_mkdir(pathname, mode);
+
+    for (i = 0; i &lt; 10; i++)
+        get_user(kpath_name[i], pathname + i);
+    
+    kpath_name[10] = '\0';
+    printk(KERN_INFO "Making folder: %s\n", kpath_name);
+
+    return ret;
+}
+
+static unsigned long **acquire_sys_call_table(void)
+{
+    unsigned long int offset = PAGE_OFFSET;
+    unsigned long **sct;
+
+    while (offset &lt; ULLONG_MAX) {
+        sct = (unsigned long **)offset;
+
+        if (sct[__NR_close] == (unsigned long *) sys_close)
+            return sct;
+
+        offset += sizeof(void *);
+    }
+    
+    return NULL;
+}
+
+int init_module(void) 
+{
+    if(!(sys_call_table = acquire_sys_call_table()))
+        return -1;
+
+    printk(KERN_INFO "Intercepting MKDIR syscall\n");    
+    original_cr0 = read_cr0();
+
+    write_cr0(original_cr0 &amp; ~0x00010000);
+    ref_mkdir = (void *)sys_call_table[__NR_mkdir];
+    sys_call_table[__NR_mkdir] = (unsigned long *)new_mkdir;
+    write_cr0(original_cr0);
+    
+    return 0;
+}
+
+void cleanup_module(void) 
+{
+    if(!sys_call_table) {
+        return;
+    }
+    printk(KERN_INFO "Restoring MKDIR syscall\n");
+    write_cr0(original_cr0 &amp; ~0x00010000);
+    sys_call_table[__NR_mkdir] = (unsigned long *)ref_mkdir;
+    write_cr0(original_cr0);
+    
+    msleep(2000);
+}</code></pre>
+<div class="tbl"><table>
+<tr><th>החלק</th><th>מה קורה שם</th></tr>
+<tr><td><code>acquire_sys_call_table</code></td><td>סורקים את מרחב הגרעין מההתחלה (<code>PAGE_OFFSET</code>), מצביע אחרי מצביע. אם בתא מספר <code>__NR_close</code> נמצאת הכתובת של <code>sys_close</code>, מצאנו את הטבלה.</td></tr>
+<tr><td><code>write_cr0(original_cr0 &amp; ~0x00010000)</code></td><td>מכבים את ביט 16 ברגיסטר <code>cr0</code>, הביט שמונע כתיבה לזיכרון לקריאה בלבד. מיד אחרי ההחלפה מחזירים את הערך המקורי.</td></tr>
+<tr><td><code>ref_mkdir</code></td><td>שומרים את המצביע המקורי, גם כדי לקרוא לו מתוך הגרסה שלנו וגם כדי להחזיר אותו בסוף.</td></tr>
+<tr><td><code>new_mkdir</code></td><td>קוראת ל-<code>mkdir</code> המקורית, מעתיקה עד 10 תווים מהשם עם <code>get_user</code>, מדפיסה, ומחזירה את הערך של המקורית.</td></tr>
+<tr><td><code>msleep(2000)</code></td><td>מחכים לפני שהקוד יורד מהזיכרון, כדי שמי שעדיין נמצא בתוך <code>new_mkdir</code> יספיק לסיים.</td></tr>
+</table></div>
+<div class="box warn"><div class="box-title">הקוד הזה לא מתקמפל על קרנל חדש או על <bdi dir="ltr">Mac</bdi> עם <bdi dir="ltr">ARM</bdi></div><div class="box-body">
+<p>ניסינו לקמפל אותו על קרנל <bdi dir="ltr">5.15</bdi> ל-<bdi dir="ltr">ARM</bdi>, כמו במכונה <code>perk/ubuntu-2204-arm64</code>. הקומפילציה נכשלת, משלוש סיבות:</p>
+<ul>
+<li><code>sys_close</code> כבר לא זמינה למודולים, ולכן אי אפשר לחפש לפיה את הטבלה.</li>
+<li><code>read_cr0</code> ו-<code>write_cr0</code> קיימות רק במעבדי <bdi dir="ltr">x86</bdi>. ב-<bdi dir="ltr">ARM</bdi> אין רגיסטר <code>cr0</code>.</li>
+<li>אין <code>__NR_mkdir</code> ב-<bdi dir="ltr">ARM</bdi> של 64 ביט. יש רק <code>mkdirat</code>.</li>
+</ul>
+<p><strong>למבחן</strong> חשוב להבין את שלושת הצעדים. <strong>לתרגיל</strong> כדאי לשאול את המתרגל על איזו סביבה צריך להריץ. <code>hello.c</code> ו-<code>params.c</code> עובדים בלי שינוי.</p>
+<details class="sol"><summary>העשרה: דרך אחרת לראות כל mkdir, שעובדת על קרנל <bdi dir="ltr">5.15</bdi> ל-<bdi dir="ltr">ARM</bdi></summary>
+<p>לא נלמד בקורס. במקום להחליף את הטבלה, מבקשים מהקרנל לקרוא לפונקציה שלנו בכל פעם שפונקציה מסוימת מתחילה (<code>kprobe</code>). זה מאפשר לצפות בקריאה, אבל לא להחליף אותה:</p>
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
+#include &lt;linux/kernel.h&gt;
+#include &lt;linux/kprobes.h&gt;
+#include &lt;linux/fs.h&gt;             /* struct filename */
+MODULE_LICENSE("GPL");
+
+/* runs just before the kernel's do_mkdirat(int dfd, struct filename *name, umode_t mode) */
+static int before_mkdir(struct kprobe *p, struct pt_regs *regs)
+{
+    struct filename *name = (struct filename *)regs_get_kernel_argument(regs, 1);
+    printk(KERN_INFO "Making folder: %s\n", name-&gt;name);   /* already in kernel memory */
+    return 0;
+}
+
+static struct kprobe kp = {
+    .symbol_name = "do_mkdirat",
+    .pre_handler = before_mkdir,
+};
+
+int init_module(void)     { return register_kprobe(&amp;kp); }
+void cleanup_module(void) { unregister_kprobe(&amp;kp); }</code></pre>
+<p>אחרי הטעינה, <code>mkdir /tmp/os_course</code> הוסיף ללוג את השורה <code>Making folder: /tmp/os_course</code>. אחרי ההסרה לא נוספו שורות.</p></details>
 </div></div>
 <div class="box exercise"><div class="box-title">תרגול נוסף מהמצגת</div><div class="box-body">
 <p>צרו מודול גרעין ש:</p>
@@ -531,7 +696,7 @@ MODULE_PARM_DESC(iVal, "Integer value");</code></pre>
 
 <nav class="pager" aria-label="מעבר בין נושאים">
 <a class="prev" href="crash.html"><span class="dir">הנושא הקודם</span><span class="nm">12.3 · עקביות אחרי קריסה</span></a>
-<a class="next" href="codes.html"><span class="dir">העשרה</span><span class="nm">העשרה · מעבדת קוד</span></a>
+<a class="next" href="drivers.html"><span class="dir">הנושא הבא</span><span class="nm">🔌 מנהלי התקן (מעבדה)</span></a>
 </nav>
 </main>
 </div>
