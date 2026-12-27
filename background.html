@@ -392,17 +392,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch5" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 5 · זומבים וסיגנלים · חלק 3 מתוך 3</div>
-  <h1>חזית ורקע: איסוף זומבים בלי לחכות</h1>
-  <p class="hook"><bdi dir="ltr">shell</bdi> שמריץ פקודות ברקע חייב לאסוף אותן בעצמו, בלי לעצור את העבודה. בעמוד הזה: שני מוקשים, איסוף בלי חסימה, והשוואה בין שתי הדרכים לאסוף.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>חזית</dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> מחכה לו לפני שהוא מקבל את הפקודה הבאה.</dd>
-<dt>רקע</dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
-<dt><bdi dir="ltr">WNOHANG</bdi></dt><dd>דגל ל-<bdi dir="ltr">waitpid</bdi>: אם יש ילד שכבר הסתיים, אוספים אותו. אם אין, חוזרים מיד במקום לחכות.</dd>
-<dt><bdi dir="ltr">EINTR</bdi></dt><dd>ערך <bdi dir="ltr">errno</bdi> שאומר שקריאה חוסמת נקטעה בגלל סיגנל. זו לא שגיאה אמיתית.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: תרגול נוסף</summary><p>התרגיל „טיפול בסיגנלים” הוא התרגול הנוסף משקף 24.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 5 · זומבים וסיגנלים · חלק 3 מתוך 3</div><p class="src">מעבדה 2</p></div>
+<h1>תהליכים ברקע: איסוף זומבים בלי לחכות</h1>
+<p class="hook">איך <bdi dir="ltr">shell</bdi> אוסף תהליכים שרצים ברקע, בלי להפסיק לעבוד.</p>
+</div><p class="klead">לתהליך ב<strong>חזית</strong> ה-<bdi dir="ltr">shell</bdi> מחכה, ולתהליך ב<strong>רקע</strong> הוא לא מחכה. אבל גם את תהליכי הרקע חייבים לאסוף, אחרת הם נשארים זומבים. אוספים אותם עם <code dir="ltr">waitpid</code> והדגל <strong><code dir="ltr">WNOHANG</code></strong>, שאומר: אם אף ילד לא הסתיים, לא לחכות.</p>
+
+
 <h2 id="bg">חזית ורקע: איסוף זומבים בלי לחכות</h2>
 <p>ב-<bdi dir="ltr">bash</bdi>, <code>sleep 20</code> תוקע את הטרמינל ל-20 שניות, ו-<code>sleep 20 &amp;</code> מחזיר את ה-<bdi dir="ltr">prompt</bdi> מיד. ההבדל הוא רק בשאלה אם ה-<bdi dir="ltr">shell</bdi> מחכה לילד:</p>
 <div class="tbl"><table>
@@ -411,7 +406,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>כשהילד מסתיים</strong></td><td>ההמתנה אוספת אותו מיד</td><td>הוא נשאר <strong>זומבי</strong> עד שמישהו יאסוף אותו</td></tr>
 </table></div>
 <p>תהליך שרץ הרבה זמן ומריץ ילדים ברקע, כמו <bdi dir="ltr">shell</bdi>, חייב לאסוף אותם בעצמו, אחרת הזומבים מצטברים. יש כאן שני מוקשים, ושתי דרכים לאסוף.</p>
-
 <h3>מוקש 1: לחכות לילד הנכון</h3>
 <p><code>wait(NULL)</code> אוסף <strong>ילד כלשהו</strong>. אם ילד מהרקע כבר הסתיים ומחכה כזומבי, <code>wait</code> יחזור מיד איתו – וההורה ימשיך בזמן שהילד מהחזית עוד רץ:</p>
 <pre><code class="language-c">pid_t bg = fork();
@@ -425,9 +419,8 @@ printf("waitpid(fg) returned %d\n", waitpid(fg, NULL, 0));</code></pre>
 <pre><code>bg=4951 fg=4953 wait returned 4951
 waitpid(fg) returned 4953</code></pre>
 <p><code>wait</code> החזיר את הילד מהרקע בלי לחכות בכלל. לחזית מחכים עם <code>waitpid(pid, NULL, 0)</code>, ל-<bdi dir="ltr">PID</bdi> המדויק – ורק הוא באמת חיכה שתי שניות.</p>
-
 <h3>איסוף בלי לחסום: <code>WNOHANG</code></h3>
-<p><code>waitpid(-1, NULL, WNOHANG)</code> פירושו: "אם יש ילד כלשהו שכבר הסתיים, תאסוף אותו; אם אין, אל תחכה". הערך שחוזר אומר מה קרה. כל השורות בטבלה נבדקו בהרצה:</p>
+<p><code>waitpid(-1, NULL, WNOHANG)</code> פירושו: "אם יש ילד כלשהו שכבר הסתיים, תאסוף אותו; אם אין, אל תחכה". הערך שחוזר אומר מה קרה.:</p>
 <div class="tbl"><table>
 <tr><th>מחזיר</th><th>פירוש</th></tr>
 <tr><td class="num"><bdi dir="ltr">&gt; 0</bdi></td><td>ילד שהסתיים נאסף, וזה ה-<bdi dir="ltr">PID</bdi> שלו. ייתכן שיש עוד, אז קוראים שוב</td></tr>
@@ -435,7 +428,6 @@ waitpid(fg) returned 4953</code></pre>
 <tr><td class="num"><bdi dir="ltr">-1</bdi></td><td>אין ילדים בכלל (<code>errno</code> = <code>ECHILD</code>), או שגיאה</td></tr>
 </table></div>
 <p>קריאה אחת אוספת ילד <strong>אחד</strong>. כדי לאסוף את כולם קוראים בלולאה, עד שחוזר 0 או <bdi dir="ltr">-1</bdi>.</p>
-
 <h3>מוקש 2: סיגנל קוטע קריאה חוסמת</h3>
 <p>הדרך הראשונה לאסוף היא <bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi>, כמו בדוגמה למעלה. אבל כשמגיע סיגנל ויש לו <bdi dir="ltr">handler</bdi>, קריאת מערכת שהתהליך חסום בה <strong>נקטעת</strong>: אחרי שה-<bdi dir="ltr">handler</bdi> רץ, היא חוזרת מוקדם במקום להמשיך לחכות. רואים את זה בדוגמה מהקורס:</p>
 <pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -476,15 +468,14 @@ int main(int argc, char *argv[])
     }
     return 0;
 }</code></pre>
-<p>למה <code>sleep</code> בלולאה? כי אחרי שנייה הילד מסתיים, מגיע <bdi dir="ltr">SIGCHLD</bdi>, וה-<code>sleep(5)</code> של ההורה נקטע. <code>sleep</code> מחזירה את מספר השניות שנשארו, והלולאה ממשיכה לישון את השאר. כשהוספתי הדפסה של הערך שחזר, ההרצה הראתה:</p>
+<p>למה <code dir="ltr">sleep</code> בלולאה? אחרי שנייה הילד מסתיים, מגיע <bdi dir="ltr">SIGCHLD</bdi>, וה-<code dir="ltr">sleep(5)</code> של ההורה נקטעת. <code dir="ltr">sleep</code> מחזירה את מספר השניות שנשארו, והלולאה ממשיכה לישון את השאר. כך נראית הדפסה של הערך שחזר:</p>
 <pre><code>5590: Child 5591 terminated
 5590: sleep returned 3
 5590: sleep returned 0</code></pre>
-<p>אותו דבר קורה לכל קריאה חוסמת. בדקתי עם הורה שחסום ב-<code>read</code> (מחכה לקלט) ועם הורה שחסום ב-<code>waitpid(fg, NULL, 0)</code> (מחכה לילד מהחזית), כשילד אחר מסתיים באמצע. שתי הקריאות חזרו מיד עם <bdi dir="ltr">-1</bdi>:</p>
+<p>אותו דבר קורה לכל קריאה חוסמת. אם הורה חסום ב-<code dir="ltr">read</code> (מחכה לקלט) או ב-<code dir="ltr">waitpid(fg, NULL, 0)</code> (מחכה לילד מהחזית), וילד אחר מסתיים באמצע, הקריאה חוזרת מיד עם <code dir="ltr">-1</code>:</p>
 <pre><code>read: Interrupted system call
 waitpid: Interrupted system call</code></pre>
 <p><code>errno</code> שווה ל-<code>EINTR</code>: זו לא שגיאה אמיתית, רק "נקטעתי". מי שמשתמש ב-<bdi dir="ltr">handler</bdi> צריך לצפות לזה בכל קריאה חוסמת בתוכנית, אחרת התוכנית תתנהג כאילו הקלט נגמר או שהילד הסתיים.</p>
-
 <h3>שתי דרכים לאסוף</h3>
 <div class="tbl"><table>
 <tr><th></th><th><bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi></th><th>בדיקה בנקודה קבועה בלולאה</th></tr>
@@ -523,7 +514,6 @@ worker 4911 finished
 parent busy...
 worker 4912 finished</code></pre>
 <p>ההורה אף פעם לא נחסם בגלל העובדים, ואף עובד לא נשאר זומבי יותר מסיבוב אחד.</p>
-
 <h2 id="errno">ניהול שגיאות</h2>
 <p>כמעט כל קריאת מערכת מחזירה <code>int</code>, ו<span class="keypoint">-1 תמיד מציין כישלון</span>. הסיבה נשמרת במשתנה הגלובלי <code>errno</code>, שמתעדכן אחרי כל קריאת מערכת – לכן בודקים אותו מיד.</p>
 <p>שני ערכים נפוצים בפרק הזה: <code>ECHILD</code> – אין ילדים לחכות להם, ו-<code>EINTR</code> – סיגנל קטע את הקריאה (<a href="#bg">למעלה</a>).</p>
@@ -531,9 +521,8 @@ worker 4912 finished</code></pre>
     perror("fork");                          // fork: Resource temporarily unavailable
     fprintf(stderr, "%s\n", strerror(errno)); // same text, as a string
 }</code></pre>
-
 <h2 id="ex5">תרגיל: טיפול בסיגנלים</h2>
-<div class="box exercise"><div class="box-title">תרגול נוסף</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל</span></div><div class="kbox-b">
 <p>כתבו תוכנית ש:</p>
 <ul>
 <li>מטפלת ב-<bdi dir="ltr">SIGINT</bdi> וב-<bdi dir="ltr">SIGCHLD</bdi> <strong>באותה פונקציה</strong> (רמז: הארגומנט של ה-<bdi dir="ltr">handler</bdi>).</li>
@@ -542,7 +531,7 @@ worker 4912 finished</code></pre>
 <li>בכל <bdi dir="ltr">SIGINT</bdi>: אם יש ילד (ככל שההורה יודע) – הורגת אותו עם <bdi dir="ltr">SIGKILL</bdi>; אחרת יוצרת ילד חדש (רמז: משתנה גלובלי).</li>
 <li>מדפיסה כל שלב.</li>
 </ul>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;signal.h&gt;
@@ -606,8 +595,8 @@ int main(void) {
 [parent] created child 3188
 [parent] SIGCHLD mode: reap zombies</code></pre>
 <p>במצב "<bdi dir="ltr">default</bdi>" ילד שמת נשאר זומבי ולא נוצר ילד חדש. הזומבי ייאסף בפעם הבאה שה-<bdi dir="ltr">handler</bdi> ירוץ במצב איסוף, כי <code>waitpid(-1, ...)</code> אוסף כל ילד. הערה: הפונקציה <code>printf</code> אינה בטוחה לשימוש בתוך <bdi dir="ltr">handler</bdi> (היא לא <bdi dir="ltr">async-signal-safe</bdi>), אבל בתרגיל הזה מקובל להשתמש בה לצורך הדגמה.</p>
-</details>
-<details class="sol course-src"><summary>הפתרון שמופיע בקורס</summary>
+</div></details>
+<details class="sol course-src"><summary>הפתרון שמופיע בקורס</summary><div class="ans">
 <pre><code class="language-c">#include &lt;sys/time.h&gt;
 #include &lt;sys/stat.h&gt;
 #include &lt;sys/types.h&gt;
@@ -686,22 +675,19 @@ int main(int argc, char *argv[])
 }</code></pre>
 <p>שני דברים שכדאי לשים לב אליהם בפתרון הזה. ההחלפה בין <code>act1</code> ל-<code>act2</code> נעשית דרך הפרמטר השלישי של <code>sigaction</code>: הקריאה מתקינה את <code>act1</code> וכותבת לתוך <code>act2</code> את הטיפול שהיה קודם, כך שבפעם הבאה הם מתחלפים שוב. בגלל זה השורות שלפניה לא באמת נחוצות: <code>tmp</code> לא בשימוש (כנראה הכוונה הייתה <code>act2 = tmp</code>), ו-<code>gcc -Wall</code> מזהיר עליו: <code>unused variable 'tmp'</code>. התוכנית עובדת בכל זאת.</p>
 <p>וב-<bdi dir="ltr">handler</bdi> של <bdi dir="ltr">SIGCHLD</bdi> יש <code>wait</code> רגיל ולא לולאה עם <code>WNOHANG</code>. כאן זה מספיק, כי יש לכל היותר ילד אחד בכל רגע.</p>
-</details>
+</div></details>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">wait(NULL)</bdi> אוסף ילד כלשהו, ויכול להחזיר ילד מהרקע במקום ילד החזית. לחזית מחכים עם <bdi dir="ltr">waitpid(pid, NULL, 0)</bdi>.</li>
 <li><bdi dir="ltr">waitpid(-1, NULL, WNOHANG)</bdi> אוסף ילד אחד בלי לחסום. כדי לאסוף את כולם קוראים לו בלולאה.</li>
 <li>סיגנל קוטע קריאה חוסמת, והיא חוזרת עם <bdi dir="ltr">EINTR</bdi>. צריך לבדוק את זה ולנסות שוב.</li>
 <li>שתי דרכים לאסוף: <bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi>, או בדיקה עם <bdi dir="ltr">WNOHANG</bdi> בנקודה קבועה בלולאה.</li>
 <li>כמעט כל קריאת מערכת מחזירה 1− בכישלון, והסיבה נמצאת ב-<bdi dir="ltr">errno</bdi>.</li>
 </ul></div></div>
-
 </section>
 <a class="mta-enrich" href="codes.html#g-sig"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">kill, SIGINT, SIGCHLD, זומבים ויתומים – רצים מול העיניים</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=signals" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="drill" href="https://eliorch.github.io/osque/#t=signals" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="zombies.html"><span class="dir">הנושא הקודם</span><span class="nm">5.2 · יתומים, זומבים וסיגנלים</span></a>
 <a class="next" href="redir.html"><span class="dir">הנושא הבא</span><span class="nm">6.1 · exec וקבצים</span></a>
 </nav>

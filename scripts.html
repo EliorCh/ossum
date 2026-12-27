@@ -392,22 +392,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch2" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 2 · סביבת העבודה · חלק 2 מתוך 3</div>
-  <h1>סקריפטים, הפניות והרשאות</h1>
-  <p class="hook">מה צריך לדעת כדי לכתוב סקריפט <bdi dir="ltr">bash</bdi> שעובד: ארגומנטים ומרכאות, נתיבים, קוד יציאה, ירידות שורה, ואיך מפנים קלט ופלט ומשנים הרשאות.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>ארגומנט</dt><dd>מילה שמועברת לסקריפט בשורת הפקודה. בתוך הסקריפט: <bdi dir="ltr">$1</bdi>, <bdi dir="ltr">$2</bdi> וכן הלאה, ו-<bdi dir="ltr">$#</bdi> הוא המספר שלהם.</dd>
-<dt>החלפת פקודה</dt><dd><bdi dir="ltr">$(command)</bdi> מריץ את הפקודה ושם את הפלט שלה במקום.</dd>
-<dt>קוד יציאה</dt><dd>המספר שכל פקודה מחזירה: 0 אם הצליחה, וכל מספר אחר אם נכשלה.</dd>
-<dt>הפניה</dt><dd>חיבור של ערוץ סטנדרטי לקובץ במקום לטרמינל, למשל <bdi dir="ltr">> out.txt</bdi>.</dd>
-<dt>שרשור (<bdi dir="ltr">pipe</bdi>)</dt><dd><bdi dir="ltr">cmd1 | cmd2</bdi>: הפלט של הפקודה הראשונה הוא הקלט של השנייה.</dd>
-<dt>הרשאות</dt><dd>מי מותר לקרוא, לכתוב ולהריץ כל קובץ. משנים עם <bdi dir="ltr">chmod</bdi>.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: תרגול 1</summary><p>התרגיל „סקריפט עם nano” הוא התרגול הנוסף משקף 25. בשקף 22 של התרגול <code>printf</code> ו-<code>scanf</code> מוחלפים.</p></details>
-<h2 id="scripts">סקריפטים: מה שצריך לדעת</h2>
-<p>סקריפט הוא קובץ עם רצף פקודות, בדיוק כמו בשורת הפקודה. סיומת מקובלת (לא חובה): <code>.sh</code>. השורה הראשונה מציינת את המפרש, ואז נותנים הרשאת ריצה. כל הדוגמאות כאן הורצו, והפלט שמוצג הוא הפלט האמיתי.</p>
+<div class="chaprow"><div class="ch-num">פרק 2 · סביבת העבודה · חלק 2 מתוך 3</div><p class="src">תרגול 1</p></div>
+<h1>סקריפטים, הפניות והרשאות ב-<bdi dir="ltr">shell</bdi></h1>
+<p class="hook">מה צריך כדי לכתוב סקריפט שעובד גם עם רווחים בשמות וגם כשפקודה נכשלת.</p>
+</div><p class="klead"><strong>סקריפט</strong> הוא קובץ עם פקודות <bdi dir="ltr">shell</bdi>, שרצות אחת אחרי השנייה. הוא מקבל <strong>ארגומנטים</strong> משורת הפקודה, ובודק הצלחה לפי <strong>קוד היציאה</strong> של כל פקודה: 0 אם הצליחה, ומספר אחר אם נכשלה. עם <strong>הפניה</strong> ו<strong>שרשור</strong> קובעים מאיפה מגיע הקלט ולאן הולך הפלט.</p>
 
+
+<h2 id="scripts">סקריפטים: מה שצריך לדעת</h2>
+<p>סקריפט הוא קובץ עם רצף פקודות, בדיוק כמו בשורת הפקודה. סיומת מקובלת, אבל לא חובה, היא <code dir="ltr">.sh</code>. השורה הראשונה מציינת מי מריץ את הקובץ, ואז נותנים לו הרשאת ריצה.</p>
 <h3>ארגומנטים</h3>
 <pre><code class="language-bash">#!/bin/bash
 echo "script: $0"
@@ -428,7 +420,6 @@ count:  3</code></pre>
 <tr><td class="mono">"$@"</td><td>כל הארגומנטים, כל אחד בנפרד</td></tr>
 </table></div>
 <p><code>"two words"</code> הוא ארגומנט <strong>אחד</strong>: המרכאות קובעות איפה מילה מתחילה ונגמרת, וה-<bdi dir="ltr">shell</bdi> מוריד אותן לפני שהוא מעביר את הארגומנט.</p>
-
 <h3>מרכאות: למה תמיד <code>"$1"</code></h3>
 <p>אחרי שמשתנה מוחלף בערך שלו, <bdi dir="ltr">bash</bdi> מפצל את התוצאה לפי רווחים. בלי מרכאות, ערך עם רווח הופך לשני ארגומנטים:</p>
 <pre><code class="language-bash">name="My Docs"
@@ -439,7 +430,6 @@ mkdir "$name"    # one folder: My Docs</code></pre>
 <tr><td class="mono">echo "home: $HOME"</td><td>מרכאות כפולות: משתנים מוחלפים. <code>home: /home/vagrant</code></td></tr>
 <tr><td class="mono">echo 'home: $HOME'</td><td>מרכאות בודדות: הכל מילולי. <code>home: $HOME</code></td></tr>
 </table></div>
-
 <h3>החלפת פקודה: <code>$(...)</code></h3>
 <p><code>$(פקודה)</code> מריץ את הפקודה ושם את הפלט שלה במקומו. כך מכניסים תוצאה של פקודה לתוך שורה אחרת:</p>
 <pre><code class="language-bash">echo "today is $(date +%A)"
@@ -447,14 +437,12 @@ lines=$(wc -l &lt; notes.txt)          # save the output in a variable (no space
 echo "$(basename /home/vagrant/src/main.c)"   # main.c
 echo "$(dirname /home/vagrant/src/main.c)"    # /home/vagrant/src</code></pre>
 <p><code>basename</code> משאיר רק את שם הקובץ מתוך נתיב מלא, ו-<code>dirname</code> את התיקייה שלו. שימושי כשמקבלים נתיב מלא כארגומנט ורוצים את השם בלבד, למשל כדי ליצור קובץ באותו שם במקום אחר.</p>
-
 <h3>נתיבים בסקריפט</h3>
 <ul>
 <li>הסקריפט רץ ב<strong>תיקיית העבודה של מי שהריץ אותו</strong>, לא בתיקייה שבה הוא שמור. <code>mkdir out</code> ייצור את <code>out</code> איפה שהמשתמש עומד.</li>
 <li><code>cd</code> בתוך סקריפט משנה את התיקייה רק לסקריפט. כשהוא מסתיים, הטרמינל נשאר איפה שהיה.</li>
 <li>אחרי <code>cd</code>, נתיב יחסי שקיבלתם כארגומנט כבר לא מצביע לאותו מקום. לכן עובדים עם נתיבים מלאים, או כותבים את היעד במפורש: <code>"$1/file.txt"</code> במקום <code>cd "$1"</code> ואז <code>file.txt</code>.</li>
 </ul>
-
 <h3>קוד יציאה ושרשור</h3>
 <p>כל פקודה מחזירה מספר: <bdi dir="ltr">0</bdi> = הצליחה, כל דבר אחר = נכשלה. הקוד של הפקודה האחרונה נמצא ב-<code>$?</code>:</p>
 <pre><code>$ ls nofile; echo "exit code: $?"
@@ -463,7 +451,6 @@ exit code: 2
 $ ls / &gt; /dev/null; echo "exit code: $?"
 exit code: 0</code></pre>
 <p>על זה בנוי <code>&amp;&amp;</code>: <code>gcc p.c -Wall -o p &amp;&amp; ./p</code> מריץ את התוכנית רק אם הקומפילציה הצליחה. גם תוכנית <bdi dir="ltr">C</bdi> מחזירה קוד כזה – הערך שהיא מחזירה מ-<code>main</code>.</p>
-
 <h3>ירידות שורה: <bdi dir="ltr">LF</bdi> ולא <bdi dir="ltr">CRLF</bdi></h3>
 <p>ב-<bdi dir="ltr">Windows</bdi> כל שורה נגמרת בשני תווים <bdi dir="ltr">(CRLF, <code>\r\n</code>)</bdi>, וב-<bdi dir="ltr">Linux</bdi> בתו אחד <bdi dir="ltr">(LF, <code>\n</code>)</bdi>. סקריפט שנכתב ב-<bdi dir="ltr">Windows</bdi> נראה תקין בעורך, אבל ה-<code>\r</code> הנסתר נדבק לכל שורה. בשורה הראשונה המפרש נעשה <code>/bin/bash\r</code>, שלא קיים, וההרצה נכשלת בהודעה מבלבלת:</p>
 <pre><code>$ ./script.sh
@@ -474,7 +461,6 @@ bash: ./script.sh: /bin/bash^M: bad interpreter: No such file or directory</code
 <li>מתוך ה-<bdi dir="ltr">VM</bdi>, בלי עורך: <code>sed -i 's/\r$//' script.sh</code></li>
 </ul>
 <p>אותה בעיה קיימת גם בקבצי <bdi dir="ltr">C</bdi> ובקבצי קלט לבדיקות, אבל שם היא שקטה יותר: התו <code>\r</code> נכנס לנתונים בלי הודעת שגיאה.</p>
-
 <h3>דיבוג: <code>bash -x</code></h3>
 <p>מריץ את הסקריפט ומדפיס כל פקודה, <strong>אחרי</strong> שכל המשתנים כבר הוחלפו, לפני שהיא רצה. כך רואים בדיוק מה הסקריפט עשה:</p>
 <pre><code>$ bash -x ./lines.sh /tmp/notes.txt /tmp/out
@@ -484,18 +470,16 @@ bash: ./script.sh: /bin/bash^M: bad interpreter: No such file or directory</code
 + echo 'notes.txt: 3 lines'
 + cat /tmp/out/summary.txt
 notes.txt: 3 lines</code></pre>
-
-<div class="box exercise"><div class="box-title">תרגיל: סיכום שורות</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל: סיכום שורות</span></div><div class="kbox-b">
 <p>כתבו סקריפט <code>lines.sh</code> שמקבל נתיב מלא לקובץ ונתיב לתיקייה קיימת, וכותב לתוך <code>summary.txt</code> בתיקייה שורה אחת בפורמט <code>&lt;file name&gt;: &lt;N&gt; lines</code> (שם הקובץ בלבד, בלי התיקיות). אחר כך הסקריפט מדפיס את הקובץ שנוצר.</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <pre><code class="language-bash">#!/bin/bash
 n=$(wc -l &lt; "$1")
 echo "$(basename "$1"): $n lines" &gt; "$2/summary.txt"
 cat "$2/summary.txt"</code></pre>
-<p><code>wc -l &lt; "$1"</code> (עם הפניית קלט) מדפיס רק את המספר. <code>wc -l "$1"</code> היה מדפיס גם את שם הקובץ. בדקתי בהרצה על קובץ בן 3 שורות: הפלט <code>notes.txt: 3 lines</code>.</p>
-</details>
+<p><code dir="ltr">wc -l &lt; "$1"</code> (עם הפניית קלט) מדפיס רק את המספר. <code dir="ltr">wc -l "$1"</code> היה מדפיס גם את שם הקובץ. עבור קובץ בן 3 שורות הפלט הוא <code dir="ltr">notes.txt: 3 lines</code>.</p>
+</div></details>
 </div></div>
-
 <h3>משתני סביבה</h3>
 <div class="tbl"><table>
 <tr><th>פעולה</th><th>תחביר</th></tr>
@@ -507,7 +491,6 @@ cat "$2/summary.txt"</code></pre>
 <tr><td>ארגומנטים לסקריפט</td><td class="mono"><code>$1, $2, ...</code></td></tr>
 <tr><td>מתוך <bdi dir="ltr">C</bdi></td><td class="mono">getenv() / setenv()</td></tr>
 </table></div>
-
 <h2 id="redir">הפניות ושרשור</h2>
 <p>לכל תוכנית שלושה ערוצים סטנדרטיים, שכברירת מחדל מחוברים לטרמינל:</p>
 <div class="tbl"><table>
@@ -516,8 +499,8 @@ cat "$2/summary.txt"</code></pre>
 <tr><td class="mono">stdout (1)</td><td>פלט סטנדרטי</td><td class="mono">printf</td></tr>
 <tr><td class="mono">stderr (2)</td><td>דיווח שגיאות</td><td class="mono">perror, fprintf(stderr, ...)</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">טעות בשקף</div><div class="box-body">
-<p>בשקף 22 של התרגול <code>printf</code> ו-<code>scanf</code> מוחלפים. הנכון: <code>scanf</code> קורא מ-<code>stdin</code>, ו-<code>printf</code> כותב ל-<code>stdout</code>.</p>
+<div class="kbox warn"><div class="kbox-h"><span>איזו פונקציה לאיזה ערוץ?</span></div><div class="kbox-b">
+<p><code dir="ltr">scanf</code> קוראת מ-<code dir="ltr">stdin</code>, ו-<code dir="ltr">printf</code> כותבת ל-<code dir="ltr">stdout</code>.</p>
 </div></div>
 <div class="tbl"><table>
 <tr><th>תחביר</th><th>משמעות</th></tr>
@@ -529,23 +512,22 @@ cat "$2/summary.txt"</code></pre>
 <tr><td class="mono">cat somefile | head -7 | tail -5</td><td>שורות 3–7 של הקובץ</td></tr>
 </table></div>
 <p>אפשר לשלב הכל: הרצה ברקע עם הפניה ושרשור באותה שורה. בפרק 3 נראה שה-<bdi dir="ltr">shell</bdi> מממש בדיוק את זה בעזרת <code>fork</code> ו-<code>exec</code>.</p>
-
 <h2 id="perm">הרשאות</h2>
 <p>לכל משתמש יש שם, והוא שייך לקבוצה אחת או יותר (הפקודה <code>id</code> מציגה). <code>sudo</code> מריץ פקודה כ-<bdi dir="ltr">superuser</bdi>. לכל קובץ יש בעלים וקבוצה, ו-3 הרשאות לכל אחד מ-3 סוגי משתמשים:</p>
 <figure>
-<svg viewBox="0 0 520 140" width="520" role="img" aria-label="מחרוזת הרשאות rwx">
-  <g class="mono" font-size="22" text-anchor="middle">
-    <text x="40" y="58" fill="var(--muted)">-</text>
-    <rect x="62" y="28" width="130" height="44" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="127" y="58" fill="var(--fg)">r w x</text>
-    <rect x="202" y="28" width="130" height="44" rx="5" fill="var(--example-bg)" stroke="var(--example)"/><text x="267" y="58" fill="var(--fg)">r - x</text>
-    <rect x="342" y="28" width="130" height="44" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="407" y="58" fill="var(--fg)">- - -</text>
-  </g>
-  <g font-size="14" text-anchor="middle" fill="var(--muted)">
-    <text x="127" y="96" class="mono">user (u) = 7</text>
-    <text x="267" y="96" class="mono">group (g) = 5</text>
-    <text x="407" y="96" class="mono">others (o) = 0</text>
-    <text x="260" y="128" class="mono" fill="var(--fg)">r=4  w=2  x=1   →   chmod 750</text>
-  </g>
+<svg aria-label="מחרוזת הרשאות rwx" role="img" viewbox="0 0 520 140" width="520">
+<g class="mono" font-size="22" text-anchor="middle">
+<text fill="var(--muted)" x="40" y="58">-</text>
+<rect fill="var(--theory-bg)" height="44" rx="5" stroke="var(--theory)" width="130" x="62" y="28"></rect><text fill="var(--fg)" x="127" y="58">r w x</text>
+<rect fill="var(--example-bg)" height="44" rx="5" stroke="var(--example)" width="130" x="202" y="28"></rect><text fill="var(--fg)" x="267" y="58">r - x</text>
+<rect fill="var(--exercise-bg)" height="44" rx="5" stroke="var(--exercise)" width="130" x="342" y="28"></rect><text fill="var(--fg)" x="407" y="58">- - -</text>
+</g>
+<g fill="var(--muted)" font-size="14" text-anchor="middle">
+<text class="mono" x="127" y="96">user (u) = 7</text>
+<text class="mono" x="267" y="96">group (g) = 5</text>
+<text class="mono" x="407" y="96">others (o) = 0</text>
+<text class="mono" fill="var(--fg)" x="260" y="128">r=4  w=2  x=1   →   chmod 750</text>
+</g>
 </svg>
 <figcaption>כך נראית הרשאה ב-<bdi dir="ltr">ls -l</bdi></figcaption>
 </figure>
@@ -556,9 +538,8 @@ cat "$2/summary.txt"</code></pre>
 <tr><td class="mono">chmod 700 f</td><td>הכל לבעלים, כלום לאחרים</td></tr>
 <tr><td class="mono">chown / chgrp</td><td>שינוי בעלים / קבוצה</td></tr>
 </table></div>
-
 <h2 id="ex2">תרגיל: סקריפט עם <bdi dir="ltr">nano</bdi></h2>
-<div class="box exercise"><div class="box-title">תרגול נוסף</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל</span></div><div class="kbox-b">
 <p>כתבו סקריפט ש:</p>
 <ol>
 <li>יוצר תיקייה חדשה בתיקיית המשתמש, ששמה הוא הארגומנט הראשון.</li>
@@ -569,7 +550,7 @@ cat "$2/summary.txt"</code></pre>
 <li>מריץ את התוכנית עם הפניית פלט לקובץ בתיקיית המשתמש.</li>
 <li>מוחק את התיקייה וכל תוכנה בפקודה אחת – רק אם ההרצה הצליחה.</li>
 </ol>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <pre><code class="language-bash">#!/bin/bash
 mkdir ~/"$1" &amp;&amp; \
 cp /vagrant/hello.c ~/"$1"/ &amp;&amp; \
@@ -577,9 +558,9 @@ gcc ~/"$1"/hello.c -Wall -o ~/"$1"/hello &amp;&amp; \
 chmod 700 ~/"$1"/hello &amp;&amp; \
 ls -la ~/"$1" &amp;&amp; \
 ~/"$1"/hello &gt; ~/output.out &amp;&amp; rm -r ~/"$1"</code></pre>
-<p>הנקודה החשובה היא <code>&amp;&amp;</code> לפני <code>rm -r</code>: המחיקה קורית רק אם התוכנית החזירה 0. בדקתי את הסקריפט בהרצה אמיתית, עם תיקייה מדומה שהחליפה את <code>/vagrant</code>. התוצאה: <code>hello</code> נוצר עם <code>-rwx------</code>, הפלט נכתב ל-<code>~/output.out</code>, והתיקייה נמחקה.</p>
-</details>
-<details class="sol course-src"><summary>הפתרון שמופיע בקורס: <code>ex01.sh</code></summary>
+<p>הנקודה החשובה היא <code dir="ltr">&amp;&amp;</code> לפני <code dir="ltr">rm -r</code>: המחיקה קורית רק אם התוכנית החזירה 0.</p>
+</div></details>
+<details class="sol course-src"><summary>הפתרון שמופיע בקורס: <code>ex01.sh</code></summary><div class="ans">
 <pre><code class="language-bash">#!/bin/bash
 
 mkdir ~/$1
@@ -590,21 +571,18 @@ chmod o-rwx ~/$1/test
 ls -la ~/$1
 ~/$1/test 5 &gt; ~/test.out &amp;&amp; rm -rf ~/$1</code></pre>
 <p>ההבדלים מהפתרון שלמעלה: כאן כל צעד בשורה נפרדת, ורק המחיקה בסוף תלויה בהצלחה (<code>&amp;&amp;</code>), כלומר צעד שנכשל באמצע לא עוצר את השאר. ההרשאות נקבעות בשתי פקודות: הוספה לבעלים והסרה מ-<code>others</code>, בלי לגעת בקבוצה – בעוד ש-<code>chmod 700</code> מסיר גם את הרשאות הקבוצה. ו-<code>$1</code> כתוב בלי מרכאות, אז שם תיקייה עם רווח יישבר (<a href="#scripts">מרכאות</a>).</p>
-</details>
+</div></details>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>תמיד כותבים <bdi dir="ltr">"$1"</bdi> במרכאות. בלי מרכאות, ערך עם רווח מתפצל לכמה ארגומנטים.</li>
 <li>סקריפט רץ בתיקיית העבודה של מי שהריץ אותו. אחרי <bdi dir="ltr">cd</bdi>, נתיב יחסי שהתקבל כארגומנט כבר לא נכון.</li>
-<li><bdi dir="ltr">&&</bdi> מריץ את הפקודה השנייה רק אם הראשונה הצליחה (קוד יציאה 0).</li>
+<li><bdi dir="ltr">&amp;&amp;</bdi> מריץ את הפקודה השנייה רק אם הראשונה הצליחה (קוד יציאה 0).</li>
 <li>סקריפט שנכתב ב-<bdi dir="ltr">Windows</bdi> נשבר בגלל <bdi dir="ltr">CRLF</bdi>. ממירים ל-<bdi dir="ltr">LF</bdi>.</li>
 <li><bdi dir="ltr">bash -x</bdi> מדפיס כל פקודה, אחרי החלפת המשתנים, לפני שהיא רצה.</li>
-<li>לכל תוכנית שלושה ערוצים: <bdi dir="ltr">stdin</bdi>, <bdi dir="ltr">stdout</bdi> ו-<bdi dir="ltr">stderr</bdi>. <bdi dir="ltr">></bdi> מפנה פלט, <bdi dir="ltr"><</bdi> קלט, ו-<bdi dir="ltr">|</bdi> משרשר.</li>
+<li>לכל תוכנית שלושה ערוצים: <bdi dir="ltr">stdin</bdi>, <bdi dir="ltr">stdout</bdi> ו-<bdi dir="ltr">stderr</bdi>. <bdi dir="ltr">&gt;</bdi> מפנה פלט, <bdi dir="ltr">&lt;</bdi> קלט, ו-<bdi dir="ltr">|</bdi> משרשר.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="workenv.html"><span class="dir">הנושא הקודם</span><span class="nm">2.1 · VM, טרמינל ופקודות</span></a>
 <a class="next" href="submit.html"><span class="dir">הנושא הבא</span><span class="nm">2.3 · בדיקה והגשה</span></a>
 </nav>

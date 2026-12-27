@@ -393,20 +393,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch5" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 5 · זומבים וסיגנלים · חלק 1 מתוך 3</div>
-  <h1>ספירת תהליכים ופלטים ב-<bdi dir="ltr">fork</bdi></h1>
-  <p class="hook">כמה תהליכים נוצרים, ומה יכול להיות מודפס? בעמוד הזה: השיטה לפתור שאלות <bdi dir="ltr">fork</bdi> בעזרת עץ, שאלות ממבחנים, ולמה <bdi dir="ltr">printf</bdi> לפעמים מודפס פעמיים.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>עץ תהליכים</dt><dd>ציור שבו כל <bdi dir="ltr">fork</bdi> מפצל ענף לשניים: הורה (ערך החזרה גדול מ-0) וילד (ערך החזרה 0).</dd>
-<dt>באפר</dt><dd>זיכרון שבו <bdi dir="ltr">printf</bdi> שומר טקסט לפני שהוא מדפיס אותו בפועל.</dd>
-<dt><bdi dir="ltr">setbuf(stdout, NULL)</bdi></dt><dd>מבטל את הבאפר, כך שכל הדפסה יוצאת מיד.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: תרגול 2 · מבחני עבר</summary><p>זה החומר של התרגול השני. השאלות בחלק „שאלות מבחינות” הן מ-SB20, SA20 ו-AA24. בקוד שלכם תמיד משתמשים ב-<code>setbuf(stdout, NULL)</code>, ובשאלות מבחן תמיד מניחים שהוא קיים.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 5 · זומבים וסיגנלים · חלק 1 מתוך 3</div><p class="src">תרגול 2 · נלמד ב-6.11</p></div>
+<h1>ספירת תהליכים ופלטים בשאלות <bdi dir="ltr">fork</bdi></h1>
+<p class="hook">כמה תהליכים נוצרים, ומה יכול להיות מודפס? שיטה אחת לכל השאלות האלה.</p>
+</div><p class="klead">בשאלות <code dir="ltr">fork</code> מציירים <strong>עץ תהליכים</strong>: כל <code dir="ltr">fork</code> מפצלת ענף לשניים, הורה וילד. עוקבים אחרי כל ענף לפי ערך ההחזרה שלו. צריך להיזהר גם מ<strong>הבאפר</strong>, הזיכרון שבו <code dir="ltr">printf</code> שומרת טקסט לפני ההדפסה, כי גם הוא מועתק לילד.</p>
 
 
 <h2 id="count">שיטה: ספירת תהליכים ופלטים</h2>
-<div class="box theory"><div class="box-title">איך פותרים</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>איך פותרים</span></div><div class="kbox-b">
 <ol>
 <li>מציירים <strong>עץ:</strong> כל <code>fork</code> מפצל ענף לשניים – הורה (ערך החזרה <bdi dir="ltr">&gt; 0</bdi>, "אמת") וילד (0, "שקר").</li>
 <li>עוקבים אחרי כל ענף בנפרד דרך התנאים: <code>if (fork())</code> נכנס רק בהורה, <code>if (!fork())</code> רק בילד.</li>
@@ -415,68 +409,60 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>באופרטור <code>&amp;&amp;</code> – אם האופרנד הראשון שקר (0, כלומר בילד), השני <strong>לא מבוצע</strong>.</li>
 </ol>
 </div></div>
-
-<p>כל התשובות כאן נבדקו בהרצה אמיתית של הקוד (עם <code>setbuf(stdout, NULL)</code>).</p>
-
-<div class="box exercise"><div class="box-title">תרגיל 1 · שלושה <bdi dir="ltr">fork</bdi> ברצף</div><div class="box-body">
+<p> (עם <code>setbuf(stdout, NULL)</code>).</p>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל 1 · שלושה <bdi dir="ltr">fork</bdi> ברצף</span></div><div class="kbox-b">
 <pre><code class="language-c">fork(); fork(); fork();
 printf("hello there\n");</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>8 שורות</strong>.</p>
 <span class="fline">2³ = 8</span>
 <p>כל <code>fork</code> מכפיל את מספר התהליכים.</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל <bdi dir="ltr">2 · fork</bdi> בתוך <bdi dir="ltr">if</bdi></div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל <bdi dir="ltr">2 · fork</bdi> בתוך <bdi dir="ltr">if</bdi></span></div><div class="kbox-b">
 <pre><code class="language-c">if (fork()) { fork(); }
 printf("hello there\n");</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>3 שורות</strong>. הילד הראשון מדלג על הבלוק; ההורה נכנס ויוצר עוד ילד. סך הכל 3 תהליכים.</p>
 <div class="tree" data-tree='{"n":"P","c":[{"n":"P","c":[{"n":"P"},{"n":"C2"}]},{"n":"C1"}]}'></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל 3 · כמה תהליכים?</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל 3 · כמה תהליכים?</span></div><div class="kbox-b">
 <pre><code class="language-c">if (fork()) { fork(); fork(); }</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>5 תהליכים</strong>. הילד הראשון לא נכנס. ההורה נכנס ומבצע שני <code>fork</code> – הופך ל-4 תהליכים בענף שלו.</p>
 <span class="fline">1 + 2² = 5</span>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל <bdi dir="ltr">4 · if</bdi> (!<bdi dir="ltr">fork</bdi>())</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל <bdi dir="ltr">4 · if</bdi> (!<bdi dir="ltr">fork</bdi>())</span></div><div class="kbox-b">
 <pre><code class="language-c">if (!fork()) { fork(); }
 fork();</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>6 תהליכים</strong>. אחרי ה-<bdi dir="ltr">if</bdi> יש 3 (הורה, ילד, והנכד שהילד יצר), וה-<code>fork</code> האחרון מכפיל.</p>
 <span class="fline">3 × 2 = 6</span>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל 5 · כמה תהליכים?</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל 5 · כמה תהליכים?</span></div><div class="kbox-b">
 <pre><code class="language-c">fork();
 if (fork()) { fork(); }
 fork();</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>12 תהליכים</strong>. אחרי השורה הראשונה 2. כל אחד מהם הופך ל-3 בגלל ה-<bdi dir="ltr">if</bdi> (כמו בתרגיל 2), וה-<code>fork</code> האחרון מכפיל.</p>
 <span class="fline">2 × 3 × 2 = 12</span>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל <bdi dir="ltr">6 · fork</bdi> אחרי <bdi dir="ltr">if</bdi></div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל <bdi dir="ltr">6 · fork</bdi> אחרי <bdi dir="ltr">if</bdi></span></div><div class="kbox-b">
 <pre><code class="language-c">int pid = fork();
 if (pid)
     fork();
 fork();
 printf("hello there\n");</code></pre>
 <p>כמה פעמים מודפס <code>hello there</code>?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>6 פעמים.</strong> אחרי השורה הראשונה יש 2 תהליכים. רק ההורה (<bdi dir="ltr">pid</bdi> שונה מ-0) נכנס ל-<bdi dir="ltr">if</bdi> ויוצר עוד אחד – עכשיו 3. ה-<bdi dir="ltr">fork</bdi> האחרון מכפיל את כולם.</p>
 <span class="fline">(1 + 2) × 2 = 6</span>
 <div class="tree" data-tree='{"n":"P","c":[{"n":"P","c":[{"n":"P","c":[{"n":"P"},{"n":"C"}]},{"n":"B","c":[{"n":"B"},{"n":"E"}]}]},{"n":"A","c":[{"n":"A"},{"n":"D"}]}]}'></div>
-<p>בדקתי בהרצה: 6 שורות.</p>
-</details></div></div>
+<p>בהרצה: 6 שורות.</p>
+</div></details></div></div>
+<div class="kbox warn"><div class="kbox-h"><span>הילד מעתיק גם ערכים ישנים</span></div><div class="kbox-b"><p>ילד שנוצר ב-<code dir="ltr">fork</code> מאוחר מקבל עותק של כל המשתנים של ההורה, גם את ערכי ההחזרה של קריאות <code dir="ltr">fork</code> קודמות. לכן משתנה שחיובי אצל ההורה חיובי גם אצלו, והוא נכנס לענף של "ההורה".</p></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 2 (6.11)</div><div class="box-body"><ul><li>בן שנוצר ב-<code>fork</code> מאוחר מקבל עותק של כל המשתנים של ההורה, כולל ערכי ההחזרה של קריאות <code>fork</code> קודמות. לכן משתנה שאצל ההורה מחזיק ערך חיובי מ-<code>fork</code> קודם, חיובי גם אצל הבן, והבן ייכנס לענף של „ההורה”. „זה משהו שיכול מאוד לבלבל”.</li><li>בשאלות עם <code>&amp;&amp;</code> ו-<code>||</code>: אם האופרנד הראשון כבר קובע את התוצאה, השני לא מחושב, וה-<code>fork</code> שבתוכו לא מתבצע.</li><li>בקוד על דף (מבחן או בוחן) מניחים שהכל עובד כצפוי: כל קריאות המערכת מצליחות.</li></ul></div></div>
 <h2 id="examq">שאלות מבחינות</h2>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">SB20</bdi> · מה יכול להיות הפלט?</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">SB20</bdi> · מה יכול להיות הפלט?</span></div><div class="kbox-b">
 <pre><code class="language-c">int i = 0;
 if (fork()) {
     ++i;
@@ -485,13 +471,12 @@ if (fork()) {
 else if (fork())
     ++i;
 printf("%d", i);</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <div class="tree" data-tree='{"n":"P · i=0","c":[{"n":"P · i=1","c":[{"n":"P · 1"},{"n":"P′ · 1"}]},{"n":"C · i=0","c":[{"n":"C · 1"},{"n":"G · 0"}]}]}'></div>
 <p>4 תהליכים: ההורה מגדיל ל-1 ומשכפל את עצמו – שתי הדפסות של <code>1</code>. הילד <bdi dir="ltr">(i=0)</bdi> נכנס ל-<code>else</code> ומבצע <code>fork</code>: הוא עצמו (ההורה של הנכד) מגדיל ל-1, והנכד נשאר 0.</p>
-<p><strong>התשובה:</strong> שלוש ספרות 1 ואחת 0, בכל סדר. בהרצה של 200 פעמים ראיתי <code>1110</code>, <code>1101</code> ו-<code>1011</code>.</p>
-<div class="trace" data-trace="sb20"></div></details></div></div>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">SA20</bdi> · מה יכול להיות הפלט?</div><div class="box-body">
+<p><strong>התשובה:</strong> שלוש ספרות 1 ואחת 0, בכל סדר. למשל <code dir="ltr">1110</code>, <code dir="ltr">1101</code> או <code dir="ltr">1011</code>.</p>
+<div class="trace" data-trace="sb20"></div></div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">SA20</bdi> · מה יכול להיות הפלט?</span></div><div class="kbox-b">
 <pre><code class="language-c">fork();
 if (fork() == 0) {
     printf("B");
@@ -499,15 +484,14 @@ if (fork() == 0) {
     wait(NULL);
     printf("A");
 }</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>אחרי השורה הראשונה יש <bdi dir="ltr">P</bdi> ו-<bdi dir="ltr">P2</bdi>. כל אחד יוצר ילד שמדפיס <code>B</code>, ואז מחכה ומדפיס <code>A</code>. סך הכל שני <bdi dir="ltr">B</bdi> ושני <bdi dir="ltr">A</bdi>.</p>
 <p>הפלטים האפשריים: <code>BBAA</code>, <code>BABA</code>, <code>BAAB</code>.</p>
-<div class="box warn" style="margin-top:8px"><div class="box-title">המלכודת: <bdi dir="ltr">BAAB</bdi></div><div class="box-body">
+<div class="kbox warn" style="margin-top:8px"><div class="kbox-h"><span>המלכודת: <bdi dir="ltr">BAAB</bdi></span></div><div class="kbox-b">
 <p>ל-<bdi dir="ltr">P</bdi> יש <strong>שני</strong> ילדים: <bdi dir="ltr">P2</bdi>, וגם הילד שמדפיס <bdi dir="ltr">B</bdi>. הפונקציה <code>wait</code> חוזרת כשילד <em>כלשהו</em> מסתיים, ולכן ייתכן הסדר הזה:</p><ol><li>הילד של <bdi dir="ltr">P2</bdi> מדפיס <bdi dir="ltr">B</bdi>.</li><li><bdi dir="ltr">P2</bdi> מדפיס <bdi dir="ltr">A</bdi> ומסתיים.</li><li>ה-<code>wait</code> של <bdi dir="ltr">P</bdi> חוזר בגלל ש-<bdi dir="ltr">P2</bdi> הסתיים, ו-<bdi dir="ltr">P</bdi> מדפיס <bdi dir="ltr">A</bdi>.</li><li>רק עכשיו הילד של <bdi dir="ltr">P</bdi> מדפיס <bdi dir="ltr">B</bdi>.</li></ol><p>זה נדיר (פעם אחת מתוך 500 הרצות) אבל אפשרי. מה שבלתי אפשרי: פלט שמתחיל ב-<bdi dir="ltr">A</bdi>.</p>
 </div></div>
-<div class="trace" data-trace="sa20"></div></details></div></div>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">AA24</bdi> · מה הפלט?</div><div class="box-body">
+<div class="trace" data-trace="sa20"></div></div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">AA24</bdi> · מה הפלט?</span></div><div class="kbox-b">
 <pre><code class="language-c">char *str = "hello";
 if (fork() &amp;&amp; fork()) {
     wait(NULL);
@@ -521,15 +505,14 @@ if (fork() &amp;&amp; fork()) {
     wait(NULL);
     printf("0: %s\n", str);
 }</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>3 תהליכים. ההורה: שני ה-<code>fork</code> מחזירים ערך חיובי, נכנס ל-<bdi dir="ltr">if</bdi>. הילד הראשון: ה-<code>fork</code> הראשון החזיר 0, ולכן השני לא מבוצע – נכנס ל-<bdi dir="ltr">else</bdi>. הילד השני: ה-<code>fork</code> השני החזיר לו 0 – <bdi dir="ltr">else</bdi>.</p>
 <p>לשני הילדים אין ילדים, אז ה-<code>wait</code> שלהם חוזר מיד עם <bdi dir="ltr">-1</bdi>. כל ילד מדפיס:</p>
 <pre><code>0: hello
 0: goodbye</code></pre>
 <p>ההורה מדפיס <code>1: hello</code> פעמיים – השינוי של <code>str</code> קרה בעותקים של הילדים.</p>
 <p><strong>אילוצי סדר:</strong></p><ul><li>אצל כל ילד השורה עם <bdi dir="ltr">hello</bdi> מופיעה לפני השורה עם <bdi dir="ltr">goodbye</bdi>.</li><li>השורה הראשונה של ההורה מופיעה רק אחרי שאחד הילדים סיים את שתי השורות שלו.</li><li>השורה השנייה של ההורה היא תמיד <strong>האחרונה</strong>. סך הכל 6 שורות.</li></ul>
-<div class="trace" data-trace="aa24"></div></details></div></div>
-
+<div class="trace" data-trace="aa24"></div></div></details></div></div>
 <h2 id="buf">הרצה בפועל: באפר ו-<bdi dir="ltr">setbuf</bdi></h2>
 <pre><code class="language-c">printf("Good afternoon");
 fork();
@@ -554,7 +537,6 @@ int main(int argc, char *argv[])
     printf(", and good night\n");
 }</code></pre>
 </details>
-
 <p>באופן מפתיע מודפס <strong>4 פעמים</strong> המשפט המלא – כולל "<bdi dir="ltr">Good afternoon</bdi>" שנכתב לפני כל <code>fork</code>. הסיבה: <code>printf</code> כותב ל<strong>באפר</strong> בזיכרון התהליך, והוא נשלח למסך רק בשורה חדשה, ב-<code>fflush</code> או ביציאה. <code>fork</code> מעתיק את הזיכרון, <span class="keypoint">כולל הבאפר שעוד לא נשלח</span>.</p>
 <div class="tbl"><table>
 <tr><th>גרסה</th><th>מה מודפס</th></tr>
@@ -563,21 +545,18 @@ int main(int argc, char *argv[])
 <tr><td><code>setbuf(stdout, NULL)</code> בתחילת התוכנית</td><td>כמו <code>fflush</code> – כל <code>printf</code> נשלח מיד</td></tr>
 </table></div>
 <div class="trace" data-trace="buf"></div>
-<div class="box warn"><div class="box-title">כלל הקורס</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>כלל הקורס</span></div><div class="kbox-b">
 <p>בקוד שלכם <strong>תמיד</strong> משתמשים ב-<code>setbuf(stdout, NULL)</code>, ובשאלות מבחן <strong>תמיד</strong> מניחים שהוא קיים.</p>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>מציירים עץ: כל <bdi dir="ltr">fork</bdi> מפצל ענף לשניים, ועוקבים אחרי ערך ההחזרה בכל ענף בנפרד.</li>
 <li><bdi dir="ltr">n</bdi> קריאות <bdi dir="ltr">fork</bdi> ברצף יוצרות <bdi dir="ltr">2ⁿ</bdi> תהליכים.</li>
 <li>ילד שנוצר מאוחר מקבל עותק של כל המשתנים של ההורה, כולל ערכי ההחזרה של קריאות <bdi dir="ltr">fork</bdi> קודמות.</li>
 <li><bdi dir="ltr">wait</bdi> חוזרת כשילד כלשהו מסתיים, לא בהכרח הילד שחשבתם. משם מגיעים סדרי פלט מפתיעים.</li>
 <li>טקסט שנשאר בבאפר לפני <bdi dir="ltr">fork</bdi> מועתק לילד ומודפס פעמיים.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="scheduling.html"><span class="dir">הנושא הקודם</span><span class="nm">4 · תזמון</span></a>
 <a class="next" href="zombies.html"><span class="dir">הנושא הבא</span><span class="nm">5.2 · יתומים, זומבים וסיגנלים</span></a>
 </nav>

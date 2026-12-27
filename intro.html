@@ -392,74 +392,59 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch1" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 1</div>
-  <h1>מבוא למערכות הפעלה</h1>
-  <p class="hook">מה מערכת הפעלה עושה, ושלושת הנושאים שכל הקורס בנוי עליהם: וירטואליזציה, מקביליות ואחסון. בסוף הפרק: מה זה הקרנל, ואיך תוכנית עוברת אליו.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מערכת הפעלה</dt><dd>שכבת ביניים בין תוכניות המשתמש לחומרה. היא מפשטת את החומרה ומנהלת את המשאבים (מעבד, זיכרון, אחסון) בין התוכניות.</dd>
-<dt>וירטואליזציה</dt><dd>יצירת אשליה: מעבד אחד נראה כמו הרבה מעבדים, וזיכרון אחד נראה כמו מרחב כתובות פרטי לכל תוכנית.</dd>
-<dt>קרנל</dt><dd>החלק המרכזי של מערכת ההפעלה, שתמיד נמצא בזיכרון. הוא לא תוכנית שרצה, אלא קוד שמופעל בתגובה לאירועים.</dd>
-<dt>פסיקה (<bdi dir="ltr">interrupt</bdi>)</dt><dd>אירוע אסינכרוני, חיצוני לתוכנית (מקש, שעון, רשת), שקוטע אותה ומריץ קוד קרנל.</dd>
-<dt><bdi dir="ltr">Trap</bdi></dt><dd>מעבר סינכרוני לקרנל שנגרם מהפקודה שרצה: שגיאה כמו חלוקה באפס, או מעבר מכוון כמו קריאת מערכת.</dd>
-<dt>קריאת מערכת</dt><dd>הדרך המבוקרת של תוכנית לבקש מהקרנל פעולה רגישה, כמו פתיחת קובץ. היא מתבצעת דרך <bdi dir="ltr">trap</bdi>.</dd>
-<dt><bdi dir="ltr">Context switch</bdi></dt><dd>מערכת ההפעלה עוצרת תהליך אחד ומעבירה את המעבד לתהליך אחר.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 1 · הספר</summary><p>הקורס בנוי לפי הספר <bdi dir="ltr">Operating Systems: Three Easy Pieces</bdi> (ostep.org). כמעט כל שאלה במבחן נשענת על המושגים של הפרק הזה. הדוגמאות <bdi dir="ltr">cpu.c</bdi>, <bdi dir="ltr">mem.c</bdi> ו-<bdi dir="ltr">threads.c</bdi> הן מהרצאה 1.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 1</div><p class="src">הרצאה 1 · נלמד ב-22.10</p></div>
+<h1>מבוא למערכות הפעלה</h1>
+<p class="hook">מה מערכת הפעלה עושה, ואיך תוכנית מבקשת ממנה דברים שאסור לה לעשות לבד.</p>
+</div><p class="klead"><strong>מערכת הפעלה</strong> היא שכבה בין התוכניות לחומרה. היא נותנת לכל תוכנית תחושה שהמחשב כולו שלה, ומחלקת ביניהן את המעבד, הזיכרון והאחסון. החלק המרכזי שלה הוא <strong>הקרנל</strong>: קוד שנמצא תמיד בזיכרון, ורץ כשקורה אירוע.</p>
 
 
 <h2 id="what">מהי מערכת הפעלה</h2>
 <p>מערכת הפעלה היא <strong>שכבת ביניים</strong> בין תוכניות המשתמש לחומרה. היא עושה שני דברים: <span class="keypoint">מפשטת <bdi dir="ltr">(abstraction)</bdi></span> את החומרה ו<span class="keypoint">מנהלת</span> את המשאבים שלה – המעבד, הזיכרון הראשי, והתקני הקלט/פלט (דיסק, רשת, מקלדת, עכבר, מסך).</p>
-
 <figure>
-<svg viewBox="0 0 520 230" width="520" role="img" aria-label="שכבות: משתמשים, אפליקציות, מערכת הפעלה, חומרה">
-  <g font-size="16" text-anchor="middle">
-    <rect x="60" y="10" width="400" height="44" rx="6" fill="var(--sunk)" stroke="var(--line)"/>
-    <text x="260" y="38" fill="var(--fg)" direction="rtl">משתמשים</text>
-    <rect x="60" y="62" width="400" height="44" rx="6" fill="var(--theory-bg)" stroke="var(--theory)"/>
-    <text x="260" y="90" fill="var(--fg)" direction="rtl">אפליקציות</text>
-    <rect x="60" y="114" width="400" height="44" rx="6" fill="var(--ink)"/>
-    <text x="260" y="142" fill="var(--surface)" font-weight="700" direction="rtl">מערכת ההפעלה</text>
-    <rect x="60" y="166" width="400" height="44" rx="6" fill="var(--sunk)" stroke="var(--line)"/>
-    <text x="260" y="194" fill="var(--fg)" direction="rtl">חומרה (CPU · RAM · I/O)</text>
-  </g>
+<svg aria-label="שכבות: משתמשים, אפליקציות, מערכת הפעלה, חומרה" role="img" viewbox="0 0 520 230" width="520">
+<g font-size="16" text-anchor="middle">
+<rect fill="var(--sunk)" height="44" rx="6" stroke="var(--line)" width="400" x="60" y="10"></rect>
+<text direction="rtl" fill="var(--fg)" x="260" y="38">משתמשים</text>
+<rect fill="var(--theory-bg)" height="44" rx="6" stroke="var(--theory)" width="400" x="60" y="62"></rect>
+<text direction="rtl" fill="var(--fg)" x="260" y="90">אפליקציות</text>
+<rect fill="var(--ink)" height="44" rx="6" width="400" x="60" y="114"></rect>
+<text direction="rtl" fill="var(--surface)" font-weight="700" x="260" y="142">מערכת ההפעלה</text>
+<rect fill="var(--sunk)" height="44" rx="6" stroke="var(--line)" width="400" x="60" y="166"></rect>
+<text direction="rtl" fill="var(--fg)" x="260" y="194">חומרה (CPU · RAM · I/O)</text>
+</g>
 </svg>
 <figcaption>מערכת ההפעלה יושבת בין התוכניות לחומרה</figcaption>
 </figure>
-
 <div class="tbl"><table>
 <tr><th>תפקיד</th><th>CPU</th><th>זיכרון</th><th>אחסון</th></tr>
 <tr><td><strong>הפשטה:</strong> משאב וירטואלי עם פעולות מוגדרות</td><td>תוכנית רצה <bdi dir="ltr">(process / thread)</bdi></td><td>מרחב כתובות / זיכרון וירטואלי</td><td>קבצים, מערכת קבצים</td></tr>
 <tr><td><strong>ניהול משאבים:</strong> מי מקבל כמה ומתי</td><td>מי רץ עכשיו?</td><td>איפה המידע ב-<bdi dir="ltr">RAM</bdi> ומתי לגשת?</td><td>איפה ואיך הקבצים שמורים בדיסק?</td></tr>
 </table></div>
-
 <h3>מה קורה כשתוכנית רצה</h3>
 <p>המעבד עובד לפי מודל <strong>Von Neumann:</strong> בלולאה אינסופית הוא מביא פקודה מהזיכרון, מפענח אותה, מבצע אותה ועובר לפקודה הבאה. גם קוד התוכנית עצמו יושב בזיכרון.</p>
 <figure>
-<svg viewBox="0 0 560 120" width="560" role="img" aria-label="מחזור fetch decode execute">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-  <g font-size="14" text-anchor="middle" class="mono">
-    <rect x="10" y="35" width="110" height="44" rx="22" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="65" y="62" fill="var(--fg)">Fetch</text>
-    <rect x="150" y="35" width="110" height="44" rx="22" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="205" y="62" fill="var(--fg)">Decode</text>
-    <rect x="290" y="35" width="110" height="44" rx="22" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="345" y="62" fill="var(--fg)">Execute</text>
-    <rect x="430" y="35" width="120" height="44" rx="22" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="490" y="62" fill="var(--fg)">Next (PC++)</text>
-  </g>
-  <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#ar)">
-    <path d="M120 57 H148"/><path d="M260 57 H288"/><path d="M400 57 H428"/>
-    <path d="M490 79 V105 H65 V81"/>
-  </g>
+<svg aria-label="מחזור fetch decode execute" role="img" viewbox="0 0 560 120" width="560">
+<defs><marker id="ar" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"></path></marker></defs>
+<g class="mono" font-size="14" text-anchor="middle">
+<rect fill="var(--theory-bg)" height="44" rx="22" stroke="var(--theory)" width="110" x="10" y="35"></rect><text fill="var(--fg)" x="65" y="62">Fetch</text>
+<rect fill="var(--theory-bg)" height="44" rx="22" stroke="var(--theory)" width="110" x="150" y="35"></rect><text fill="var(--fg)" x="205" y="62">Decode</text>
+<rect fill="var(--theory-bg)" height="44" rx="22" stroke="var(--theory)" width="110" x="290" y="35"></rect><text fill="var(--fg)" x="345" y="62">Execute</text>
+<rect fill="var(--theory-bg)" height="44" rx="22" stroke="var(--theory)" width="120" x="430" y="35"></rect><text fill="var(--fg)" x="490" y="62">Next (PC++)</text>
+</g>
+<g fill="none" marker-end="url(#ar)" stroke="var(--muted)" stroke-width="1.6">
+<path d="M120 57 H148"></path><path d="M260 57 H288"></path><path d="M400 57 H428"></path>
+<path d="M490 79 V105 H65 V81"></path>
+</g>
 </svg>
 </figure>
-
 <h2 id="three">שלושת החלקים <bdi dir="ltr">(Three Easy Pieces)</bdi></h2>
-<p>הקורס בנוי לפי הספר <bdi dir="ltr">Operating Systems: Three Easy Pieces</bdi> (<a href="http://ostep.org/">ostep.org</a>), וזה בדיוק שלושת הנושאים שלו:</p>
+<p>לקורס שלושה נושאים, לפי הספר <bdi dir="ltr">Operating Systems: Three Easy Pieces</bdi> (<a href="http://ostep.org/"><bdi dir="ltr">ostep.org</bdi></a>):</p>
 <div class="tbl"><table>
-<tr><th>נושא</th><th>הרעיון</th><th>דוגמה בהרצאה</th></tr>
+<tr><th>נושא</th><th>הרעיון</th><th>דוגמה</th></tr>
 <tr><td><strong>וירטואליזציה</strong></td><td>כל תוכנית "בעולם משלה" – כאילו המשאבים כולם שלה</td><td><code>cpu.c</code>, <code>mem.c</code></td></tr>
 <tr><td><strong>מקביליות</strong></td><td>הרבה דברים קורים בו-זמנית</td><td><code>threads.c</code></td></tr>
 <tr><td><strong>אחסון <bdi dir="ltr">(Persistence)</bdi></strong></td><td>מידע שנשמר אחרי סיום התוכנית או כיבוי המחשב</td><td><code>io.c</code></td></tr>
 </table></div>
-
 <h2 id="virt">וירטואליזציה של המעבד</h2>
 <p>התוכנית <code>cpu.c</code> מסתובבת שנייה ומדפיסה את הארגומנט שלה, לנצח:</p>
 <pre><code class="language-c">int main(int argc, char *argv[]) {
@@ -502,7 +487,6 @@ int main(int argc, char *argv[])
     return 0;
 }</code></pre>
 </details>
-
 <p>מריצים ארבעה עותקים ברקע עם מעבד אחד בלבד:</p>
 <pre><code class="language-bash">prompt$ ./cpu A &amp; ./cpu B &amp; ./cpu C &amp; ./cpu D &amp;
 A
@@ -511,12 +495,11 @@ C
 D
 A
 B ...</code></pre>
-<div class="box theory"><div class="box-title">האשליה</div><div class="box-body">
-<p>מעבד פיזי אחד נראה כמו <strong>אינסוף מעבדים וירטואליים</strong>. מתחת למכסה המנוע מערכת ההפעלה מחליפה בין התהליכים מהר מאוד – זה נקרא <strong>Context Switch</strong>, ונראה אותו לעומק בפרק 3.</p>
+<div class="kbox theory"><div class="kbox-h"><span>האשליה</span></div><div class="kbox-b">
+<p><p>מעבד פיזי אחד נראה כמו <strong>הרבה מעבדים וירטואליים</strong>. מערכת ההפעלה עוצרת תהליך אחרי פרק זמן קצר ומעבירה את המעבד לתהליך אחר. ההחלפה הזו נקראת <strong><bdi dir="ltr">context switch</bdi></strong>, וההסבר המלא נמצא ב<a href="processes.html#cs">פרק 3</a>.</p></p>
 </div></div>
-
 <h3>וירטואליזציה של הזיכרון</h3>
-<p>זיכרון פיזי <bdi dir="ltr">(RAM)</bdi> הוא מערך של בתים: <strong>קריאה <bdi dir="ltr">(load)</bdi></strong> לפי כתובת, ו<strong>כתיבה <bdi dir="ltr">(store)</bdi></strong> לפי כתובת ונתון. התוכנית <code>mem.c</code> מקצה <code>int</code>, מדפיסה את הכתובת שלו, ומגדילה אותו כל שנייה:</p>
+<p>זיכרון פיזי (<bdi dir="ltr">RAM</bdi>) הוא מערך גדול של בתים, ו<strong>כתובת</strong> היא המקום של בית במערך. אפשר <strong>לקרוא</strong> (<bdi dir="ltr">load</bdi>) מכתובת, או <strong>לכתוב</strong> (<bdi dir="ltr">store</bdi>) אליה. התוכנית <code dir="ltr">mem.c</code> מקצה <code dir="ltr">int</code>, מדפיסה את הכתובת שלו, ומגדילה אותו כל שנייה:</p>
 <pre><code class="language-c">int *p = malloc(sizeof(int));
 printf("(%d) addr pointed to by p: %p\n", getpid(), p);
 *p = 0;
@@ -562,7 +545,6 @@ int main(int argc, char *argv[]) {
     return 0;
 }</code></pre>
 </details>
-
 <pre><code class="language-bash">prompt$ ./mem 0 &amp; ./mem 100 &amp;
 (64) addr pointed to by p: 0x80052a0
 (65) addr pointed to by p: 0x80052a0
@@ -570,10 +552,9 @@ int main(int argc, char *argv[]) {
 (65) value of p: 101
 (64) value of p: 2
 (65) value of p: 102</code></pre>
-<div class="box warn"><div class="box-title">שימו לב</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>שימו לב</span></div><div class="kbox-b">
 <p><span class="keypoint">אותה כתובת, ערכים שונים.</span> הכתובת <code>0x80052a0</code> היא <strong>כתובת וירטואלית</strong>, לא כתובת ב-<bdi dir="ltr">RAM</bdi>. לכל תהליך יש מרחב כתובות וירטואלי משלו, ומערכת ההפעלה ממפה אותו לזיכרון הפיזי (ולפעמים לאחסון משני).</p>
 </div></div>
-
 <h2 id="conc">מקביליות</h2>
 <p>שני <bdi dir="ltr">threads</bdi> מגדילים מונה משותף <code>loops</code> פעמים כל אחד:</p>
 <pre><code class="language-c">volatile int counter = 0;
@@ -637,7 +618,6 @@ int main(int argc, char *argv[]) {
     return 0;
 }</code></pre><p>מקמפלים עם <code>-pthread</code>: <code>gcc threads.c -Wall -o threads -pthread</code>. בהרצה שלי עם <code>100000</code> התוצאה הייתה <code>Final value : 133841</code> ולא 200000.</p>
 </details>
-
 <div class="tbl"><table>
 <tr><th>קלט</th><th>תוצאה צפויה</th><th>תוצאה בפועל</th></tr>
 <tr><td class="num">loops = 100</td><td class="num">200</td><td class="num">200</td></tr>
@@ -654,7 +634,6 @@ int main(int argc, char *argv[]) {
 <tr><td>6</td><td><code>counter ← reg</code></td><td></td><td class="num">1 ✗</td></tr>
 </table></div>
 <p>שתי הגדלות, אבל המונה עלה רק ב-1. עם מעט איטרציות זה כמעט לא קורה; עם מיליונים זה קורה הרבה. עוד נחזור לזה בחלק המקביליות.</p>
-
 <h2 id="pers">אחסון <bdi dir="ltr">(Persistence)</bdi></h2>
 <p>זיכרון המערכת <bdi dir="ltr">(DRAM)</bdi> הוא <strong>נדיף</strong> – המידע הולך לאיבוד בכיבוי או בקריסה. לכן צריך חומרה (דיסק, <bdi dir="ltr">SSD</bdi>) ותוכנה – <strong>מערכת הקבצים</strong> – שמתרגמת "קבצים ותיקיות" של המשתמש לבלוקים בהתקן.</p>
 <pre><code class="language-c">int fd = open(argv[1], O_WRONLY | O_CREAT, S_IRWXU);   // open (and create)
@@ -688,11 +667,9 @@ int main(int argc, char *argv[])
     return 0;
 }</code></pre>
 </details>
-
 <p>כתיבה לדיסק דורשת להחליט איפה יישב המידע ולשלוח בקשות <bdi dir="ltr">I/O</bdi> להתקן – וזה איטי. לכן מערכת ההפעלה בדרך כלל <span class="keypoint">מעכבת כתיבות</span> בתקווה לאגד כמה יחד.</p>
-
 <h2 id="kernel">קרנל, אירועים וקריאות מערכת</h2>
-<div class="box theory"><div class="box-title">הקרנל</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>הקרנל</span></div><div class="kbox-b">
 <ul>
 <li>החלק המרכזי של מערכת ההפעלה, <strong>תמיד בזיכרון</strong>.</li>
 <li>רץ <strong>בתגובה לאירועים</strong> – קריאת מערכת, לחיצת מקש, שעון.</li>
@@ -707,8 +684,8 @@ int main(int argc, char *argv[])
 <tr><td><strong><bdi dir="ltr">Trap</bdi> (מלכודת)</strong></td><td>סינכרוני – נגרם מהפקודה שרצה. נקרא גם <bdi dir="ltr">exception / fault</bdi></td><td>חלוקה באפס – הקרנל מסיים את התוכנית. <strong>לא בהכרח שגיאה:</strong> גם קריאת מערכת היא <bdi dir="ltr">trap</bdi></td></tr>
 </table></div>
 <p><strong>קריאת מערכת <bdi dir="ltr">(system call)</bdi>:</strong> תוכנית משתמש לא יכולה פשוט "לקפוץ" לקוד הקרנל. כשהיא רוצה לפתוח קובץ, להקצות זיכרון או לקרוא מהמקלדת, היא מבצעת <bdi dir="ltr">trap</bdi> מכוון – והמעבד עובר לקרנל באופן מבוקר.</p>
+<div class="kbox warn"><div class="kbox-h"><span><bdi dir="ltr">Trap</bdi> הוא לא רק שגיאה</span></div><div class="kbox-b"><p>המילה "חריגה" (<bdi dir="ltr">exception</bdi>) מטעה. גם מעבר מתוכנן לקרנל, כמו קריאת מערכת, עובר באותו מנגנון, ולכן קוראים לו <bdi dir="ltr">trap</bdi>.</p></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 1 (22.10)</div><div class="box-body"><ul><li>המילה „חריגה” (<bdi dir="ltr">Exception</bdi>) מטעה: היא לא רק שגיאה. גם מעבר מתוכנן לקרנל, כמו קריאת מערכת, עובר דרך אותו מנגנון. בקורס קוראים לו <bdi dir="ltr">trap</bdi>.</li><li><bdi dir="ltr">Context switch</bdi> (החלפת הקשר) הוא „מושג מאוד חשוב”, ויחזור לאורך כל הקורס: מערכת ההפעלה עוצרת תהליך אחרי פרק זמן ומעבירה את המעבד לתהליך אחר.</li><li>כתובת בזיכרון היא פשוט אינדקס במערך גדול של תאים.</li></ul></div></div>
 <h2 id="hist">קצת היסטוריה</h2>
 <div class="tbl"><table>
 <tr><th>תקופה</th><th>מה היה</th><th>מושג מפתח</th></tr>
@@ -717,22 +694,11 @@ int main(int argc, char *argv[])
 <tr><td>מעבר לספריות: הגנה</td><td><strong>User mode</strong> עם הגבלות חומרה; במקום לקרוא לפונקציית ספרייה – <strong>system call</strong> שמעלה הרשאה ל-<strong>kernel mode</strong> עם גישה מלאה לחומרה.</td><td>הפרדת הרשאות</td></tr>
 <tr><td>עידן ה-<bdi dir="ltr">Multiprogramming</bdi></td><td>טוענים כמה עבודות ומחליפים ביניהן מהר כדי לנצל טוב יותר את המשאבים.</td><td><strong>Context switch</strong>, מקביליות, <strong>הגנת זיכרון</strong></td></tr>
 </table></div>
-
-<div class="box summary"><div class="box-title">סיכום פרק 1</div><div class="box-body">
-<ul>
-<li>מערכת הפעלה = הפשטה + ניהול משאבים.</li>
-<li>שלושה נושאים: וירטואליזציה, מקביליות, אחסון.</li>
-<li>כתובת בתוכנית היא וירטואלית; <code>counter++</code> אינו אטומי.</li>
-<li>הקרנל רץ רק בתגובה לאירועים. <bdi dir="ltr">Interrupt</bdi> חיצוני, <bdi dir="ltr">Trap</bdi> פנימי (כולל <bdi dir="ltr">syscall</bdi>).</li>
-</ul>
-</div></div>
-
-
-
+<div class="kbox summary"><div class="kbox-h"><span>סיכום פרק 1</span></div><div class="kbox-b"><ul><li><strong>מערכת הפעלה</strong> מפשטת את החומרה, ומחלקת את המשאבים בין התוכניות.</li><li><strong>שלושת הנושאים</strong> הם וירטואליזציה, מקביליות ואחסון.</li><li><strong>הכתובות בתוכנית</strong> הן וירטואליות. לכן שני תהליכים יכולים לראות ערכים שונים באותה כתובת.</li><li><strong><code dir="ltr">counter++</code></strong> הוא שלוש פקודות מעבד, ולכן שני חוטים יחד עלולים לאבד עדכון.</li><li><strong>הקרנל</strong> רץ רק כשקורה אירוע. פסיקה מגיעה מבחוץ, ו-<bdi dir="ltr">trap</bdi> נגרם מהפקודה שרצה, גם בקריאת מערכת.</li></ul></div></div>
 </section>
 <a class="mta-enrich" href="codes.html#g-intro"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">התוכניות של פרק 1 (cpu, mem, threads, io) – מה כל אחת מראה</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=intro" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="drill" href="https://eliorch.github.io/osque/#t=intro" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="index.html"><span class="dir">הנושא הקודם</span><span class="nm">דף הבית</span></a>
 <a class="next" href="workenv.html"><span class="dir">הנושא הבא</span><span class="nm">2.1 · VM, טרמינל ופקודות</span></a>
 </nav>

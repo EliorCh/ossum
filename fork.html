@@ -390,21 +390,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch3" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 3 · תהליכים · חלק 2 מתוך 3</div>
-  <h1><bdi dir="ltr">fork</bdi>, <bdi dir="ltr">wait</bdi> ו-<bdi dir="ltr">exec</bdi></h1>
-  <p class="hook">שלוש קריאות המערכת שבונות כל תוכנית שמריצה תוכניות אחרות: יצירת תהליך חדש, המתנה לסיום שלו, והחלפת התוכנית שרצה בתוך תהליך.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">fork()</bdi></dt><dd>יוצרת תהליך חדש שהוא עותק של התהליך הקורא. מחזירה לילד 0, ולהורה את ה-<bdi dir="ltr">PID</bdi> של הילד.</dd>
-<dt><bdi dir="ltr">wait()</bdi></dt><dd>חוסמת את ההורה עד שאחד מהילדים שלו מסתיים, ומחזירה את ה-<bdi dir="ltr">PID</bdi> שלו.</dd>
-<dt><bdi dir="ltr">exec()</bdi></dt><dd>מחליפה את התוכנית שרצה בתהליך בתוכנית אחרת. ה-<bdi dir="ltr">PID</bdi> נשאר. אם היא הצליחה, היא לא חוזרת.</dd>
-<dt>תהליך ילד</dt><dd>התהליך שנוצר ב-<bdi dir="ltr">fork</bdi>. יש לו עותק משלו של הזיכרון של ההורה.</dd>
-<dt>סטטוס יציאה</dt><dd>המידע על אופן הסיום של הילד, ש-<bdi dir="ltr">wait</bdi> יכולה למלא. קוראים אותו עם מאקרו כמו <bdi dir="ltr">WEXITSTATUS</bdi>.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 3</summary><p>החומר מבוסס על הרצאה 3 (5.11). השאלות על <code>fork</code> הן מהשכיחות במבחן.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 3 · תהליכים · חלק 2 מתוך 3</div><p class="src">הרצאה 3 · נלמד ב-5.11</p></div>
+<h1>יצירת תהליכים: <bdi dir="ltr">fork</bdi>, <bdi dir="ltr">wait</bdi> ו-<bdi dir="ltr">exec</bdi></h1>
+<p class="hook">איך תוכנית יוצרת תהליך חדש, מחכה לו, ומריצה בו תוכנית אחרת.</p>
+</div><p class="klead"><strong><code dir="ltr">fork</code></strong> יוצרת תהליך ילד שהוא עותק של ההורה. <strong><code dir="ltr">wait</code></strong> עוצרת את ההורה עד שילד מסתיים. <strong><code dir="ltr">exec</code></strong> מחליפה את התוכנית שרצה בתהליך, בלי ליצור תהליך חדש. משלושתן יחד בנוי כל <bdi dir="ltr">shell</bdi>.</p>
+
+
 <h2 id="api">ה-<bdi dir="ltr">API</bdi> של תהליכים: <bdi dir="ltr">fork, wait, exec</bdi></h2>
 <p>ה-<bdi dir="ltr">API</bdi> של מערכת ההפעלה הוא קריאות המערכת. כדי לא לכתוב קוד מחדש לכל מערכת יש תקן <strong>POSIX</strong>, וספריות מסתירות פרטים (<code>printf</code> הוא עטיפה ל-<code>write</code>). התהליכים יוצרים <strong>עץ:</strong> לכל תהליך הורה, והשורש הוא <code>init</code> <bdi dir="ltr">(PID 1)</bdi>.</p>
-
 <div class="fn"><div class="fn-sig">pid_t fork(void);</div><div class="fn-body"><dl>
 <dt>מה</dt><dd>יוצר תהליך חדש – עותק <strong>כמעט</strong> מדויק של ההורה (עטיפה ל-<code>clone</code>).</dd>
 <dt>זהה</dt><dd>זיכרון (עותק!), נקודת ביצוע – שניהם ממשיכים מהשורה שאחרי <code>fork</code>, קבצים פתוחים.</dd>
@@ -412,20 +405,17 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt>מחזיר</dt><dd>להורה: ה-<bdi dir="ltr">PID</bdi> של הילד <bdi dir="ltr">(&gt; 0)</bdi>. לילד: 0 – <strong>זה לא <bdi dir="ltr">PID</bdi></strong>, רק סימון. בכישלון: <bdi dir="ltr">-1</bdi>.</dd>
 <dt>יעילות</dt><dd><strong>Copy-on-write:</strong> הדפים מועתקים בפועל רק כשמישהו כותב אליהם.</dd>
 </dl></div></div>
-
 <div class="fn"><div class="fn-sig">pid_t wait(int *status);   pid_t waitpid(pid_t pid, int *status, int options);</div><div class="fn-body"><dl>
 <dt>מה</dt><dd>חוסם עד ש<strong>ילד כלשהו</strong> מסתיים (<code>waitpid</code> – ילד ספציפי). מחזיר את ה-<bdi dir="ltr">PID</bdi> שלו, או <bdi dir="ltr">-1</bdi> אם אין ילדים.</dd>
 <dt>מגבלות</dt><dd>רק ילדים ישירים – לא נכד, לא אח, לא הורה. אם ילד כבר הסתיים ונשאר <a href="zombies.html#zombie-def">זומבי</a> (תהליך שהסתיים וההורה עוד לא אסף אותו), <code>wait</code> חוזר מיד ואוסף אותו.</dd>
 <dt>לכולם</dt><dd><code>while (wait(NULL) != -1);</code></dd>
 </dl></div></div>
-
 <div class="fn"><div class="fn-sig">int execvp(const char *file, char *const argv[]);</div><div class="fn-body"><dl>
 <dt>מה</dt><dd>מריץ קוד של תוכנית אחרת בתוך <strong>אותו תהליך</strong> – דורס את זיכרון התהליך וקורא ל-<code>main()</code> שלה.</dd>
 <dt>אין תהליך חדש</dt><dd>ה-<bdi dir="ltr">PID</bdi> נשאר זהה.</dd>
 <dt>חוזר?</dt><dd><span class="keypoint"><bdi dir="ltr">exec</bdi> שהצליח לעולם לא חוזר.</span> כל שורה אחריו רצה רק אם הוא נכשל.</dd>
 <dt>argv</dt><dd>מערך שמתחיל בשם התוכנית ומסתיים ב-<code>NULL</code>.</dd>
 </dl></div></div>
-
 <pre><code class="language-c">int main() {
     pid_t pid1 = getpid();     // 5
     pid_t pid2 = fork();       // parent: 6 | child: 0
@@ -433,7 +423,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
     printf("%d\n", pid1);      // both: 5  (copied before fork)
     printf("%d\n", pid2);      // parent: 6 | child: 0
 }</code></pre>
-<div class="box theory"><div class="box-title">מה הקרנל עושה בזמן <bdi dir="ltr">fork</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>מה הקרנל עושה בזמן <bdi dir="ltr">fork</bdi></span></div><div class="kbox-b">
 <ol>
 <li>התהליך מבצע <bdi dir="ltr">trap</bdi> – עובר ל-<bdi dir="ltr">kernel mode</bdi> ושומר את האוגרים שלו.</li>
 <li>הקרנל מקצה <bdi dir="ltr">PID</bdi> חדש ורשומת <bdi dir="ltr">PCB</bdi> חדשה בטבלת התהליכים.</li>
@@ -444,11 +434,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </div></div>
 <p>בהרצות היבשות לוחצים <strong>הבא</strong> (או חץ שמאלה במקלדת) ורואים צעד אחר צעד: איפה כל תהליך נמצא בקוד, את טבלת התהליכים עם המשתנים והמצב של כל אחד, את עץ התהליכים, ואת הפלט – צבוע לפי התהליך שהדפיס אותו. הסדר שמוצג הוא הרצה אחת אפשרית.</p>
 <div class="trace" data-trace="basic"></div>
-<div class="box warn"><div class="box-title">סדר הביצוע לא מובטח</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>סדר הביצוע לא מובטח</span></div><div class="kbox-b">
 <p>אחרי <code>fork</code> אין שום הבטחה מי ירוץ קודם – זה תלוי במתזמן. הדרך להפוך את הפלט לדטרמיניסטי היא <code>wait</code>.</p>
 </div></div>
-
-<div class="box example"><div class="box-title">דוגמה: לזיכרון של הילד יש עותק משלו</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה: לזיכרון של הילד יש עותק משלו</span></div><div class="kbox-b">
 <pre><code class="language-c">int x = 0;
 int rc = fork();
 if (rc) wait(NULL);   // parent: waits for the child
@@ -456,7 +445,6 @@ else    x += 3;       // child: changes only its own copy
 printf("%d\n", x);</code></pre>
 <p>הפלט תמיד <code>3</code> ואחריו <code>0</code>. בלי ה-<code>wait</code> (עם <code>sleep(5)</code> במקומו) הפלט "בדרך כלל" 3 ואז 0, אבל זה תלוי בתזמון. וגרסה שבה רק ההורה מדפיס אחרי <code>sleep</code> תדפיס 0 – השינוי של הילד לא נראה להורה.</p>
 </div></div>
-
 <div class="trace" data-trace="waitx"></div>
 <h3>שלושה דפוסים של <bdi dir="ltr">wait</bdi></h3>
 <div class="tbl"><table>
@@ -466,7 +454,6 @@ printf("%d\n", x);</code></pre>
 <tr><td>ילד מסוים</td><td class="mono">waitpid(cpid, NULL, 0)</td><td>ההורה מחכה דווקא ל-<bdi dir="ltr">cpid</bdi>. אם ילד אחר מסתיים קודם – ההורה ממשיך לחכות.</td></tr>
 </table></div>
 <p>לכל הדפוסים אותן מגבלות: רק ילדים ישירים, ואם הילד כבר הסתיים (זומבי) – הקריאה חוזרת מיד ואוספת אותו.</p>
-
 <h3>סטטוס היציאה של הילד</h3>
 <p>במקום <bdi dir="ltr">NULL</bdi> אפשר להעביר מצביע ל-<bdi dir="ltr">int</bdi>, ו-<bdi dir="ltr">wait</bdi> ימלא בו מידע על <strong>איך</strong> הילד הסתיים. את המידע מפענחים עם מאקרואים:</p>
 <div class="tbl"><table>
@@ -488,8 +475,8 @@ if (WIFEXITED(status))
     printf("Child exited normally with code: %d\n", WEXITSTATUS(status));
 else if (WIFSIGNALED(status))
     printf("Child killed by signal: %d\n", WTERMSIG(status));</code></pre>
-<p><strong>בדקתי בהרצה:</strong> הפלט היה <code>Child exited normally with code: 42</code>. בהרצה נוספת שבה ההורה הרג את הילד עם <bdi dir="ltr">SIGKILL</bdi> התקבל <code>Child killed by signal: 9</code>.</p>
-<div class="box example"><div class="box-title"><bdi dir="ltr">exec</bdi> עם ארגומנטים</div><div class="box-body">
+<p>הפלט הוא <code dir="ltr">Child exited normally with code: 42</code>. אם ההורה הורג את הילד עם <bdi dir="ltr">SIGKILL</bdi>, מתקבל <code dir="ltr">Child killed by signal: 9</code>.</p>
+<div class="kbox example"><div class="kbox-h"><span><bdi dir="ltr">exec</bdi> עם ארגומנטים</span></div><div class="kbox-b">
 <p>התוכנית <code>someprog</code>:</p>
 <pre><code class="language-c">void myfunc() { printf("(%d) myfunc\n", getpid()); }
 
@@ -506,7 +493,7 @@ int main(int argc, char *argv[]) {
     for (int i = 1; i &lt; argc; ++i)
         printf("(%d)\t%d: %s\n", getpid(), i, argv[i]);
 }</code></pre>
-<p>הפלט בהרצה אמיתית:</p>
+<p>הפלט בהרצה:</p>
 <pre><code>my pid is 3042
 (3042) myfunc
 (3042) received 2 args
@@ -526,14 +513,12 @@ else if (rc == 0) {                      // child
     printf("I am parent of %d (rc_wait:%d) (pid:%d)\n", rc, rc_wait, getpid());
 }</code></pre>
 <div class="trace" data-trace="exec"></div>
-<div class="box theory"><div class="box-title">למה <bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> נפרדים?</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>למה <bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> נפרדים?</span></div><div class="kbox-b">
 <p>כי אפשר להריץ קוד <strong>אחרי <bdi dir="ltr">fork</bdi> ולפני <bdi dir="ltr">exec</bdi></strong> ולשנות את הסביבה של התוכנית החדשה – למשל לסגור את <code>stdout</code> ולפתוח במקומו קובץ. כך ה-<bdi dir="ltr">shell</bdi> מממש <code>&gt;</code> ו-<code>|</code> בלי שהתוכנית המורצת תדע בכלל.</p>
 </div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 3 (5.11)</div><div class="box-body"><ul><li>ל-<code>fork</code> שלושה שלבים: מוצאים PID פנוי; משכפלים את התהליך כמו שהוא, כולל הנקודה שבה הוא נמצא בריצה; וכותבים ערך החזרה שונה לכל אחד מהשניים.</li><li>השכפול הוא עותק: אם הבן מגדיל את <code>x</code> אחרי ה-<code>fork</code>, אצל ההורה <code>x</code> לא משתנה.</li><li>סדר ההדפסות בין הורה לבן לא מובטח. גם אם אחד מהם עושה <code>sleep</code> ולכן „בדרך כלל” מאחר, „לא לסמוך על זה אף פעם”.</li><li><code>exec</code> לא יוצר תהליך חדש: „חשוב, חשוב, חשוב – תמיד מתבלבלים”. אותו PID ממשיך לרוץ עם קוד אחר. הדפוס הנפוץ הוא <code>fork</code> ואחריו <code>exec</code> בבן.</li><li>על <code>fork</code>, <code>wait</code> ו-<code>exec</code>: „גם אם אתם חושבים שאתם מבינים אותן, כנראה יש פינות שהן לא מאה אחוז”. ההמלצה שלו: לתרגל שאלות ממבחני עבר, ולא לחכות למבחן.</li></ul></div></div>
 <a class="mta-enrich" href="forklab.html"><span class="dir">מעבדה אינטראקטיבית</span><span class="nm">מעבדת עץ תהליכים: למה יש fork, exec ו-wait, ומעקב צעד אחרי צעד על 13 תוכניות</span></a>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>אחרי <bdi dir="ltr">fork</bdi> יש שני תהליכים שממשיכים מאותה שורה. ערך ההחזרה מבדיל ביניהם: 0 בילד, <bdi dir="ltr">PID</bdi> של הילד בהורה.</li>
 <li>לילד יש עותק משלו של הזיכרון. שינוי משתנה בילד לא משנה אותו בהורה.</li>
 <li>אין הבטחה מי ירוץ קודם אחרי <bdi dir="ltr">fork</bdi>. <bdi dir="ltr">wait</bdi> הוא הדרך לקבוע סדר.</li>
@@ -541,9 +526,8 @@ else if (rc == 0) {                      // child
 <li><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. כל מה שכתוב אחריו רץ רק אם הוא נכשל.</li>
 <li><bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> נפרדים כדי שאפשר יהיה לשנות את הסביבה ביניהם, למשל להפנות את הפלט לקובץ.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="processes.html"><span class="dir">הנושא הקודם</span><span class="nm">3.1 · תהליך ו-context switch</span></a>
 <a class="next" href="shell.html"><span class="dir">הנושא הבא</span><span class="nm">3.3 · קריאות מערכת ו-shell</span></a>
 </nav>

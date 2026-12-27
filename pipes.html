@@ -504,18 +504,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch6" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 6 · הפניות וצינורות · חלק 2 מתוך 2</div>
-  <h1>הפניות עם <bdi dir="ltr">dup2</bdi>, וצינורות</h1>
-  <p class="hook">איך ה-<bdi dir="ltr">shell</bdi> מממש את <bdi dir="ltr">></bdi> ו-<bdi dir="ltr">|</bdi> בלי שהתוכנית שרצה תדע: מחליפים את מה שמאחורי <bdi dir="ltr">FD</bdi> 0 או 1 לפני <bdi dir="ltr">exec</bdi>, ומחברים שני תהליכים בצינור.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>טבלת ה-<bdi dir="ltr">FD</bdi></dt><dd>הטבלה של כל תהליך שממפה מספרים לקבצים פתוחים. 0 הוא <bdi dir="ltr">stdin</bdi>, 1 הוא <bdi dir="ltr">stdout</bdi>, ו-2 הוא <bdi dir="ltr">stderr</bdi>.</dd>
-<dt><bdi dir="ltr">dup2(old, new)</bdi></dt><dd>גורמת ל-<bdi dir="ltr">new</bdi> להצביע לאותו קובץ כמו <bdi dir="ltr">old</bdi>, וסוגרת קודם את מה שהיה ב-<bdi dir="ltr">new</bdi>.</dd>
-<dt><bdi dir="ltr">pipe</bdi></dt><dd>ערוץ חד-כיווני בזיכרון הקרנל: מה שנכתב ל-<bdi dir="ltr">fd[1]</bdi> נקרא מ-<bdi dir="ltr">fd[0]</bdi>.</dd>
-<dt><bdi dir="ltr">FIFO</bdi></dt><dd>צינור עם שם בקובץ, שתהליכים שאינם הורה וילד יכולים להשתמש בו.</dd>
-<dt><bdi dir="ltr">EOF</bdi></dt><dd>סוף הקלט. בצינור הוא מגיע רק כשכל הצדדים הכותבים סגורים.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מעבדה 3</summary><p>ההדגשה על סגירת צדדים לא בשימוש היא ממעבדה 3 (13.11). התרגיל בסוף הוא מההרצאה ומתרגול 3.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 6 · הפניות וצינורות · חלק 2 מתוך 2</div><p class="src">מעבדה 3 · נלמד ב-13.11</p></div>
+<h1>הפניות עם <bdi dir="ltr">dup2</bdi>, וצינורות</h1>
+<p class="hook">איך ה-<bdi dir="ltr">shell</bdi> מממש את <code dir="ltr">&gt;</code> ואת <code dir="ltr">|</code>, בלי שהתוכנית יודעת על זה.</p>
+</div><p class="klead">תוכנית כותבת תמיד ל-<bdi dir="ltr">FD</bdi> מספר 1, ולא יודעת מה נמצא מאחוריו. <strong><code dir="ltr">dup2</code></strong> מחליפה את מה שמאחורי המספר, ולכן הפלט יכול להגיע לקובץ. <strong>צינור</strong> (<bdi dir="ltr">pipe</bdi>) הוא ערוץ בזיכרון הקרנל, שמעביר את הפלט של תהליך אחד לקלט של אחר.</p>
+
+
 <h2 id="r-redir">הפניות ו-<bdi dir="ltr">dup2</bdi></h2>
 <p>לכל תהליך יש <strong>טבלת <bdi dir="ltr">file descriptors</bdi></strong>, ושלוש הכניסות הראשונות פתוחות מההתחלה:</p>
 <div class="tbl"><table>
@@ -532,7 +526,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </dl></div></div>
 <p>נסו בעצמכם. כל פעולה מקבלת את ה-<bdi dir="ltr">FD</bdi> כמו שמערכת ההפעלה הייתה נותנת:</p>
 <div class="vmw" data-vm="fdtable"></div>
-<div class="box example"><div class="box-title">בדקתי: <bdi dir="ltr">dup</bdi> אחרי <bdi dir="ltr">close</bdi>(1)</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span><bdi dir="ltr">dup</bdi> אחרי <bdi dir="ltr">close</bdi>(1)</span></div><div class="kbox-b">
 <pre><code class="language-c">int f = open("x.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);  // 3
 int a = dup(f);    // 4 – the lowest free FD
 close(1);
@@ -540,7 +534,6 @@ int b = dup(f);    // 1 – now FD 1 is the lowest free
 printf("to file\n");</code></pre>
 <p>בהרצה: <code>open=3 dup=4 after close(1) dup=1</code>, והשורה <code>to file</code> נכתבה לקובץ ולא למסך. זו הדרך ה"ישנה" להפניה – <code>dup2</code> עושה את הסגירה וההעתקה בפעולה אחת.</p>
 </div></div>
-
 <h3>כך עובד ה-<bdi dir="ltr">shell</bdi></h3>
 <pre><code class="language-c">while (1) {
     char **args = read_user();        // read a command
@@ -550,11 +543,11 @@ printf("to file\n");</code></pre>
         execvp(args[0], args);        // run the program
     }
     else {
-        if (!bg)                      // unless running in background (&)
+        if (!bg)                      // unless running in background (&amp;)
             waitpid(rc, NULL, 0);
     }
 }</code></pre>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ls &gt</bdi>; <bdi dir="ltr">out.txt</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span><bdi dir="ltr">ls &gt;</bdi>; <bdi dir="ltr">out.txt</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</span></div><div class="kbox-b">
 <pre><code class="language-c">pid_t rc = fork();
 if (rc == 0) {
     int fd = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -568,7 +561,6 @@ if (rc == 0) {
 waitpid(rc, NULL, 0);</code></pre>
 <p>הרצתי בתיקייה עם <code>a.c</code>, <code>b.c</code>, <code>c.txt</code>: הקובץ <code>out.txt</code> הכיל את ארבעת השמות (כולל <code>out.txt</code> עצמו, כי הוא נוצר לפני ש-<code>ls</code> רץ), ושום דבר לא הודפס למסך.</p>
 </div></div>
-
 <h2 id="r-ipc">תקשורת בין תהליכים: <bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">pipe</bdi></h2>
 <p>אפשר לתקשר דרך קובץ רגיל, אבל זה <strong>מסורבל</strong> (מה אם קראנו לפני שנכתב? צריך סנכרון) ו<strong>בזבזני</strong> (הנתונים נשמרים בדיסק בלי צורך).</p>
 <div class="tbl"><table>
@@ -576,7 +568,7 @@ waitpid(rc, NULL, 0);</code></pre>
 <tr><td><strong>FIFO</strong> (<bdi dir="ltr">named pipe</bdi>)</td><td><code>mkfifo(pathname, mode)</code>, או הפקודה <code>mkfifo</code> ב-<bdi dir="ltr">shell</bdi></td><td>בין תהליכים <strong>שאין ביניהם קשר</strong>. יש שם בתיקייה, אבל שום דבר לא נכתב לדיסק – הנתונים עוברים ב-<bdi dir="ltr">buffer</bdi> בזיכרון הקרנל. כל תוכנית שקוראת או כותבת לקובץ אפשר להפנות ל-<bdi dir="ltr">FIFO</bdi>.</td></tr>
 <tr><td><strong>pipe</strong> (<bdi dir="ltr">unnamed pipe</bdi>)</td><td><code>pipe(int pipefd[2])</code></td><td>בין תהליכים <strong>קשורים</strong> (<bdi dir="ltr">pipe</bdi> ואחריו <code>fork</code>). אותו מנגנון בלי קובץ. עליו מבוסס השרשור <code>|</code>.</td></tr>
 </table></div>
-<div class="box theory"><div class="box-title">pipe(fd)</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>pipe(fd)</span></div><div class="kbox-b">
 <p><code>fd[1]</code> הוא הצד <strong>הכותב</strong>, <code>fd[0]</code> הוא הצד <strong>הקורא</strong>. מה שנכתב ל-<code>fd[1]</code> נקרא מ-<code>fd[0]</code>, דרך <bdi dir="ltr">buffer</bdi> בזיכרון הקרנל.</p>
 <div class="tbl"><table>
 <tr><th>מצב</th><th>מה קורה</th></tr>
@@ -588,23 +580,23 @@ waitpid(rc, NULL, 0);</code></pre>
 <p>אחרי <code>fork</code> לשני התהליכים יש את שני הצדדים. התקשורת <strong>חד-כיוונית</strong> (כדי להימנע מבעיות סנכרון): כל תהליך סוגר את הצד שהוא לא משתמש בו. לתקשורת דו-כיוונית משתמשים <strong>בשני צינורות</strong>.</p>
 </div></div>
 <figure>
-<svg viewBox="0 0 560 170" width="560" role="img" aria-label="שני תהליכים וצינור ביניהם">
-  <defs><marker id="pa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker><marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--example)"/></marker></defs>
-  <g font-size="13" text-anchor="middle">
-    <rect x="10" y="20" width="150" height="130" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="85" y="40" fill="var(--fg)" font-weight="700">writer (ls)</text>
-    <rect x="30" y="56" width="110" height="28" rx="4" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="85" y="75" fill="var(--fg)" class="mono">fd[1] → FD 1</text>
-    <rect x="30" y="100" width="110" height="28" rx="4" fill="var(--sunk)" stroke="var(--line)" stroke-dasharray="4 3"/><text x="85" y="119" fill="var(--muted)" class="mono">fd[0] closed</text>
-    <rect x="215" y="62" width="130" height="50" rx="6" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="280" y="84" fill="var(--fg)" font-weight="700">buffer</text><text x="280" y="102" fill="var(--muted)" font-size="11">kernel memory</text>
-    <rect x="400" y="20" width="150" height="130" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="475" y="40" fill="var(--fg)" font-weight="700">reader (wc -l)</text>
-    <rect x="420" y="56" width="110" height="28" rx="4" fill="var(--sunk)" stroke="var(--line)" stroke-dasharray="4 3"/><text x="475" y="75" fill="var(--muted)" class="mono">fd[1] closed</text>
-    <rect x="420" y="100" width="110" height="28" rx="4" fill="var(--example-bg)" stroke="var(--example)"/><text x="475" y="119" fill="var(--fg)" class="mono">fd[0] → FD 0</text>
-  </g>
-  <path d="M140 70 C180 70 180 80 213 82" stroke="var(--warn)" stroke-width="2" fill="none" marker-end="url(#pa1)"/>
-  <path d="M345 92 C385 95 385 114 418 114" stroke="var(--example)" stroke-width="2" fill="none" marker-end="url(#pa2)"/>
+<svg aria-label="שני תהליכים וצינור ביניהם" role="img" viewbox="0 0 560 170" width="560">
+<defs><marker id="pa1" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"></path></marker><marker id="pa2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--example)"></path></marker></defs>
+<g font-size="13" text-anchor="middle">
+<rect fill="var(--surface)" height="130" rx="6" stroke="var(--line)" width="150" x="10" y="20"></rect><text fill="var(--fg)" font-weight="700" x="85" y="40">writer (ls)</text>
+<rect fill="var(--warn-bg)" height="28" rx="4" stroke="var(--warn)" width="110" x="30" y="56"></rect><text class="mono" fill="var(--fg)" x="85" y="75">fd[1] → FD 1</text>
+<rect fill="var(--sunk)" height="28" rx="4" stroke="var(--line)" stroke-dasharray="4 3" width="110" x="30" y="100"></rect><text class="mono" fill="var(--muted)" x="85" y="119">fd[0] closed</text>
+<rect fill="var(--exercise-bg)" height="50" rx="6" stroke="var(--exercise)" width="130" x="215" y="62"></rect><text fill="var(--fg)" font-weight="700" x="280" y="84">buffer</text><text fill="var(--muted)" font-size="11" x="280" y="102">kernel memory</text>
+<rect fill="var(--surface)" height="130" rx="6" stroke="var(--line)" width="150" x="400" y="20"></rect><text fill="var(--fg)" font-weight="700" x="475" y="40">reader (wc -l)</text>
+<rect fill="var(--sunk)" height="28" rx="4" stroke="var(--line)" stroke-dasharray="4 3" width="110" x="420" y="56"></rect><text class="mono" fill="var(--muted)" x="475" y="75">fd[1] closed</text>
+<rect fill="var(--example-bg)" height="28" rx="4" stroke="var(--example)" width="110" x="420" y="100"></rect><text class="mono" fill="var(--fg)" x="475" y="119">fd[0] → FD 0</text>
+</g>
+<path d="M140 70 C180 70 180 80 213 82" fill="none" marker-end="url(#pa1)" stroke="var(--warn)" stroke-width="2"></path>
+<path d="M345 92 C385 95 385 114 418 114" fill="none" marker-end="url(#pa2)" stroke="var(--example)" stroke-width="2"></path>
 </svg>
 <figcaption><bdi dir="ltr">ls | wc -l</bdi>: כל תהליך משאיר פתוח רק את הצד שלו</figcaption>
 </figure>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ls | wc -l</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span><bdi dir="ltr">ls | wc -l</bdi> – מה ה-<bdi dir="ltr">shell</bdi> עושה בפועל</span></div><div class="kbox-b">
 <pre><code class="language-c">int fd[2];
 pipe(fd);                          // fd[0] = read end, fd[1] = write end
 if (fork() == 0) {                 // first child: ls
@@ -620,16 +612,15 @@ if (fork() == 0) {                 // second child: wc -l
     perror("wc"); exit(1);
 }
 close(fd[0]); close(fd[1]);        // parent must close too
-while (wait(NULL) > 0);</code></pre>
+while (wait(NULL) &gt; 0);</code></pre>
 <p>בהרצה התקבל 4, בדיוק כמו <code>ls | wc -l</code> ב-<bdi dir="ltr">shell</bdi> באותה תיקייה.</p>
 </div></div>
-<div class="box warn"><div class="box-title">המלכודת: לשכוח לסגור צד כותב</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>המלכודת: לשכוח לסגור צד כותב</span></div><div class="kbox-b">
 <p><code>wc</code> מסיים רק כשהוא מקבל <bdi dir="ltr">EOF</bdi>, וזה קורה רק כש<strong>כל</strong> הצדדים הכותבים של הצינור סגורים – גם זה שאצל ההורה. מחקתי מהקוד למעלה את השורה <code>close(fd[0]); close(fd[1]);</code> של ההורה והרצתי: התוכנית <strong>נתקעה</strong> ונעצרה רק אחרי <bdi dir="ltr">timeout</bdi> של שתי שניות.</p>
 </div></div>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 3 (13.11)</div><div class="box-body"><ul><li>סוגרים כל צד שלא משתמשים בו. אם צד הכתיבה נשאר פתוח, <code>read</code> לא יקבל אף פעם <bdi dir="ltr">EOF</bdi>, והתוכנית תיתקע.</li><li><code>pipe</code> הוא חד-כיווני. אחרי <code>fork</code> יש ארבעה קצוות, שניים בכל תהליך. לתקשורת לשני הכיוונים צריך שני <code>pipe</code>-ים, וכל תהליך סוגר את שני הקצוות שהוא לא צריך.</li><li>קובץ <bdi dir="ltr">FIFO</bdi> (<code>mkfifo</code>) אי אפשר ליצור בתיקייה המשותפת עם Windows במכונה הווירטואלית. עובדים בתיקייה של לינוקס.</li></ul></div></div>
+<p>קובץ <bdi dir="ltr">FIFO</bdi> אי אפשר ליצור בתיקייה שמשותפת עם <bdi dir="ltr">Windows</bdi>. עובדים בתיקייה של <bdi dir="ltr">Linux</bdi> בתוך המכונה הווירטואלית.</p>
 <h2 id="r-ex">תרגיל: הפניה ושרשור</h2>
-<div class="box exercise"><div class="box-title">תרגול נוסף</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל</span></div><div class="kbox-b">
 <p>כתבו תוכנית ש:</p>
 <ul>
 <li>יוצרת תהליך חדש.</li>
@@ -640,7 +631,7 @@ while (wait(NULL) > 0);</code></pre>
 <li>מדפיסה בתהליך המקורי את כל הקלט שמתקבל.</li>
 <li>בודקת שגיאות לאורך כל הדרך.</li>
 </ul>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;unistd.h&gt;
@@ -695,27 +686,22 @@ int main(int argc, char *argv[]) {
 child failed with code 1</code></pre></li>
 </ul>
 <p><strong>שתי נקודות חשובות:</strong> ההורה סוגר את <code>fd[1]</code> לפני הקריאה – אחרת <code>read</code> לא יקבל אף פעם <bdi dir="ltr">EOF</bdi> והתוכנית תיתקע. וההורה בודק את סטטוס היציאה של הילד עם <code>WEXITSTATUS</code>, כדי לדווח אם הילד נכשל.</p>
-</details>
+</div></details>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">printf</bdi> כותב ל-<bdi dir="ltr">FD</bdi> 1 בלי לדעת לאן הוא מוביל. לכן הפניה היא רק החלפה של מה שמאחורי 1.</li>
-<li><bdi dir="ltr">ls > out.txt</bdi>: הילד פותח את הקובץ, עושה <bdi dir="ltr">dup2(fd, 1)</bdi>, סוגר את <bdi dir="ltr">fd</bdi>, ואז <bdi dir="ltr">exec</bdi>.</li>
+<li><bdi dir="ltr">ls &gt; out.txt</bdi>: הילד פותח את הקובץ, עושה <bdi dir="ltr">dup2(fd, 1)</bdi>, סוגר את <bdi dir="ltr">fd</bdi>, ואז <bdi dir="ltr">exec</bdi>.</li>
 <li><bdi dir="ltr">ls | wc -l</bdi>: יוצרים <bdi dir="ltr">pipe</bdi>, ילד אחד מפנה את 1 לצד הכותב, השני את 0 לצד הקורא.</li>
 <li>סוגרים כל צד של הצינור שלא משתמשים בו, גם אצל ההורה. אחרת הקורא לא יקבל <bdi dir="ltr">EOF</bdi> ויתקע.</li>
 <li><bdi dir="ltr">pipe</bdi> חד-כיווני. לתקשורת בשני הכיוונים צריך שני צינורות.</li>
 </ul></div></div>
-
 </section>
-
 <a class="mta-enrich" href="codes.html#g-files"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">קבצים, dup2 וצינורות – הקוד והפלט</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=redir" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="drill" href="https://eliorch.github.io/osque/#t=redir" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="redir.html"><span class="dir">הנושא הקודם</span><span class="nm">6.1 · exec וקבצים</span></a>
 <a class="next" href="sum-processes.html"><span class="dir">הנושא הבא</span><span class="nm">📌 סיכום: תהליכים</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

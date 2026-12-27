@@ -505,22 +505,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch6" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 6 · הפניות וצינורות · חלק 1 מתוך 2</div>
-  <h1><bdi dir="ltr">exec</bdi> ופעולות על קבצים</h1>
-  <p class="hook">מה נשמר כש-<bdi dir="ltr">exec</bdi> מחליף תוכנית בתוך תהליך, ואיך עובדים עם קבצים ברמת מערכת ההפעלה. זה הבסיס להפניות ולצינורות בחלק הבא.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">exec</bdi></dt><dd>טוענת לתהליך הנוכחי תוכנית אחרת: קוד, נתונים, ערימה ומחסנית חדשים. ה-<bdi dir="ltr">PID</bdi> נשאר.</dd>
-<dt><bdi dir="ltr">File descriptor</bdi> (<bdi dir="ltr">FD</bdi>)</dt><dd>מספר שלם שמזהה קובץ פתוח בתוך תהליך.</dd>
-<dt><bdi dir="ltr">open</bdi></dt><dd>פותחת קובץ ומחזירה את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</dd>
-<dt><bdi dir="ltr">lseek</bdi></dt><dd>מזיזה את המיקום הנוכחי בקובץ, שממנו הקריאה או הכתיבה הבאה תתחיל.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מעבדה 3 · מבחני עבר</summary><p>השאלות על <code>exec</code> הן מ-24BA, 24BB ו-22BB, והן חוזרות כמעט בכל מבחן. ההדגשה על תוכנית שעושה <code>exec</code> לעצמה היא ממעבדה 3 (13.11). הטבלה „אותן פעולות בשלוש רמות” היא מתרגול 3.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 6 · הפניות וצינורות · חלק 1 מתוך 2</div><p class="src">מעבדה 3 · נלמד ב-13.11</p></div>
+<h1>מה נשמר אחרי <bdi dir="ltr">exec</bdi>, ופעולות על קבצים</h1>
+<p class="hook">מה נשאר בתהליך אחרי <code dir="ltr">exec</code>, ואיך פותחים, קוראים וכותבים קבצים.</p>
+</div><p class="klead"><strong><code dir="ltr">exec</code></strong> מחליפה את כל הזיכרון של התהליך, אבל הקבצים הפתוחים נשארים. קובץ פתוח מזוהה על ידי מספר שלם, <strong><bdi dir="ltr">file descriptor</bdi></strong> (בקיצור <bdi dir="ltr">FD</bdi>). על שני הדברים האלה בנויות ההפניות ב<a href="pipes.html">חלק הבא</a>.</p>
 
 
 <h2 id="r-exec">חזרה: <bdi dir="ltr">exec</bdi> – תוכנית אחרת באותו תהליך</h2>
 <p><code>execvp</code> טוען לתהליך הנוכחי את קובץ הריצה של תוכנית אחרת: ה-<bdi dir="ltr">Text</bdi>, ה-<bdi dir="ltr">Data</bdi>, ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> נדרסים, ו-<code>main</code> של התוכנית החדשה מתחיל לרוץ. <strong>לא נוצר תהליך חדש</strong>, ו-<code>exec</code> שהצליח <strong>לא חוזר</strong>.</p>
-<div class="box theory"><div class="box-title">מה נשמר אחרי <bdi dir="ltr">exec</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>מה נשמר אחרי <bdi dir="ltr">exec</bdi></span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>נשמר</th><th>לא נשמר</th></tr>
 <tr><td><strong>מזהה התהליך</strong> – אותו <bdi dir="ltr">PID</bdi> ואותו הורה</td><td>כל הזיכרון: קוד, משתנים, ערימה, מחסנית</td></tr>
@@ -529,11 +522,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p><span class="keypoint">הקבצים הפתוחים נשמרים</span> – וזה כל הסוד של הפניות: משנים את הקבצים הפתוחים <em>אחרי</em> <code>fork</code> ו<em>לפני</em> <code>exec</code>, והתוכנית החדשה כותבת לאן שהפנינו בלי לדעת.</p>
 </div></div>
-
 <h3>שאלות מבחינות על <bdi dir="ltr">exec</bdi></h3>
-<p>בשלוש השאלות: כל קריאות המערכת מצליחות, לא נוצרים תהליכים אחרים במערכת, וכל תהליך חדש מקבל מזהה גדול ב-1 מהקודם. כל התשובות נבדקו בהרצה אמיתית.</p>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">24BA</bdi> · מה ההמשך?</div><div class="box-body">
+<p>בשלוש השאלות: כל קריאות המערכת מצליחות, לא נוצרים תהליכים אחרים במערכת, וכל תהליך חדש מקבל מזהה גדול ב-1 מהקודם.</p>
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">24BA</bdi> · מה ההמשך?</span></div><div class="kbox-b">
 <p>נתון הקוד של תוכנית בשם <code>myexec</code>:</p>
 <pre><code class="language-c">int main()
 {
@@ -542,13 +533,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
     execvp(args[0], args);
 }</code></pre>
 <p>הריצו את התוכנית, ושורת הפלט הראשונה הייתה <code>PID: 300</code>. מה ההמשך?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>"<bdi dir="ltr">PID: 300</bdi>" שוב ושוב, עד שעוצרים את התוכנית.</strong> <code>execvp</code> מריץ שוב את <code>main</code> של <code>myexec</code> <em>באותו תהליך</em>, כך שזו בעצם לולאה אינסופית. לא נוצר אף תהליך חדש, ולכן ה-<bdi dir="ltr">PID</bdi> לא משתנה והתוכנית גם לא תקרוס בגלל ריבוי תהליכים.</p>
-<p>בהרצה אמיתית: חמש השורות הראשונות היו אותו <bdi dir="ltr">PID</bdi> בדיוק.</p>
+<p>בהרצה: חמש השורות הראשונות היו אותו <bdi dir="ltr">PID</bdi> בדיוק.</p>
 <div class="trace" data-trace="ex24ba"></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">24BB</bdi> · מה הפלט?</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">24BB</bdi> · מה הפלט?</span></div><div class="kbox-b">
 <p>נתון הקוד של תוכנית בשם <code>execme</code>:</p>
 <pre><code class="language-c">int main()
 {
@@ -559,14 +549,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
     }
 }</code></pre>
 <p>הריצו את התוכנית, והתהליך שנוצר קיבל את המזהה 300. מה הפלט?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>אין פלט בכלל.</strong> ה-<code>printf</code> נמצא אחרי <code>execvp</code>, והוא ירוץ רק אם <code>exec</code> נכשל – וכאן כל הקריאות מצליחות.</p>
 <p>מה כן קורה: כל תהליך יוצר ילד ומסתיים, והילד מריץ את <code>execme</code> מההתחלה – וחוזר חלילה. זו שרשרת אינסופית של תהליכים (300, 301, 302…), אבל בכל רגע חיים לכל היותר שניים, ולכן המערכת לא קורסת מריבוי תהליכים. כל ילד נשאר יתום ומאומץ על ידי <code>init</code>.</p>
-<p>בהרצה אמיתית (עם הגבלה ל-6 דורות): אפס שורות פלט, וכל ילד מהדור השני והלאה דיווח שההורה שלו הוא <bdi dir="ltr">PID 1</bdi>.</p>
+<p>בהרצה (עם הגבלה ל-6 דורות): אפס שורות פלט, וכל ילד מהדור השני והלאה דיווח שההורה שלו הוא <bdi dir="ltr">PID 1</bdi>.</p>
 <div class="trace" data-trace="ex24bb"></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">22BB</bdi> · פלט אפשרי, ומספר התהליכים</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">22BB</bdi> · פלט אפשרי, ומספר התהליכים</span></div><div class="kbox-b">
 <pre><code class="language-c">int main() {
     int r1 = fork() || fork();
     if (r1) {
@@ -578,7 +567,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
     }
     wait(NULL);
 
-    int r2 = fork() && fork();
+    int r2 = fork() &amp;&amp; fork();
     if (r2) {
         char* args[3] = {"echo", "r2: TRUE", NULL};
         execvp(args[0], args);
@@ -590,7 +579,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
         printf("END\n");
 }</code></pre>
 <p>כתבו פלט אפשרי, וכמה תהליכים נוצרו. <strong>תזכורת:</strong> ב-<code>&amp;&amp;</code> וב-<code>||</code>, אם התוצאה כבר ידועה מהאופרנד הראשון, השני לא מבוצע.</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <div class="tbl"><table>
 <tr><th>תהליך</th><th>r1</th><th>r2</th><th>מה הוא מדפיס</th></tr>
 <tr><td>המקורי</td><td class="num">1</td><td>—</td><td><code>r1: TRUE</code> (דרך <code>echo</code>)</td></tr>
@@ -605,11 +594,11 @@ r2: TRUE
 r2: FALSE
 r2: FALSE</code></pre>
 <p><strong>אף תהליך לא מדפיס <bdi dir="ltr">END</bdi>:</strong> שני התהליכים היחידים שמגיעים לשורה האחרונה הם בני הנכד, ואצלם <code>r1</code> ו-<code>r2</code> שניהם 0. <strong>נוצרו 5 תהליכים</strong> בסך הכל (כולל המקורי).</p>
-<p>בהרצה אמיתית של 200 פעמים: תמיד בדיוק 6 שורות האלה ובלי <code>END</code>. סדר השורות יכול להשתנות, כי התהליכים רצים במקביל.</p>
+<p>בהרצה של 200 פעמים: תמיד בדיוק 6 שורות האלה ובלי <code>END</code>. סדר השורות יכול להשתנות, כי התהליכים רצים במקביל.</p>
 <div class="trace" data-trace="ex22bb"></div>
-</details></div></div>
+</div></details></div></div>
+<div class="kbox warn"><div class="kbox-h"><span>שתי טעויות נפוצות בשאלות האלה</span></div><div class="kbox-b"><ul><li><strong>לחשוב שה-<bdi dir="ltr">PID</bdi> עולה.</strong> <code dir="ltr">exec</code> לא יוצרת תהליך, ולכן המספר לא משתנה.</li><li><strong>לחשוב שהתוכנית תקרוס כמו רקורסיה.</strong> <code dir="ltr">exec</code> דורסת את הזיכרון ולא מוסיפה עליו.</li></ul></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · מעבדה 3 (13.11)</div><div class="box-body"><ul><li>בשאלה שבה התוכנית מדפיסה את ה-PID ואז עושה <code>exec</code> לעצמה, הפלט הוא אותו PID שוב ושוב. היו בה שתי טעויות נפוצות: לחשוב שה-PID עולה (300, 301, 302…), כי „<code>exec</code> לא יוצר תהליך”; ולחשוב שהתוכנית תקרוס כמו רקורסיה, כי <code>exec</code> דורס את הזיכרון ולא מוסיף עליו.</li><li>בגרסה ההפוכה (קודם <code>fork</code>, והבן עושה <code>exec</code> לפני ה-<code>printf</code>) לא מודפס כלום. השאלה הופיעה בשלושה מועדים שונים, והמרצה עצמו טעה בה בשיעור: „אל תניחו ישר כמו שאני עשיתי”.</li></ul></div></div>
 <h2 id="r-files">פעולות על קבצים</h2>
 <p>ברמת מערכת ההפעלה קובץ פתוח מזוהה על ידי מספר שלם – <strong>file descriptor</strong> (<bdi dir="ltr">FD</bdi>). זה המקביל של <code>FILE*</code> בספריית <bdi dir="ltr">C</bdi>, אבל ברמה נמוכה יותר.</p>
 <div class="fn"><div class="fn-sig">int open(const char* pathname, int flags, mode_t mode);</div><div class="fn-body"><dl>
@@ -625,7 +614,7 @@ r2: FALSE</code></pre>
 <dt>whence</dt><dd>יחסית למה ה-<code>offset</code>: <code>SEEK_SET</code> (תחילת הקובץ), <code>SEEK_CUR</code> (המיקום הנוכחי), <code>SEEK_END</code> (סוף הקובץ).</dd>
 <dt>מעבר לסוף</dt><dd><strong>מותר לחרוג מסוף הקובץ.</strong> כתיבה שם "מרחיבה" את הקובץ, והרווח מתמלא באפסים.</dd>
 </dl></div></div>
-<div class="box example"><div class="box-title">בדקתי: כתיבה אחרי סוף הקובץ</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>כתיבה אחרי סוף הקובץ</span></div><div class="kbox-b">
 <pre><code class="language-c">int f = open("s.bin", O_WRONLY | O_CREAT | O_TRUNC, 0644);
 write(f, "AB", 2);
 lseek(f, 5, SEEK_END);   // 5 bytes past the end
@@ -633,8 +622,7 @@ write(f, "C", 1);
 close(f);</code></pre>
 <p>התוכן בפועל (לפי <code>od -c</code>): <code>A B \0 \0 \0 \0 \0 C</code> – שמונה בתים, וחמישה אפסים באמצע.</p>
 </div></div>
-
-<div class="box theory"><div class="box-title">אותן פעולות בשלוש רמות</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>אותן פעולות בשלוש רמות</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>פעולה</th><th><bdi dir="ltr">Linux</bdi> (קריאות מערכת)</th><th><bdi dir="ltr">C</bdi> (ספרייה)</th><th>Python</th></tr>
 <tr><td>קובץ פתוח</td><td class="mono">int fd</td><td class="mono">FILE* f</td><td class="mono">f</td></tr>
@@ -647,21 +635,17 @@ close(f);</code></pre>
 <tr><td>סגירה</td><td class="mono">close(fd)</td><td class="mono">fclose(f)</td><td class="mono">f.close()</td></tr>
 </table></div>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>אחרי <bdi dir="ltr">exec</bdi> נשמרים ה-<bdi dir="ltr">PID</bdi>, ההורה והקבצים הפתוחים. הזיכרון כולו נדרס.</li>
 <li><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. תוכנית שעושה <bdi dir="ltr">exec</bdi> לעצמה מדפיסה שוב ושוב את אותו <bdi dir="ltr">PID</bdi>.</li>
 <li>קובץ פתוח מזוהה ב-<bdi dir="ltr">FD</bdi>. <bdi dir="ltr">open</bdi> מחזירה תמיד את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</li>
 <li>אותן פעולות קיימות בשלוש רמות: קריאות מערכת, ספריית <bdi dir="ltr">C</bdi>, ופייתון.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="background.html"><span class="dir">הנושא הקודם</span><span class="nm">5.3 · חזית, רקע ואיסוף זומבים</span></a>
 <a class="next" href="pipes.html"><span class="dir">הנושא הבא</span><span class="nm">6.2 · dup2 ו-pipe</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>

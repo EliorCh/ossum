@@ -393,17 +393,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch2" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 2 · סביבת העבודה · חלק 1 מתוך 3</div>
-  <h1>סביבת העבודה: <bdi dir="ltr">VM</bdi>, טרמינל ופקודות</h1>
-  <p class="hook">כל תרגילי הבית נכתבים ב-<bdi dir="ltr">C</bdi> על <bdi dir="ltr">Linux</bdi> ונבדקים אוטומטית. בעמוד הזה: איך מקימים מכונה וירטואלית, מה ההבדל בין טרמינל ל-<bdi dir="ltr">shell</bdi>, ומתי כותבים פקודה, סקריפט או תוכנית <bdi dir="ltr">C</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מכונה וירטואלית (<bdi dir="ltr">VM</bdi>)</dt><dd>אמולציה של מחשב שלם, שמאפשרת להריץ מערכת הפעלה אחרת בתוך המחשב שלכם. בקורס: <bdi dir="ltr">Ubuntu</bdi> דרך <bdi dir="ltr">Vagrant</bdi>.</dd>
-<dt>טרמינל</dt><dd>החלון שבו מקלידים ורואים פלט. הוא רק מציג, ולא מבין פקודות.</dd>
-<dt><bdi dir="ltr">Shell</bdi></dt><dd>התוכנית שרצה בתוך הטרמינל, קוראת את הפקודות ומריצה אותן. בקורס: <bdi dir="ltr">bash</bdi>.</dd>
-<dt>תיקיית העבודה</dt><dd>התיקייה שבה כל פקודה רצה, ושממנה מחושבים נתיבים יחסיים.</dd>
-<dt>סקריפט</dt><dd>קובץ עם רצף פקודות <bdi dir="ltr">shell</bdi>, שאפשר היה להקליד גם ידנית.</dd>
-</dl></div></div>
+<div class="chaprow"><div class="ch-num">פרק 2 · סביבת העבודה · חלק 1 מתוך 3</div><p class="src">תרגול 1</p></div>
+<h1>סביבת העבודה: מכונה וירטואלית, טרמינל ופקודות</h1>
+<p class="hook">איך מקימים את המכונה הווירטואלית של הקורס, ואיך עובדים בה משורת הפקודה.</p>
+</div><p class="klead">את תרגילי הבית כותבים ב-<bdi dir="ltr">C</bdi> על <bdi dir="ltr">Linux</bdi>, בתוך <strong>מכונה וירטואלית</strong> (<bdi dir="ltr">VM</bdi>): מחשב שלם שרץ כתוכנה בתוך המחשב שלכם. עובדים בה דרך <strong>טרמינל</strong>, שהוא רק החלון. מי שמבין את הפקודות ומריץ אותן הוא <strong>ה-<bdi dir="ltr">shell</bdi></strong>.</p>
+
 <details class="ctx"><summary>📅 מהקורס: מבנה הקורס, בחנים והגשות</summary><h2 id="admin">מבנה הקורס</h2>
 <div class="tbl"><table>
 <tr><th>רכיב</th><th>פירוט</th><th>משקל</th></tr>
@@ -412,23 +406,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>2 בחנים בכיתה</td><td>בשעת השיעור: 5 שאלות אמריקאיות, חצי שעה (ועוד תוספת זמן למי שזכאי). בוחן 1 על וירטואליזציה, בוחן 2 על מקביליות. על אחסון אין בוחן, הוא נבחן רק במבחן. מי שעונה נכון על 3 מתוך 5 מקבל בונוס.</td><td class="num">בונוס מגן</td></tr>
 <tr><td>3 בחנים אונליין</td><td>לתרגול בבית, אחד לכל נושא. כל השאלות לקוחות ממבחני עבר (חלק מהשאלות הפתוחות הוסבו לאמריקאיות), ובכל ניסיון מוגרלות שאלות חדשות. אפשר לחזור עד ציון 80. זמינים לזמן מוגבל, ומי שעושה אותם בימים הראשונים מקבל בונוס.</td><td class="num"><bdi dir="ltr">0%</bdi></td></tr>
 </table></div>
-<div class="box lect" data-lect="info"><div class="box-title">מה נאמר בשיעורים על הבחנים</div><div class="box-body"><ul>
-<li>„מגן” פירושו שבוחן לא יכול להוריד את הציון, רק להוסיף. לכן כדאי לגשת גם בלי להרגיש מוכנים.</li>
-<li>לפי ההודעה בשיעור של 13.11, הבוחן הראשון בכיתה יהיה בעוד כשבועיים. את המועד המדויק המרצה יפרסם מראש.</li>
-<li>הבוחן אונליין שנפתח לפניו בנוי כמו הבוחן בכיתה, אבל עם 10 שאלות במקום 5 ומתוך מאגר אחר. אין טעם לשנן שאלות; המטרה היא לתרגל.</li>
-<li>שאלות הבוחן בכיתה שונות בכל קבוצה, כך שאין טעם לשאול את מי שנבחן לפניכם.</li>
-<li>מבחני העבר זמינים עם פתרונות. ההמלצה: לפתור לבד, ורק אחר כך להסתכל בפתרון.</li>
-</ul>
-<p><a href="https://eliorch.github.io/osque/#quiz" target="_blank" rel="noopener">סימולציית בוחן באתר התרגול: 5 שאלות, חצי שעה ↗</a></p>
-</div></div>
-<div class="box warn"><div class="box-title">נוהל הגשה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>הבחנים</span></div><div class="kbox-b"><ul><li>הבוחן בכיתה הוא "מגן": הוא יכול רק להעלות את הציון, ולכן כדאי לגשת בכל מקרה.</li><li>בבוחן האונליין יש 10 שאלות ממאגר אחר. המטרה היא לתרגל, ולא לשנן שאלות.</li><li>למבחני העבר יש פתרונות. כדאי לפתור לבד, ורק אז להשוות.</li></ul><p><a href="https://eliorch.github.io/osque/#quiz" rel="noopener" target="_blank">סימולציית בוחן באתר התרגול: 5 שאלות, חצי שעה ↗</a></p></div></div>
+
+<div class="kbox warn"><div class="kbox-h"><span>נוהל הגשה</span></div><div class="kbox-b">
 <p>הבדיקה אוטומטית. מבנה תיקיות, שמות קבצים ואריזה ב-<bdi dir="ltr">tar</bdi> חייבים להיות בדיוק לפי ההנחיות – אחרת הסקריפט נכשל ומאבדים נקודות גם אם הקוד נכון, ואין ערעורים. יש סקריפט "בדיקת הגשה" – אחריותכם להריץ אותו.</p>
 </div></div>
 <p>לפי נתוני הקורס, הממוצע של מי שתרגל בחנים גבוה ב-12 נקודות; לציון 70 הפער הוא 29 נקודות.</p>
-
 </details>
-
-
 <h2 id="vm">מכונה וירטואלית: <bdi dir="ltr">Vagrant + Ubuntu</bdi></h2>
 <p><strong>VM</strong> היא אמולציה של מחשב שלם, שמאפשרת להריץ מערכת הפעלה אחרת (<bdi dir="ltr">Linux</bdi> על <bdi dir="ltr">Windows</bdi>, למשל). בקורס נכתוב קוד "רגיש" שעלול לשבש מערכת, אז ה-<bdi dir="ltr">VM</bdi> גם מגינה על המחשב האישי.</p>
 <ul>
@@ -442,7 +426,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><bdi dir="ltr">Mac</bdi> עם מעבד אפל <bdi dir="ltr">(M1–M4)</bdi></td><td><bdi dir="ltr">QEMU + Vagrant</bdi></td><td><a href="#vm-apple">כאן למטה</a></td></tr>
 <tr><td><bdi dir="ltr">Windows</bdi>, <bdi dir="ltr">Mac</bdi> עם אינטל, <bdi dir="ltr">Linux</bdi></td><td><bdi dir="ltr">VirtualBox + Vagrant</bdi></td><td><a href="#vm-intel">כאן למטה</a></td></tr>
 </table></div>
-
 <h3 id="vm-apple"><bdi dir="ltr">Mac</bdi> עם מעבד אפל</h3>
 <p>במעבדי אפל <bdi dir="ltr">VirtualBox</bdi> לא מתאים, ובמקומו משתמשים ב-<bdi dir="ltr">QEMU</bdi>. מערכת ההפעלה ב-<bdi dir="ltr">VM</bdi> היא <bdi dir="ltr">Ubuntu 22.04</bdi> לארכיטקטורת <bdi dir="ltr">ARM</bdi>.</p>
 <p><strong>לפני הכל: שיתוף קבצים.</strong> התיקייה המסונכרנת <code>/vagrant</code> עובדת דרך שיתוף קבצים של ה-<bdi dir="ltr">Mac</bdi>, אז מפעילים אותו פעם אחת:</p>
@@ -454,7 +437,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>תחת <bdi dir="ltr">Windows File Sharing</bdi>, מסמנים את המשתמש שלכם. המערכת תבקש את סיסמת ה-<bdi dir="ltr">Mac</bdi>, וזה הכרחי.</li>
 <li><bdi dir="ltr">Done</bdi> וסוגרים את ההגדרות.</li>
 </ol>
-<p><strong>יצירת ה-<bdi dir="ltr">VM</bdi>:</strong> יוצרים תיקייה חדשה וריקה, ופותחים בה טרמינל: ב-<bdi dir="ltr">Finder</bdi>, קליק ימני על הנתיב בתחתית החלון ← <bdi dir="ltr">New Terminal at Folder</bdi>. ההתקנה משתמשת ב-<bdi dir="ltr">Homebrew</bdi>; אם הטרמינל עונה <code>brew: command not found</code>, מתקינים אותו קודם לפי ההוראה בעמוד הראשי של <a href="https://brew.sh" target="_blank" rel="noopener"><bdi dir="ltr">brew.sh</bdi></a>.</p>
+<p><strong>יצירת ה-<bdi dir="ltr">VM</bdi>:</strong> יוצרים תיקייה חדשה וריקה, ופותחים בה טרמינל: ב-<bdi dir="ltr">Finder</bdi>, קליק ימני על הנתיב בתחתית החלון ← <bdi dir="ltr">New Terminal at Folder</bdi>. ההתקנה משתמשת ב-<bdi dir="ltr">Homebrew</bdi>; אם הטרמינל עונה <code>brew: command not found</code>, מתקינים אותו קודם לפי ההוראה בעמוד הראשי של <a href="https://brew.sh" rel="noopener" target="_blank"><bdi dir="ltr">brew.sh</bdi></a>.</p>
 <pre><code class="language-bash"># once per computer:
 brew install qemu
 brew install --cask vagrant
@@ -474,13 +457,11 @@ EOF
 vagrant up --provider=qemu   # create the VM and install the OS
 vagrant ssh                  # connect to the VM</code></pre>
 <p>את שלוש הפקודות הראשונות מריצים פעם אחת במחשב. ל-<bdi dir="ltr">VM</bdi> נוסף, בתיקייה חדשה, מספיק ה-<bdi dir="ltr">Vagrantfile</bdi> ו-<code>vagrant up</code>. אם רוצים שני <bdi dir="ltr">VM</bdi> שרצים יחד, צריך לתת לשני <code>ssh_port</code> אחר.</p>
-
 <h3 id="vm-intel"><bdi dir="ltr">Windows</bdi> ומחשבי אינטל</h3>
-<p>מורידים ומתקינים את <a href="https://www.virtualbox.org/wiki/Downloads" target="_blank" rel="noopener"><bdi dir="ltr">VirtualBox</bdi></a> ואת <a href="https://developer.hashicorp.com/vagrant/install" target="_blank" rel="noopener"><bdi dir="ltr">Vagrant</bdi></a>, יוצרים תיקייה חדשה וריקה ופותחים בה טרמינל. ב-<bdi dir="ltr">Windows</bdi>: מחזיקים <bdi dir="ltr">SHIFT</bdi>, קליק ימני בתיקייה ← <bdi dir="ltr">Open in Terminal</bdi>. ה-<bdi dir="ltr">SHIFT</bdi> חשוב, כדי שהטרמינל ייפתח עם ההרשאות המתאימות.</p>
+<p>מורידים ומתקינים את <a href="https://www.virtualbox.org/wiki/Downloads" rel="noopener" target="_blank"><bdi dir="ltr">VirtualBox</bdi></a> ואת <a href="https://developer.hashicorp.com/vagrant/install" rel="noopener" target="_blank"><bdi dir="ltr">Vagrant</bdi></a>, יוצרים תיקייה חדשה וריקה ופותחים בה טרמינל. ב-<bdi dir="ltr">Windows</bdi>: מחזיקים <bdi dir="ltr">SHIFT</bdi>, קליק ימני בתיקייה ← <bdi dir="ltr">Open in Terminal</bdi>. ה-<bdi dir="ltr">SHIFT</bdi> חשוב, כדי שהטרמינל ייפתח עם ההרשאות המתאימות.</p>
 <pre><code class="language-bash">vagrant init hashicorp/bionic64
 vagrant up          # create the VM and install the OS
 vagrant ssh         # connect to the VM</code></pre>
-
 <h3>בשני המקרים: הגדרה ראשונה בתוך ה-<bdi dir="ltr">VM</bdi></h3>
 <p>אחרי שה-<bdi dir="ltr">VM</bdi> עלה (בפעם הראשונה זה לוקח זמן) ונכנסתם עם <code>vagrant ssh</code>:</p>
 <pre><code class="language-bash">sudo apt update -y
@@ -490,10 +471,9 @@ sudo apt clean &amp;&amp; sudo apt autoremove -y
 exit
 vagrant reload      # restart the VM (on the host), then vagrant ssh again</code></pre>
 <p><code>vagrant reload</code> שימושי גם בכל פעם שמשהו ב-<bdi dir="ltr">VM</bdi> מתנהג מוזר.</p>
-<div class="box warn"><div class="box-title">רק <bdi dir="ltr">VM</bdi></div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>רק <bdi dir="ltr">VM</bdi></span></div><div class="kbox-b">
 <p>עבודה עם <bdi dir="ltr">WSL</bdi>, עם אמולטור, או ישירות על ה-<bdi dir="ltr">Mac</bdi> או על <bdi dir="ltr">Linux</bdi> – לא תעבוד כמו שצריך, ועלולה להזיק. התרגילים נבדקים בסביבה של ההנחיות האלה בלבד, וערעור על קוד דורש צילום מסך מתוך ה-<bdi dir="ltr">VM</bdi>.</p>
 </div></div>
-
 <h2 id="shell">טרמינל לעומת <bdi dir="ltr">shell</bdi></h2>
 <div class="tbl"><table>
 <tr><th>מונח</th><th>מה זה</th></tr>
@@ -509,7 +489,6 @@ vagrant reload      # restart the VM (on the host), then vagrant ssh again</code
 <tr><td class="mono">..</td><td>תיקיית האב</td></tr>
 <tr><td class="mono">/vagrant</td><td>תיקייה מסונכרנת עם המחשב המארח – כך מעבירים קבצים פנימה והחוצה</td></tr>
 </table></div>
-
 <h2 id="which">פקודות, סקריפט או <bdi dir="ltr">C</bdi>?</h2>
 <p>בקורס כותבים בשלוש "שפות", והן לא מתחרות – כל אחת היא שכבה מעל הקודמת. <span class="keypoint">ה-<bdi dir="ltr">shell</bdi> עצמו הוא תוכנית <bdi dir="ltr">C</bdi></span>: כשמקלידים <code>ls -la</code>, <code>bash</code> קורא את השורה, מפצל אותה למילים, ומריץ את <code>ls</code> עם <code>fork</code>, <code>exec</code> ו-<code>wait</code> (פרק 3).</p>
 <div class="tbl"><table>
@@ -521,10 +500,9 @@ vagrant reload      # restart the VM (on the host), then vagrant ssh again</code
 <tr><td><strong>ארגומנטים</strong></td><td>—</td><td class="mono">$1, $2, $#</td><td class="mono">argv[1], argv[2], argc</td></tr>
 <tr><td><strong>שגיאות</strong></td><td>הודעה על המסך</td><td>קוד יציאה ב-<code>$?</code>, שרשור עם <code>&amp;&amp;</code></td><td>בודקים ערך החזרה של כל קריאת מערכת (<bdi dir="ltr">-1</bdi>) ומדפיסים עם <code>perror</code></td></tr>
 </table></div>
-<div class="box theory"><div class="box-title">כלל אצבע</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>כלל אצבע</span></div><div class="kbox-b">
 <p>אם המשימה היא <strong>"תעשה את הפעולות האלה על קבצים"</strong> – זה סקריפט: כל שורה היא פקודה שאפשר היה להקליד ידנית. אם המשימה היא <strong>"תממש את ההתנהגות של מערכת ההפעלה"</strong> – ליצור תהליכים, להריץ תוכניות, לחכות, לאסוף זומבים – זה <bdi dir="ltr">C</bdi> עם קריאות מערכת. תרגיל שבו כותבים <bdi dir="ltr">shell</bdi> ב-<bdi dir="ltr">C</bdi> הוא בדיוק המקרה השני: בונים בעצמכם את מה ש-<code>bash</code> עושה בשבילכם בחלק הראשון.</p>
 </div></div>
-
 <h2 id="cmds">פקודות והרצה</h2>
 <div class="tbl"><table>
 <tr><th>תחביר</th><th>משמעות</th></tr>
@@ -536,7 +514,6 @@ vagrant reload      # restart the VM (on the host), then vagrant ssh again</code
 <tr><td class="mono"><code>*.c</code> <code>*.txt</code> <code>file.*</code> <code>hello*</code></td><td><strong>wildcard:</strong> הכוכבית מחליפה כל רצף תווים, כך שהתבנית מתאימה לכל הקבצים שתואמים לה</td></tr>
 </table></div>
 <p>ה-<bdi dir="ltr">prompt</bdi> מציין שהפקודה הקודמת הסתיימה וה-<bdi dir="ltr">shell</bdi> מוכן לבאה. בהרצה ברקע הוא רק מציין ש<strong>יצירת</strong> התהליך הסתיימה.</p>
-
 <div class="tbl"><table>
 <tr><th>פקודה</th><th>מה עושה</th><th>פקודה</th><th>מה עושה</th></tr>
 <tr><td class="mono">man</td><td>תיעוד. <code>man 2</code> לקריאות מערכת</td><td class="mono">cp</td><td>העתקת קובץ / תיקייה</td></tr>
@@ -547,22 +524,18 @@ vagrant reload      # restart the VM (on the host), then vagrant ssh again</code
 <tr><td class="mono">touch</td><td>יצירת קובץ ריק</td><td class="mono">kill / pkill</td><td>שליחת סיגנל / עצירת תהליך</td></tr>
 <tr><td class="mono">nano</td><td>עורך טקסט פשוט</td><td class="mono">mv</td><td>הזזה (וגם שינוי שם)</td></tr>
 </table></div>
-
 <h3>קומפילציה</h3>
 <pre><code class="language-bash">gcc code.c -Wall -o prog    # compile, all warnings, output binary 'prog'
 ./prog                      # run</code></pre>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>עובדים רק בתוך ה-<bdi dir="ltr">VM</bdi>. <bdi dir="ltr">WSL</bdi>, אמולטור או עבודה ישירה על המחשב לא יעבדו כמו בבדיקה.</li>
 <li>ב-<bdi dir="ltr">Mac</bdi> עם מעבד אפל משתמשים ב-<bdi dir="ltr">QEMU</bdi> ומפעילים שיתוף קבצים, ובמחשבי אינטל וב-<bdi dir="ltr">Windows</bdi> ב-<bdi dir="ltr">VirtualBox</bdi>.</li>
 <li>הטרמינל מציג, וה-<bdi dir="ltr">shell</bdi> מבין ומריץ. כל פקודה רצה בתיקיית העבודה.</li>
 <li>פעולות על קבצים הן סקריפט. מימוש של לוגיקה או קריאות מערכת הוא תוכנית <bdi dir="ltr">C</bdi>.</li>
 <li>מקמפלים עם <bdi dir="ltr">gcc file.c -Wall -o prog</bdi>, כמו שהבודק מקמפל.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="intro.html"><span class="dir">הנושא הקודם</span><span class="nm">1 · מבוא</span></a>
 <a class="next" href="scripts.html"><span class="dir">הנושא הבא</span><span class="nm">2.2 · סקריפטים, הפניות והרשאות</span></a>
 </nav>

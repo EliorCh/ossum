@@ -391,23 +391,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch3" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 3 · תהליכים · חלק 1 מתוך 3</div>
-  <h1>תהליך ו-<bdi dir="ltr">context switch</bdi></h1>
-  <p class="hook">איך מעבד אחד מריץ הרבה תוכניות "בבת אחת" בלי לאבד שליטה. בעמוד הזה: מהו תהליך, מה מערכת ההפעלה שומרת עליו, ואיך היא מחליפה בין תהליכים.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>תהליך</dt><dd>תוכנית רצה. תוכנית היא קוד ונתונים על הדיסק, ותהליך הוא מופע דינמי שלה בזיכרון.</dd>
-<dt><bdi dir="ltr">PCB</bdi></dt><dd>הרשומה שמערכת ההפעלה מחזיקה לכל תהליך: מזהה, תהליך הורה, מצב, ואת האוגרים שנשמרים כשהתהליך מושהה.</dd>
-<dt><bdi dir="ltr">Limited Direct Execution</bdi></dt><dd>מריצים את התוכנית ישירות על המעבד, אבל עם הגבלות: פעולות רגישות רק דרך הקרנל, ושעון שמחזיר את השליטה למערכת ההפעלה.</dd>
-<dt><bdi dir="ltr">user mode</bdi> ו-<bdi dir="ltr">kernel mode</bdi></dt><dd>שתי רמות הרשאה של המעבד. תוכנית רגילה רצה ב-<bdi dir="ltr">user mode</bdi> ולא יכולה לבצע פעולות מוגנות.</dd>
-<dt><bdi dir="ltr">Context switch</bdi></dt><dd>שמירת האוגרים של תהליך אחד ב-<bdi dir="ltr">PCB</bdi> שלו, וטעינת האוגרים של תהליך אחר.</dd>
-<dt>פסיקת שעון</dt><dd>פסיקה שהחומרה שולחת כל פרק זמן קבוע, ושמחזירה את השליטה לקרנל גם אם התהליך לא מוותר.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 2</summary><p>החומר מבוסס על הרצאה 2 (23.10). השאלות על <code>fork</code> (בחלק הבא) הן מהשכיחות במבחן.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 3 · תהליכים · חלק 1 מתוך 3</div><p class="src">הרצאה 2 · נלמד ב-23.10</p></div>
+<h1>תהליך, והחלפה בין תהליכים</h1>
+<p class="hook">איך מעבד אחד מריץ הרבה תוכניות, ומערכת ההפעלה עדיין שומרת על שליטה.</p>
+</div><p class="klead"><strong>תהליך</strong> הוא תוכנית רצה, עם זיכרון ואוגרים משלה. מערכת ההפעלה שומרת על כל תהליך רשומה בשם <strong><bdi dir="ltr">PCB</bdi></strong>, ומחליפה ביניהם מהר. ההחלפה הזו נקראת <strong><bdi dir="ltr">context switch</bdi></strong>: שומרים את האוגרים של תהליך אחד וטוענים את אלה של אחר.</p>
 
 
 <h2 id="proc">מהו תהליך</h2>
-<div class="box theory"><div class="box-title">הגדרה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>הגדרה</span></div><div class="kbox-b">
 <p><strong>תהליך = תוכנית רצה.</strong> תוכנית היא קוד ונתונים סטטיים על הדיסק; תהליך הוא מופע דינמי שלה. יכולים להיות כמה תהליכים של אותה תוכנית במקביל.</p>
 </div></div>
 <p>לכל תהליך מרחב כתובות משלו, עם ארבעה אזורים:</p>
@@ -419,28 +410,27 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>Stack</strong></td><td>משתנים מקומיים, ארגומנטים, קריאות פונקציה, גדל כלפי מעלה</td><td>גודל ותוכן שונים</td></tr>
 </table></div>
 <figure>
-<svg viewBox="0 0 560 230" width="560" role="img" aria-label="יצירת תהליך: קוד ונתונים נטענים מהדיסק לזיכרון">
-  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"/></marker></defs>
-  <g font-size="14" text-anchor="middle">
-    <rect x="360" y="10" width="150" height="210" rx="6" fill="var(--surface)" stroke="var(--line)"/>
-    <text x="435" y="30" fill="var(--muted)">Address space</text>
-    <rect x="375" y="40" width="120" height="34" fill="var(--theory)" /><text x="435" y="62" fill="var(--surface)" font-weight="700">Text</text>
-    <rect x="375" y="74" width="120" height="30" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="435" y="94" fill="var(--fg)" font-weight="700">Data</text>
-    <rect x="375" y="104" width="120" height="26" fill="var(--example-bg)" stroke="var(--example)"/><text x="435" y="122" fill="var(--fg)">Heap ↓</text>
-    <rect x="375" y="130" width="120" height="50" fill="var(--sunk)" stroke="var(--line)" stroke-dasharray="4 3"/>
-    <rect x="375" y="180" width="120" height="30" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="435" y="200" fill="var(--fg)">Stack ↑</text>
-    <ellipse cx="110" cy="150" rx="90" ry="18" fill="var(--formula-bg)" stroke="var(--formula)"/>
-    <rect x="20" y="150" width="180" height="55" fill="var(--formula-bg)" stroke="none"/>
-    <path d="M20 150 V205 A90 18 0 0 0 200 205 V150" fill="none" stroke="var(--formula)"/>
-    <text x="110" y="155" fill="var(--fg)">File system</text>
-    <text x="110" y="188" fill="var(--fg)" class="mono">program: Code + Data</text>
-  </g>
-  <path d="M200 180 H300 V60 H368" stroke="var(--amber)" stroke-width="3" fill="none" marker-end="url(#ar2)"/>
-  <text x="250" y="172" font-size="13" fill="var(--amber)" text-anchor="middle" direction="rtl">טעינה</text>
+<svg aria-label="יצירת תהליך: קוד ונתונים נטענים מהדיסק לזיכרון" role="img" viewbox="0 0 560 230" width="560">
+<defs><marker id="ar2" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--amber)"></path></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect fill="var(--surface)" height="210" rx="6" stroke="var(--line)" width="150" x="360" y="10"></rect>
+<text fill="var(--muted)" x="435" y="30">Address space</text>
+<rect fill="var(--theory)" height="34" width="120" x="375" y="40"></rect><text fill="var(--surface)" font-weight="700" x="435" y="62">Text</text>
+<rect fill="var(--theory-bg)" height="30" stroke="var(--theory)" width="120" x="375" y="74"></rect><text fill="var(--fg)" font-weight="700" x="435" y="94">Data</text>
+<rect fill="var(--example-bg)" height="26" stroke="var(--example)" width="120" x="375" y="104"></rect><text fill="var(--fg)" x="435" y="122">Heap ↓</text>
+<rect fill="var(--sunk)" height="50" stroke="var(--line)" stroke-dasharray="4 3" width="120" x="375" y="130"></rect>
+<rect fill="var(--exercise-bg)" height="30" stroke="var(--exercise)" width="120" x="375" y="180"></rect><text fill="var(--fg)" x="435" y="200">Stack ↑</text>
+<ellipse cx="110" cy="150" fill="var(--formula-bg)" rx="90" ry="18" stroke="var(--formula)"></ellipse>
+<rect fill="var(--formula-bg)" height="55" stroke="none" width="180" x="20" y="150"></rect>
+<path d="M20 150 V205 A90 18 0 0 0 200 205 V150" fill="none" stroke="var(--formula)"></path>
+<text fill="var(--fg)" x="110" y="155">File system</text>
+<text class="mono" fill="var(--fg)" x="110" y="188">program: Code + Data</text>
+</g>
+<path d="M200 180 H300 V60 H368" fill="none" marker-end="url(#ar2)" stroke="var(--amber)" stroke-width="3"></path>
+<text direction="rtl" fill="var(--amber)" font-size="13" text-anchor="middle" x="250" y="172">טעינה</text>
 </svg>
 <figcaption>יצירת תהליך: הקוד והנתונים נטענים מהדיסק; <bdi dir="ltr">heap</bdi> ו-<bdi dir="ltr">stack</bdi> נוצרים בזמן ריצה</figcaption>
 </figure>
-
 <h3>טבלת התהליכים ו-<bdi dir="ltr">PCB</bdi></h3>
 <p>מערכת ההפעלה מחזיקה <strong>טבלת תהליכים</strong> עם רשומה לכל תהליך פעיל – <strong>Process Control Block (PCB):</strong></p>
 <ul>
@@ -451,7 +441,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>מיקומי זיכרון</li>
 <li>קבצים פתוחים</li>
 </ul>
-
 <h2 id="lde">וירטואליזציה של המעבד: <bdi dir="ltr">Limited Direct Execution</bdi></h2>
 <p><strong>Time sharing:</strong> מריצים תהליך, עוצרים, מריצים אחר, וחוזר חלילה. שני אתגרים: <strong>ביצועים</strong> (בלי תקורה מוגזמת) ו<strong>שליטה</strong> (מערכת ההפעלה חייבת להישאר בשליטה על המעבד).</p>
 <p><strong>Direct Execution</strong> – פשוט להריץ את <code>main()</code> ישירות על המעבד – מהיר, אבל יש בו שתי בעיות:</p>
@@ -461,7 +450,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>2. אי אפשר לעצור תהליך שרץ</td><td><strong>Timer interrupt</strong> – הגישה ה-<bdi dir="ltr">preemptive</bdi> (בהמשך)</td></tr>
 </table></div>
 <p>טבעות ההרשאה במעבדי <bdi dir="ltr">x86</bdi>: <bdi dir="ltr">Ring 0</bdi> לקרנל, <bdi dir="ltr">Ring 3</bdi> לאפליקציות (1–2 לדרייברים, בפועל כמעט לא בשימוש).</p>
-
 <h3>קריאת מערכת – צעד אחר צעד</h3>
 <p>לכל קריאת מערכת יש <strong>מספר ידוע</strong>. היא חשופה כ-<bdi dir="ltr">API</bdi> מבוקר לפעולות רגישות.</p>
 <div class="tbl"><table>
@@ -472,7 +460,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="num">4</td><td></td><td>משחזרת אוגרים, חוזרת ל-<bdi dir="ltr">user mode</bdi></td><td></td></tr>
 <tr><td class="num">5</td><td>פורסת את ערך ההחזרה וממשיכה</td><td></td><td></td></tr>
 </table></div>
-
 <h2 id="cs">Context Switch</h2>
 <p>כשתהליך רץ, מערכת ההפעלה – בהגדרה – <strong>לא רצה</strong>. אז איך היא לוקחת חזרה את המעבד?</p>
 <div class="tbl"><table>
@@ -481,59 +468,57 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>Preemptive</strong></td><td>באתחול מערכת ההפעלה מפעילה <strong>טיימר חומרה</strong>; כל כמה מילישניות הוא שולח <bdi dir="ltr">interrupt</bdi> והקרנל חוזר לשליטה</td><td>—  הפתרון בפועל</td></tr>
 </table></div>
 <figure>
-<svg viewBox="0 0 600 250" width="600" role="img" aria-label="זרימת context switch בין תהליך A לתהליך B">
-  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"/></marker></defs>
-  <g font-size="14" text-anchor="middle">
-    <text x="90" y="20" font-weight="700" fill="var(--fg)">Process A / B</text>
-    <text x="300" y="20" font-weight="700" fill="var(--fg)">Hardware</text>
-    <text x="510" y="20" font-weight="700" fill="var(--fg)">Kernel</text>
-    <rect x="20" y="40" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="90" y="62" fill="var(--fg)">A runs</text>
-    <rect x="230" y="80" width="140" height="34" rx="5" fill="var(--example-bg)" stroke="var(--example)"/><text x="300" y="102" fill="var(--fg)" class="mono">save regs(A)</text>
-    <rect x="430" y="120" width="160" height="50" rx="5" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="510" y="140" fill="var(--fg)" class="mono">PCB(A) ← k-stack</text><text x="510" y="160" fill="var(--fg)" class="mono">k-stack ← PCB(B)</text>
-    <rect x="230" y="176" width="140" height="34" rx="5" fill="var(--example-bg)" stroke="var(--example)"/><text x="300" y="198" fill="var(--fg)" class="mono">restore regs(B)</text>
-    <rect x="20" y="206" width="140" height="34" rx="5" fill="var(--formula-bg)" stroke="var(--formula)"/><text x="90" y="228" fill="var(--fg)">B resumes</text>
-  </g>
-  <g stroke="var(--fg)" stroke-width="1.4" fill="none" marker-end="url(#ar3)">
-    <path d="M160 64 H200 V97 H228"/><path d="M370 97 H400 V145 H428"/><path d="M430 160 H400 V193 H372"/><path d="M230 200 H200 V223 H162"/>
-  </g>
-  <g font-size="12" fill="var(--amber)" class="mono">
-    <text x="165" y="56" font-size="11">timer interrupt</text><text x="396" y="128" font-size="11" text-anchor="end">to kernel</text><text x="404" y="188" font-size="11">return-from-trap</text><text x="166" y="194" font-size="11">to user</text>
-  </g>
+<svg aria-label="זרימת context switch בין תהליך A לתהליך B" role="img" viewbox="0 0 600 250" width="600">
+<defs><marker id="ar3" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg)"></path></marker></defs>
+<g font-size="14" text-anchor="middle">
+<text fill="var(--fg)" font-weight="700" x="90" y="20">Process A / B</text>
+<text fill="var(--fg)" font-weight="700" x="300" y="20">Hardware</text>
+<text fill="var(--fg)" font-weight="700" x="510" y="20">Kernel</text>
+<rect fill="var(--theory-bg)" height="34" rx="5" stroke="var(--theory)" width="140" x="20" y="40"></rect><text fill="var(--fg)" x="90" y="62">A runs</text>
+<rect fill="var(--example-bg)" height="34" rx="5" stroke="var(--example)" width="140" x="230" y="80"></rect><text class="mono" fill="var(--fg)" x="300" y="102">save regs(A)</text>
+<rect fill="var(--warn-bg)" height="50" rx="5" stroke="var(--warn)" width="160" x="430" y="120"></rect><text class="mono" fill="var(--fg)" x="510" y="140">PCB(A) ← k-stack</text><text class="mono" fill="var(--fg)" x="510" y="160">k-stack ← PCB(B)</text>
+<rect fill="var(--example-bg)" height="34" rx="5" stroke="var(--example)" width="140" x="230" y="176"></rect><text class="mono" fill="var(--fg)" x="300" y="198">restore regs(B)</text>
+<rect fill="var(--formula-bg)" height="34" rx="5" stroke="var(--formula)" width="140" x="20" y="206"></rect><text fill="var(--fg)" x="90" y="228">B resumes</text>
+</g>
+<g fill="none" marker-end="url(#ar3)" stroke="var(--fg)" stroke-width="1.4">
+<path d="M160 64 H200 V97 H228"></path><path d="M370 97 H400 V145 H428"></path><path d="M430 160 H400 V193 H372"></path><path d="M230 200 H200 V223 H162"></path>
+</g>
+<g class="mono" fill="var(--amber)" font-size="12">
+<text font-size="11" x="165" y="56">timer interrupt</text><text font-size="11" text-anchor="end" x="396" y="128">to kernel</text><text font-size="11" x="404" y="188">return-from-trap</text><text font-size="11" x="166" y="194">to user</text>
+</g>
 </svg>
 <figcaption>החלפת הקשר: החומרה שומרת/משחזרת אוגרים; הקרנל מחליף איזה <bdi dir="ltr">PCB</bdi> "על המחסנית"</figcaption>
 </figure>
 <p><span class="keypoint">התעלול:</span> הקרנל שומר את האוגרים של <bdi dir="ltr">A</bdi> ב-<bdi dir="ltr">PCB</bdi> שלו וטוען ל-<bdi dir="ltr">kernel stack</bdi> את אלה של <bdi dir="ltr">B</bdi>. לכן כשהחומרה מבצעת <bdi dir="ltr">return-from-trap</bdi> ומשחזרת אוגרים, היא "חוזרת" לתהליך <bdi dir="ltr">B</bdi> ולא ל-<bdi dir="ltr">A</bdi>.</p>
+<div class="kbox warn"><div class="kbox-h"><span>שלוש נקודות שמתבלבלים בהן</span></div><div class="kbox-b"><ul><li><strong>המעבד מריץ רק מהזיכרון הראשי</strong>, אף פעם לא מהדיסק. לכן קודם מעתיקים את התוכנית לזיכרון.</li><li><strong>פסיקת שעון לא מחייבת החלפה.</strong> היא מחזירה את השליטה לקרנל, והוא יכול להמשיך עם אותו תהליך.</li><li><strong>ב-<bdi dir="ltr">PCB</bdi> שמור המצב הישן</strong>, מהפעם האחרונה שהתהליך הוצא מהמעבד. בזמן שהוא רץ, הערכים העדכניים נמצאים באוגרים.</li></ul></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 2 (23.10)</div><div class="box-body"><ul><li>המעבד מריץ פקודות רק מהזיכרון הראשי, אף פעם לא ישירות מהדיסק. לכן כדי להריץ תוכנית, מערכת ההפעלה קודם מעתיקה אותה לזיכרון.</li><li>פסיקת טיימר לא מחייבת החלפה. היא רק מחזירה את השליטה לקרנל, והקרנל יכול להחליט להמשיך עם אותו תהליך.</li><li>משהו ש„מתבלבלים בו הרבה”: ההקשר ששמור ב-PCB של תהליך הוא המצב שלו מהפעם האחרונה שהוצא מהמעבד, לא המצב הנוכחי. בזמן שהתהליך רץ, הערכים העדכניים נמצאים באוגרים של המעבד.</li></ul></div></div>
 <h2 id="states">מחזור החיים של תהליך</h2>
 <figure>
-<svg viewBox="0 0 600 260" width="600" role="img" aria-label="דיאגרמת מצבי תהליך">
-  <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-  <g font-size="14" text-anchor="middle">
-    <rect x="20" y="40" width="120" height="46" rx="23" fill="var(--sunk)" stroke="var(--line)"/><text x="80" y="60" fill="var(--fg)">Created</text><text x="80" y="77" fill="var(--muted)" font-size="12">(embryo)</text>
-    <rect x="200" y="40" width="120" height="46" rx="23" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="260" y="68" fill="var(--fg)" font-weight="700">Ready</text>
-    <rect x="420" y="40" width="120" height="46" rx="23" fill="var(--example-bg)" stroke="var(--example)"/><text x="480" y="68" fill="var(--fg)" font-weight="700">Running</text>
-    <rect x="310" y="180" width="120" height="46" rx="23" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="370" y="208" fill="var(--fg)" font-weight="700">Blocked</text>
-    <rect x="460" y="180" width="130" height="46" rx="23" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="525" y="200" fill="var(--fg)">Terminated</text><text x="525" y="217" fill="var(--muted)" font-size="12">(zombie)</text>
-  </g>
-  <g stroke="var(--muted)" stroke-width="1.5" fill="none" marker-end="url(#ar4)">
-    <path d="M140 63 H198"/>
-    <path d="M320 52 Q370 22 418 52"/>
-    <path d="M420 76 Q370 104 322 76"/>
-    <path d="M465 86 L400 178"/>
-    <path d="M330 180 L270 88"/>
-    <path d="M510 86 L522 178"/>
-  </g>
-  <g font-size="12" fill="var(--muted)" class="mono" text-anchor="middle">
-    <text x="370" y="26">scheduled</text><text x="370" y="112">descheduled</text>
-    <text x="460" y="140">I/O initiate</text><text x="268" y="140">I/O done</text><text x="560" y="140">exit</text>
-  </g>
+<svg aria-label="דיאגרמת מצבי תהליך" role="img" viewbox="0 0 600 260" width="600">
+<defs><marker id="ar4" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"></path></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect fill="var(--sunk)" height="46" rx="23" stroke="var(--line)" width="120" x="20" y="40"></rect><text fill="var(--fg)" x="80" y="60">Created</text><text fill="var(--muted)" font-size="12" x="80" y="77">(embryo)</text>
+<rect fill="var(--theory-bg)" height="46" rx="23" stroke="var(--theory)" width="120" x="200" y="40"></rect><text fill="var(--fg)" font-weight="700" x="260" y="68">Ready</text>
+<rect fill="var(--example-bg)" height="46" rx="23" stroke="var(--example)" width="120" x="420" y="40"></rect><text fill="var(--fg)" font-weight="700" x="480" y="68">Running</text>
+<rect fill="var(--exercise-bg)" height="46" rx="23" stroke="var(--exercise)" width="120" x="310" y="180"></rect><text fill="var(--fg)" font-weight="700" x="370" y="208">Blocked</text>
+<rect fill="var(--warn-bg)" height="46" rx="23" stroke="var(--warn)" width="130" x="460" y="180"></rect><text fill="var(--fg)" x="525" y="200">Terminated</text><text fill="var(--muted)" font-size="12" x="525" y="217">(zombie)</text>
+</g>
+<g fill="none" marker-end="url(#ar4)" stroke="var(--muted)" stroke-width="1.5">
+<path d="M140 63 H198"></path>
+<path d="M320 52 Q370 22 418 52"></path>
+<path d="M420 76 Q370 104 322 76"></path>
+<path d="M465 86 L400 178"></path>
+<path d="M330 180 L270 88"></path>
+<path d="M510 86 L522 178"></path>
+</g>
+<g class="mono" fill="var(--muted)" font-size="12" text-anchor="middle">
+<text x="370" y="26">scheduled</text><text x="370" y="112">descheduled</text>
+<text x="460" y="140">I/O initiate</text><text x="268" y="140">I/O done</text><text x="560" y="140">exit</text>
+</g>
 </svg>
 <figcaption>שימו לב: מ-<bdi dir="ltr">Blocked</bdi> חוזרים ל-<bdi dir="ltr">Ready</bdi>, לא ישר ל-<bdi dir="ltr">Running</bdi></figcaption>
 </figure>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>תהליך = תוכנית רצה. לכל תהליך מרחב כתובות משלו: קוד, נתונים, ערימה ומחסנית.</li>
 <li>מערכת ההפעלה מנהלת את התהליכים בטבלת תהליכים, עם <bdi dir="ltr">PCB</bdi> לכל אחד.</li>
 <li>כדי להיות גם מהירה וגם בשליטה, מערכת ההפעלה מריצה תוכניות ישירות על המעבד, אבל ב-<bdi dir="ltr">user mode</bdi>, ופעולות רגישות עוברות לקרנל דרך <bdi dir="ltr">trap</bdi>.</li>
@@ -541,9 +526,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>ב-<bdi dir="ltr">context switch</bdi> הקרנל שומר את האוגרים של התהליך הנוכחי וטוען את אלה של הבא.</li>
 <li>המעבד מריץ פקודות רק מהזיכרון הראשי, ולכן כדי להריץ תוכנית מעתיקים אותה קודם לזיכרון.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="submit.html"><span class="dir">הנושא הקודם</span><span class="nm">2.3 · בדיקה והגשה</span></a>
 <a class="next" href="fork.html"><span class="dir">הנושא הבא</span><span class="nm">3.2 · fork, wait ו-exec</span></a>
 </nav>

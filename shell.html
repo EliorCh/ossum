@@ -390,17 +390,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch3" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 3 · תהליכים · חלק 3 מתוך 3</div>
-  <h1>קריאות מערכת, <bdi dir="ltr">fork</bdi> בביטויים, ואיך בנוי <bdi dir="ltr">shell</bdi></h1>
-  <p class="hook">איך מבדילים בין קריאת מערכת לפונקציית ספרייה, מה קורה כש-<bdi dir="ltr">fork</bdi> נמצא בתוך <bdi dir="ltr">&&</bdi> או <bdi dir="ltr">||</bdi>, ואיך כותבים <bdi dir="ltr">shell</bdi> פשוט: לולאה שקוראת שורה, מפצלת אותה ומריצה.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>קריאת מערכת</dt><dd>פונקציה שעוברת לקרנל (<bdi dir="ltr">man 2</bdi>). בכישלון מחזירה 1− ומעדכנת את <bdi dir="ltr">errno</bdi>.</dd>
-<dt>פונקציית ספרייה</dt><dd>פונקציה שרצה בתוך התוכנית (<bdi dir="ltr">man 3</bdi>), ולפעמים קוראת בעצמה לקריאת מערכת.</dd>
-<dt><bdi dir="ltr">Short-circuit</bdi></dt><dd><bdi dir="ltr">&&</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>
-<dt><bdi dir="ltr">Shell</bdi></dt><dd>לולאה שמדפיסה <bdi dir="ltr">prompt</bdi>, קוראת שורה, מפצלת אותה למילים, ומריצה את הפקודה עם <bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi>.</dd>
-<dt><bdi dir="ltr">strtok</bdi></dt><dd>מפצלת מחרוזת למילים על ידי כתיבת <bdi dir="ltr">\0</bdi> בתוך המחרוזת עצמה, במקום כל מפריד.</dd>
-</dl></div></div>
+<div class="chaprow"><div class="ch-num">פרק 3 · תהליכים · חלק 3 מתוך 3</div><p class="src">תרגול 2</p></div>
+<h1>איך בנוי <bdi dir="ltr">shell</bdi>, וקריאות מערכת בתוך ביטויים</h1>
+<p class="hook">איך כותבים <bdi dir="ltr">shell</bdi> קטן, ומה קורה כש-<code dir="ltr">fork</code> נמצאת בתוך תנאי.</p>
+</div><p class="klead"><strong>קריאת מערכת</strong> עוברת לקרנל, ו<strong>פונקציית ספרייה</strong> היא קוד רגיל שרץ בתוך התהליך. <strong><bdi dir="ltr">shell</bdi></strong> משתמש בשתיהן: הוא לולאה שקוראת שורה, מפצלת אותה למילים, ומריצה את הפקודה עם <code dir="ltr">fork</code> ו-<code dir="ltr">exec</code>.</p>
 
 <h2 id="syscalls">קריאת מערכת או פונקציית ספרייה?</h2>
 <p>כשתרגיל דורש "קריאות מערכת בלבד", צריך לדעת להבדיל. <strong>קריאת מערכת</strong> עוברת לקרנל (<bdi dir="ltr">trap</bdi>), ו<strong>פונקציית ספרייה</strong> היא קוד רגיל של <bdi dir="ltr">C</bdi> שרץ בתוך התהליך, ולפעמים קוראת בעצמה לקריאת מערכת (<code>printf</code> בסוף קורא ל-<code>write</code>). הדרך לבדוק: ה-<code>man</code>. סעיף 2 הוא קריאות מערכת, וסעיף 3 פונקציות ספרייה: <code>man 2 fork</code>, <code>man 3 printf</code>.</p>
@@ -413,7 +406,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="mono">execve</td><td>חוזרת רק בכישלון (<bdi dir="ltr">-1</bdi>)</td><td class="mono">execvp (עטיפה ל-<bdi dir="ltr">execve</bdi> שמחפשת את התוכנית ב-<bdi dir="ltr">PATH</bdi>)</td></tr>
 </table></div>
 <p><code>execvp</code> נמצאת טכנית בסעיף 3, אבל היא חלק מה-<bdi dir="ltr">API</bdi> של תהליכים שנלמד, יחד עם <code>fork</code> ו-<code>wait</code>. כשתרגיל מפרט אילו פונקציות ספרייה מותרות, כדאי לבדוק כל פונקציה ב-<code>man</code> ולא לנחש.</p>
-<div class="box theory"><div class="box-title">בודקים כל ערך החזרה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>בודקים כל ערך החזרה</span></div><div class="kbox-b">
 <p>קריאת מערכת יכולה להיכשל בכל רגע: נגמרו תהליכים, אין זיכרון, קובץ לא קיים. התבנית קבועה – בודקים את הערך, ובכישלון מדפיסים את הסיבה עם <code>perror</code>, שכותבת ל-<code>stderr</code> את ההודעה שמתאימה ל-<code>errno</code>:</p>
 <pre><code class="language-c">pid_t pid = fork();
 if (pid &lt; 0) {
@@ -422,7 +415,6 @@ if (pid &lt; 0) {
 }</code></pre>
 <p>הטקסט שמעבירים ל-<code>perror</code> מופיע לפני הנקודתיים, אז כדאי לכתוב בו את שם הקריאה שנכשלה.</p>
 </div></div>
-
 <h2 id="shortc"><bdi dir="ltr">fork</bdi> בתוך <code>&amp;&amp;</code> ו-<code>||</code></h2>
 <p>ב-<bdi dir="ltr">C</bdi> האופרטורים <code>&amp;&amp;</code> ו-<code>||</code> מחשבים <strong>משמאל לימין ועוצרים מוקדם</strong> <bdi dir="ltr">(short-circuit)</bdi>: אם התוצאה כבר ידועה מהאופרנד השמאלי, הימני לא מבוצע בכלל. כשהאופרנדים הם <code>fork()</code>, "לא מבוצע" אומר שתהליך לא נוצר. וכל תהליך מחשב את הביטוי <strong>בעצמו</strong>, עם ערכי ההחזרה שלו.</p>
 <div class="tbl"><table>
@@ -435,13 +427,12 @@ if (pid &lt; 0) {
 <pre><code class="language-c">int r = fork() || fork();
 printf("r=%d\n", r);</code></pre>
 <div class="trace" data-trace="orfork"></div>
-
-<div class="box exercise"><div class="box-title">תרגיל: <code>&amp;&amp;</code></div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל: <code>&amp;&amp;</code></span></div><div class="kbox-b">
 <pre><code class="language-c">int r = fork() &amp;&amp; fork();
 if (r) printf("A\n");
 else   printf("B\n");</code></pre>
 <p>כמה תהליכים נוצרים, ומה מודפס?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>3 תהליכים</strong>, מודפס <code>A</code> פעם אחת ו-<code>B</code> פעמיים (בסדר כלשהו).</p>
 <ul>
 <li><strong>ההורה:</strong> ה-<code>fork</code> הראשון החזיר לו <bdi dir="ltr">PID</bdi> – אמת, אז הוא ממשיך ל-<code>fork</code> השני. גם הוא מחזיר לו <bdi dir="ltr">PID</bdi>, ולכן <code>r = 1</code> ← <code>A</code>.</li>
@@ -449,10 +440,9 @@ else   printf("B\n");</code></pre>
 <li><strong>הילד מה-<bdi dir="ltr">fork</bdi> השני:</strong> קיבל 0 בשני, ולכן <code>r = 0</code> ← <code>B</code>.</li>
 </ul>
 <div class="tree" data-tree='{"n":"P · A","c":[{"n":"C1 · B"},{"n":"C2 · B"}]}'></div>
-<p>בדקתי בהרצה אמיתית: <code>A</code> פעם אחת ו-<code>B</code> פעמיים.</p>
-</details>
+<p>בהרצה: <code>A</code> פעם אחת ו-<code>B</code> פעמיים.</p>
+</div></details>
 </div></div>
-
 <h3 id="badexec">כש-<bdi dir="ltr">exec</bdi> נכשל</h3>
 <p><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. אבל אם התוכנית לא נמצאה, <bdi dir="ltr">exec</bdi> <strong>חוזר</strong>, והזיכרון של התהליך לא השתנה – אז הילד ממשיך להריץ את שאר הקוד, שהוא בעצם הקוד של ההורה. בשאלות "מה יודפס אם הפקודה לא קיימת" זה ההבדל כולו.</p>
 <pre><code class="language-c">if (fork() == 0) {
@@ -461,12 +451,11 @@ else   printf("B\n");</code></pre>
     perror("execvp");
 }
 printf("who am I? %d\n", getpid());</code></pre>
-<p>הפלט בהרצה אמיתית:</p>
+<p>הפלט בהרצה:</p>
 <pre><code>execvp: No such file or directory
 who am I? 4887
 who am I? 4886</code></pre>
 <div class="trace" data-trace="badexec"></div>
-
 <a class="mta-enrich" href="forklab.html#lab"><span class="dir">מעבדה אינטראקטיבית</span><span class="nm">לראות fork בתוך <code>&amp;&amp;</code> ו-<code>||</code> קורה: שאלות 25AC-6, 24SA-6 ו-25AB-4 צעד אחרי צעד</span></a>
 <h2 id="shellloop">איך בנוי <bdi dir="ltr">shell</bdi></h2>
 <p>ה-<bdi dir="ltr">shell</bdi> הוא לולאה. בכל סיבוב:</p>
@@ -477,7 +466,6 @@ who am I? 4886</code></pre>
 <li><code>fork</code>: הילד קורא ל-<code>exec</code> עם המילים, וההורה מחליט אם לחכות לו (חזית) או לא (רקע – <a href="background.html#bg">פרק 5</a>).</li>
 </ol>
 <p>את שלב 4 כבר ראיתם למעלה. כאן שני השלבים שלפניו.</p>
-
 <h3>קריאת שורות עד סוף הקלט: <code>fgets</code></h3>
 <div class="fn"><div class="fn-sig">char *fgets(char *buf, int size, FILE *stream);</div><div class="fn-body"><dl>
 <dt>מה</dt><dd>קורא שורה אחת לתוך <code>buf</code>, כולל ה-<code>\n</code> בסופה, ומוסיף <code>\0</code>. קורא לכל היותר <code>size - 1</code> תווים.</dd>
@@ -506,22 +494,21 @@ int main() {
 &gt; 
 total: 2 lines</code></pre>
 <p>כשהקלט מגיע מקובץ או מ-<bdi dir="ltr">pipe</bdi>, מה שהוקלד לא מופיע על המסך, רק מה שהתוכנית מדפיסה. לכן ה-<bdi dir="ltr">prompt</bdi> צמוד לשורה שאחריו. וה-<bdi dir="ltr">prompt</bdi> האחרון מודפס לפני ש-<code>fgets</code> מגלה שהקלט נגמר; ה-<code>\n</code> בתחילת ההודעה האחרונה מעביר את הסיום לשורה חדשה.</p>
-<div class="box warn"><div class="box-title"><code>setbuf(stdout, NULL)</code></div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span><code>setbuf(stdout, NULL)</code></span></div><div class="kbox-b">
 <p><code>printf</code> שומר טקסט בבאפר ומדפיס אותו בהמשך. <bdi dir="ltr">prompt</bdi> בלי <code>\n</code> עלול לא להופיע בזמן, ואחרי <code>fork</code> מה שנשאר בבאפר מודפס פעמיים – פעם מכל תהליך (פרק 5, <a href="signals.html#buf">באפר ו-<bdi dir="ltr">setbuf</bdi></a>). ביטול הבאפר בתחילת <code>main</code> פותר את שתי הבעיות.</p>
 </div></div>
-
 <h3>פיצול שורה למילים: <code>strtok</code></h3>
 <p><code>strtok</code> לא יוצרת מחרוזות חדשות. היא <strong>כותבת <code>\0</code> בתוך השורה עצמה</strong>, במקום כל מפריד, ומחזירה מצביע לתחילת כל מילה. בקריאה הראשונה מעבירים את השורה, ובכל קריאה הבאה <code>NULL</code> – "תמשיכי מאיפה שעצרת". כשאין עוד מילים היא מחזירה <code>NULL</code>.</p>
 <figure>
-<svg viewBox="0 0 560 130" width="560" role="img" aria-label="strtok כותבת אפס במקום רווחים ומחזירה מצביעים">
-  <text x="20" y="26" font-size="12" fill="var(--muted)" class="mono">line = "ls -la /tmp\n"</text>
-  <g stroke="var(--line)">
-    <rect x="20" y="40" width="30" height="34" fill="var(--surface)"/><rect x="50" y="40" width="30" height="34" fill="var(--surface)"/><rect x="80" y="40" width="30" height="34" fill="var(--warn-bg)"/><rect x="110" y="40" width="30" height="34" fill="var(--surface)"/><rect x="140" y="40" width="30" height="34" fill="var(--surface)"/><rect x="170" y="40" width="30" height="34" fill="var(--surface)"/><rect x="200" y="40" width="30" height="34" fill="var(--warn-bg)"/><rect x="230" y="40" width="30" height="34" fill="var(--surface)"/><rect x="260" y="40" width="30" height="34" fill="var(--surface)"/><rect x="290" y="40" width="30" height="34" fill="var(--surface)"/><rect x="320" y="40" width="30" height="34" fill="var(--surface)"/><rect x="350" y="40" width="30" height="34" fill="var(--warn-bg)"/>
-  </g>
-  <g class="mono" font-size="15" text-anchor="middle" fill="var(--fg)"><text x="35" y="63">l</text><text x="65" y="63">s</text><text x="125" y="63">-</text><text x="155" y="63">l</text><text x="185" y="63">a</text><text x="245" y="63">/</text><text x="275" y="63">t</text><text x="305" y="63">m</text><text x="335" y="63">p</text></g>
-  <g class="mono" font-size="14" text-anchor="middle" fill="var(--warn)"><text x="95" y="63">\0</text><text x="215" y="63">\0</text><text x="365" y="63">\0</text></g>
-  <g stroke="var(--theory)" stroke-width="1.5"><line x1="35" y1="98" x2="35" y2="78"/><line x1="125" y1="98" x2="125" y2="78"/><line x1="245" y1="98" x2="245" y2="78"/></g>
-  <g class="mono" font-size="13" text-anchor="middle" fill="var(--theory)"><text x="35" y="114">w[0]</text><text x="125" y="114">w[1]</text><text x="245" y="114">w[2]</text><text x="470" y="114">w[3] = NULL</text></g>
+<svg aria-label="strtok כותבת אפס במקום רווחים ומחזירה מצביעים" role="img" viewbox="0 0 560 130" width="560">
+<text class="mono" fill="var(--muted)" font-size="12" x="20" y="26">line = "ls -la /tmp\n"</text>
+<g stroke="var(--line)">
+<rect fill="var(--surface)" height="34" width="30" x="20" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="50" y="40"></rect><rect fill="var(--warn-bg)" height="34" width="30" x="80" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="110" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="140" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="170" y="40"></rect><rect fill="var(--warn-bg)" height="34" width="30" x="200" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="230" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="260" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="290" y="40"></rect><rect fill="var(--surface)" height="34" width="30" x="320" y="40"></rect><rect fill="var(--warn-bg)" height="34" width="30" x="350" y="40"></rect>
+</g>
+<g class="mono" fill="var(--fg)" font-size="15" text-anchor="middle"><text x="35" y="63">l</text><text x="65" y="63">s</text><text x="125" y="63">-</text><text x="155" y="63">l</text><text x="185" y="63">a</text><text x="245" y="63">/</text><text x="275" y="63">t</text><text x="305" y="63">m</text><text x="335" y="63">p</text></g>
+<g class="mono" fill="var(--warn)" font-size="14" text-anchor="middle"><text x="95" y="63">\0</text><text x="215" y="63">\0</text><text x="365" y="63">\0</text></g>
+<g stroke="var(--theory)" stroke-width="1.5"><line x1="35" x2="35" y1="98" y2="78"></line><line x1="125" x2="125" y1="98" y2="78"></line><line x1="245" x2="245" y1="98" y2="78"></line></g>
+<g class="mono" fill="var(--theory)" font-size="13" text-anchor="middle"><text x="35" y="114">w[0]</text><text x="125" y="114">w[1]</text><text x="245" y="114">w[2]</text><text x="470" y="114">w[3] = NULL</text></g>
 </svg>
 <figcaption>אחרי הפיצול: הרווחים וה-<code>\n</code> הפכו ל-<code>\0</code>, וכל <code>w[i]</code> מצביע לתחילת מילה</figcaption>
 </figure>
@@ -555,22 +542,20 @@ int main() {
 <li><code>n</code> הוא מספר המילים, ולכן המילה האחרונה היא <code>w[n - 1]</code> ו-<code>w[n]</code> הוא ה-<code>NULL</code>.</li>
 <li>אחרי <code>quit</code> הלולאה נעצרה, ולכן <code>never</code> לא נקרא.</li>
 </ul>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>כשתרגיל דורש "קריאות מערכת בלבד", משתמשים בפונקציות מ-<bdi dir="ltr">man 2</bdi>, ובודקים כל ערך החזרה.</li>
-<li><bdi dir="ltr">fork() && fork()</bdi>: הילד הראשון מקבל 0 ולא מריץ את ה-<bdi dir="ltr">fork</bdi> השני. התוצאה של הביטוי היא 0 או 1, לא <bdi dir="ltr">PID</bdi>.</li>
+<li><bdi dir="ltr">fork() &amp;&amp; fork()</bdi>: הילד הראשון מקבל 0 ולא מריץ את ה-<bdi dir="ltr">fork</bdi> השני. התוצאה של הביטוי היא 0 או 1, לא <bdi dir="ltr">PID</bdi>.</li>
 <li>אם <bdi dir="ltr">exec</bdi> נכשל, הוא חוזר, וממשיכה לרוץ עוד עותק של התוכנית המקורית. לכן אחריו מדפיסים שגיאה ויוצאים.</li>
 <li><bdi dir="ltr">fgets</bdi> קוראת שורה אחת ומחזירה <bdi dir="ltr">NULL</bdi> בסוף הקלט.</li>
 <li><bdi dir="ltr">setbuf(stdout, NULL)</bdi> מונע הדפסה כפולה אחרי <bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">prompt</bdi> שלא מופיע בזמן.</li>
 <li>מערך מילים שמסתיים ב-<bdi dir="ltr">NULL</bdi> הוא בדיוק מה ש-<bdi dir="ltr">execvp</bdi> מצפה לקבל.</li>
 </ul></div></div>
-
 </section>
 <a class="mta-enrich" href="forklab.html"><span class="dir">העשרה · מעבדה אינטראקטיבית</span><span class="nm">מעבדת עץ תהליכים – בונים את העץ צעד אחרי צעד, עם שאלות ממבחנים</span></a>
 <a class="mta-enrich" href="codes.html#g-proc"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">fork, exec ו-wait בפועל – כל תוכנית עם הפלט שלה</span></a>
 <a class="mta-enrich" href="codes.html#g-shell"><span class="dir">העשרה · מעבדת קוד</span><span class="nm">לולאת ה-shell: איך בונים shell קטן ב-C</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=process" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="drill" href="https://eliorch.github.io/osque/#t=process" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="fork.html"><span class="dir">הנושא הקודם</span><span class="nm">3.2 · fork, wait ו-exec</span></a>
 <a class="next" href="scheduling.html"><span class="dir">הנושא הבא</span><span class="nm">4 · תזמון</span></a>
 </nav>
