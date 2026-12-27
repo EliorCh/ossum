@@ -419,10 +419,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
   <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
   <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
   <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק (מעבדה)</a>
+  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
   <a class="ch" href="files.html">12 · מערכות קבצים</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין (מעבדה 8)</a>
-  <a class="ch here" href="drivers.html" aria-current="page">🔌 מנהלי התקן (מעבדה)</a>
+  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+  <a class="ch here" href="drivers.html" aria-current="page">🔌 מנהלי התקן</a>
   <a class="sec" href="#dr-what" data-id="dr-what">מה זה דרייבר</a>
   <a class="sec" href="#dr-file" data-id="dr-file">כל דבר הוא קובץ</a>
   <a class="sec" href="#dr-steps" data-id="dr-steps">שלושת השלבים</a>
@@ -437,9 +437,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">מעבדה · מנהלי התקן (דרייברים)</div>
+  <div class="ch-num">קוד בקרנל · מנהלי התקן (דרייברים)</div>
   <h1>מנהלי התקן: לכתוב דרייבר משלנו</h1>
-<p class="hook">בעמוד <a href="kmod.html">מודול גרעין</a> טענו קוד לתוך הקרנל. כאן משתמשים בזה כדי לכתוב דרייבר: קוד שגורם להתקן להיראות כמו קובץ, כך שתוכנית רגילה תוכל לעשות עליו <code>open</code>, <code>read</code> ו-<code>write</code>.</p>
+<p class="hook">בעמוד <a href="kmod.html">מודול גרעין</a> טענו קוד לתוך הקרנל. כאן משתמשים בזה כדי לכתוב דרייבר: קוד שגורם להתקן להיראות כמו קובץ, כך שתוכנית רגילה תוכל לעשות עליו <code>open</code>, <code>read</code> ו-<code>write</code>. כל הקוד והפלטים בעמוד הם מהרצה על <bdi dir="ltr">Ubuntu 22.04</bdi> עם קרנל <bdi dir="ltr">5.15</bdi>.</p>
 </div>
 <div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
 <dt>מנהל התקן (<bdi dir="ltr">device driver</bdi>)</dt><dd>קוד ייעודי לרכיב חומרה, שיושב בין הקרנל לרכיב. כלפי הקרנל יש לו ממשק קבוע, וכלפי הרכיב ממשק ספציפי.</dd>
@@ -448,7 +448,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><bdi dir="ltr">minor</bdi></dt><dd>המספר שמזהה את ההתקן, מבין ההתקנים של אותו דרייבר.</dd>
 <dt><bdi dir="ltr">ioctl</bdi></dt><dd>פעולה כללית לפקודות מיוחדות של החומרה, שאינן קריאה או כתיבה.</dd>
 </dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת המעבדה <bdi dir="ltr">11_kernel2</bdi></summary><p>התוכן לפי מצגת המעבדה „מנהלי התקן” (משה סולאמי). עדיין אין תמלול של המעבדה. במצגת יש רק את חתימות הפונקציות, ולכן הקוד המלא נכתב במיוחד לעמוד הזה, ולא על ידי המתרגל. הוא קומפל והורץ על קרנל <bdi dir="ltr">Ubuntu 22.04</bdi> ל-<bdi dir="ltr">ARM</bdi> (גרסה <bdi dir="ltr">5.15</bdi>), והפלטים בעמוד הם מההרצה הזו.</p></details>
 
 <h2 id="dr-what">מה זה דרייבר</h2>
 <div class="box theory"><div class="box-title">שכבה בין הקרנל לחומרה</div><div class="box-body">
@@ -473,7 +472,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><bdi dir="ltr">Block device</bdi></td><td>אחסון נתונים בבלוקים</td><td><code>register_blkdev</code></td></tr>
 <tr><td><bdi dir="ltr">Network device</bdi></td><td>תקשורת עם אחרים</td><td><code>register_netdev</code></td></tr>
 </table></div>
-<p>בקורס מממשים רק <bdi dir="ltr">character device</bdi>.</p>
+<p>כאן נממש <bdi dir="ltr">character device</bdi>.</p>
 
 <h2 id="dr-steps">שלושת השלבים</h2>
 <div class="box formula"><div class="box-title">1 · הגדרת הדרייבר (במודול)</div><div class="box-body">
@@ -484,8 +483,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 int unregister_chrdev(unsigned int major, const char *name);</code></pre>
 <p>רושמים ב-<code>init_module</code>, ומבטלים ב-<code>cleanup_module</code>. <strong>איזה <bdi dir="ltr">major</bdi> לבחור?</strong></p>
 <ul>
-<li><strong>מספר קבוע:</strong> אם הוא תפוס, הרישום נכשל ו-<code>insmod</code> מדפיס <code>Device or resource busy</code>. כשניסינו 240, 241 ו-242, שלושתם היו תפוסים.</li>
-<li><strong>0:</strong> הקרנל בוחר מספר פנוי, ו-<code>register_chrdev</code> מחזירה אותו. זו הדרך הבטוחה, וכך עשינו בדוגמאות.</li>
+<li><strong>מספר קבוע:</strong> אם הוא תפוס, הרישום נכשל ו-<code>insmod</code> מדפיס <code>Device or resource busy</code>. למשל, 240 עד 242 תפוסים בקרנל <bdi dir="ltr">5.15</bdi> ל-<bdi dir="ltr">ARM</bdi>.</li>
+<li><strong>0:</strong> הקרנל בוחר מספר פנוי, ו-<code>register_chrdev</code> מחזירה אותו. זו הדרך הבטוחה, והיא מופיעה בדוגמאות.</li>
 </ul>
 <p>המספרים התפוסים מופיעים בקובץ <code>/proc/devices</code>.</p>
 </div></div>
@@ -508,8 +507,8 @@ mknod("/dev/zerodev", S_IFCHR | 0666, makedev(major, minor));</code></pre>
 <tr><td><code>release</code></td><td>כמו <code>open</code></td><td>מצליחה תמיד</td></tr>
 <tr><td><code>read</code></td><td>אובייקט הקובץ, חוצץ, כמה בתים, ומצביע להיסט</td><td>הפעולה לא נתמכת</td></tr>
 <tr><td><code>write</code></td><td>כמו <code>read</code></td><td>הפעולה לא נתמכת</td></tr>
-<tr><td><code>llseek</code></td><td>אובייקט הקובץ, היסט, ומאיפה למדוד</td><td>בקרנל שבדקנו, <code>lseek</code> נכשלת</td></tr>
-<tr><td><code>flush</code></td><td>אובייקט הקובץ</td><td></td></tr>
+<tr><td><code>llseek</code></td><td>אובייקט הקובץ, היסט, ומאיפה למדוד</td><td><code>lseek</code> נכשלת</td></tr>
+<tr><td><code>flush</code></td><td>אובייקט הקובץ</td><td>לא קורה כלום</td></tr>
 <tr><td><code>ioctl</code></td><td>אובייקט הקובץ, מזהה פקודה, ופרמטר חופשי</td><td>אין פקודות מיוחדות</td></tr>
 </table></div>
 <div class="box warn"><div class="box-title">שלוש נקודות שקל לפספס</div><div class="box-body"><ul>
@@ -572,17 +571,17 @@ sh: write error: Invalid argument        # no .write in ops</code></pre>
 <h2 id="dr-ioctl">פעולות מיוחדות: ioctl</h2>
 <div class="box theory"><div class="box-title">כשקריאה וכתיבה לא מספיקות</div><div class="box-body">
 <p>איך אומרים להתקן „תחליף מהירות” או „תאפס”? עם <code>ioctl</code>. לכל פקודה יש מזהה שמוסכם מראש על הדרייבר ועל התוכנית, ופרמטר חופשי אחד (שקול ל-<code>void*</code>: אפשר להעביר בו מספר או מצביע).</p>
-<pre><code class="language-c">/* in the driver */
-int (*ioctl)(struct file*, unsigned int cmd_id, unsigned long arg);
+<pre><code class="language-c">/* in the driver: a field of struct file_operations */
+long (*unlocked_ioctl)(struct file*, unsigned int cmd_id, unsigned long arg);
 
 /* in user space: a system call */
 int ioctl(int fd, int op, ...);</code></pre>
+<p>השדה במבנה נקרא <code>unlocked_ioctl</code>. בקרנלים ישנים הוא נקרא <code>ioctl</code>, עם אותם פרמטרים.</p>
 <p>שני הצדדים צריכים אותם מספרים, ולכן שמים אותם ב<strong>קובץ <bdi dir="ltr">H</bdi> משותף</strong>, עם מספר „קסם” קבוע כלשהו שמבדיל את הפקודות שלנו מפקודות של דרייברים אחרים.</p>
 </div></div>
-<div class="box warn"><div class="box-title">במצגת <code>ioctl</code>, בקרנל <code>unlocked_ioctl</code></div><div class="box-body"><p>בקרנל <bdi dir="ltr">5.15</bdi> אין במבנה שדה בשם <code>ioctl</code>. בדקנו: הקומפילציה נכשלת עם <code>has no member named 'ioctl'</code>. השדה נקרא <code>unlocked_ioctl</code>, והפונקציה מחזירה <code>long</code>. הפרמטרים זהים.</p></div></div>
 
 <h2 id="dr-const">דוגמה 2: התקן שמחזיר ערך קבוע</h2>
-<p>כל בית שקוראים הוא אותו ערך, והערך נקבע בפקודת <code>ioctl</code>. שומרים אותו ב-<code>private_data</code>, כך שלכל פתיחה יש ערך משלה. במצגת לא נאמר איפה לשמור אותו. עם משתנה גלובלי, כל מי שפתח את ההתקן היה רואה את אותו ערך.</p>
+<p>כל בית שקוראים הוא אותו ערך, והערך נקבע בפקודת <code>ioctl</code>. שומרים אותו ב-<code>private_data</code>, כך שלכל פתיחה יש ערך משלה. עם משתנה גלובלי, כל מי שפתח את ההתקן היה רואה את אותו ערך.</p>
 <h3>הקובץ המשותף: constdev.h</h3>
 <pre><code class="language-c">#ifndef CONSTDEV_H
 #define CONSTDEV_H
@@ -686,7 +685,7 @@ ioctl 12345: Inappropriate ioctl for device</code></pre>
 <li>פקודה לא מוכרת מחזירה <code>-ENOTTY</code>, והמשתמש רואה <bdi dir="ltr">Inappropriate ioctl for device</bdi>.</li>
 </ul>
 
-<h2 id="dr-caesar">תרגיל מהמצגת: התקן עם צופן קיסר</h2>
+<h2 id="dr-caesar">תרגיל: התקן עם צופן קיסר</h2>
 <div class="box exercise"><div class="box-title">צרו מנהל התקן ש:</div><div class="box-body">
 <ul>
 <li>מחזיק מערך של נתונים, בגודל ראשוני כלשהו. אפשר לשנות את הגודל בפקודת <code>ioctl</code>;</li>
@@ -824,7 +823,7 @@ void cleanup_module(void)
     unregister_chrdev(major, DEV_NAME);
     kfree(data);
 }</code></pre>
-<p>הבדיקה שהרצנו: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></details>
+<p>הרצה לדוגמה: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></details>
 </div></div>
 
 <h2 id="dr-exam">שאלות ממבחנים</h2>
