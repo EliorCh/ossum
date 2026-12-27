@@ -487,51 +487,43 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 3 מתוך 6</div>
-  <h1><bdi dir="ltr">TLB</bdi> וטבלת דפים רב-שלבית</h1>
-  <p class="hook">לטבלת דפים לינארית יש שתי בעיות: היא גדולה מדי, וכל גישה לזיכרון דורשת גישה נוספת אליה. בעמוד הזה: <bdi dir="ltr">TLB</bdi> פותר את המהירות, ודפים גדולים יותר או טבלה רב-שלבית פותרים את הגודל.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">TLB</bdi></dt><dd>מטמון חומרה קטן ב-<bdi dir="ltr">MMU</bdi> של תרגומים אחרונים: <bdi dir="ltr">VPN, PFN</bdi> וביטים.</dd>
-<dt><bdi dir="ltr">TLB hit</bdi> ו-<bdi dir="ltr">miss</bdi></dt><dd>פגיעה: התרגום נמצא ב-<bdi dir="ltr">TLB</bdi> ואין צורך בטבלה. החטאה: קוראים את ה-<bdi dir="ltr">PTE</bdi> מהזיכרון ומכניסים ל-<bdi dir="ltr">TLB</bdi>.</dd>
-<dt>לוקליות</dt><dd>מרחבית: ניגש בקרוב לכתובות קרובות. זמנית: ניגש שוב בקרוב לאותה כתובת. בזכותה ה-<bdi dir="ltr">TLB</bdi> עובד.</dd>
-<dt><bdi dir="ltr">ASID</bdi></dt><dd>מזהה תהליך בכל שורה של ה-<bdi dir="ltr">TLB</bdi>, כדי שתרגום של תהליך אחד לא ישמש תהליך אחר.</dd>
-<dt><bdi dir="ltr">Internal fragmentation</bdi></dt><dd>מקום מבוזבז בתוך יחידה: הוקצה יותר ממה שצריך.</dd>
-<dt>טבלה רב-שלבית</dt><dd>טבלת הדפים מחולקת לחלקים בגודל דף, ו-<bdi dir="ltr">page directory</bdi> מצביע רק לחלקים שבשימוש.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 6 · מעבדה 5</summary><p>הדוגמאות הן משקפים 38, <bdi dir="ltr">46–47</bdi> ו-<bdi dir="ltr">49–52</bdi>, והכללים על טבלה היררכית ממעבדה 5. על כך שה-TLB לא היררכי המרצה אמר: „דגש חשוב מאוד מאוד מאוד”.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 3 מתוך 7</div><p class="src">הרצאה 6 · נלמד ב-17.11</p></div>
+<h1><bdi dir="ltr">TLB</bdi>, וטבלת דפים רב-שלבית</h1>
+<p class="hook">איך מתרגמים כתובת מהר, ואיך מקטינים טבלת דפים שתופסת יותר מדי מקום.</p>
+</div><p class="klead">לטבלת דפים רגילה יש שתי בעיות. היא <strong>איטית</strong>, כי כל גישה לזיכרון דורשת עוד גישה לטבלה, ואת זה פותר <strong><bdi dir="ltr">TLB</bdi></strong>, מטמון קטן של תרגומים. היא גם <strong>גדולה</strong>, ואת זה פותרת <strong>טבלה רב-שלבית</strong>, ששומרת רק את החלקים שבשימוש.</p>
+
+
 <h2 id="vm-tlb">הבעיות של טבלת דפים, ו-<bdi dir="ltr">TLB</bdi></h2>
-<div class="box warn"><div class="box-title">בעיה 1: גדול מדי</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>בעיה 1: גדול מדי</span></div><div class="kbox-b">
 <p>32 ביט עם דפים של <bdi dir="ltr">4KB</bdi>: <bdi dir="ltr">VPN</bdi> של 20 ביט ו-<bdi dir="ltr">offset</bdi> של 12, ו-4 בתים לכל <bdi dir="ltr">PTE</bdi>.</p>
 <span class="fline">2^20 × 4B = 4MB</span>
 <p>לכל תהליך. ועם 100 תהליכים:</p>
 <span class="fline">100 × 4MB = 400MB</span>
 <p><bdi dir="ltr">400MB</bdi> רק בשביל תרגומים – ובנוסף הטבלה צריכה להיות רציפה בזיכרון.</p>
-<p>בהרצאה 6 (17.11) המספרים היו 200 תהליכים, כלומר כ-5% מזיכרון של <bdi dir="ltr">16GB</bdi> רק לטבלאות. וכל טבלה צריכה 1024 מסגרות רצופות.</p>
+<p>עם 200 תהליכים, הטבלאות לבדן תופסות כ-5% מזיכרון של <span class="ltr" style="white-space:nowrap">16GB</span>. וכל טבלה צריכה 1024 מסגרות רצופות.</p>
 <span class="fline">200 × 4MB = 800MB ≈ 5% of 16GB</span>
 </div></div>
-<div class="box warn"><div class="box-title">בעיה 2: איטי מדי</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>בעיה 2: איטי מדי</span></div><div class="kbox-b">
 <p>הטבלה גדולה מכדי לשבת ב-<bdi dir="ltr">MMU</bdi>, אז היא בזיכרון. כדי למצוא <bdi dir="ltr">PTE</bdi> צריך את כתובת התחלת הטבלה, וכל גישה לזיכרון דורשת <strong>גישה נוספת</strong> – לטבלה. כלומר פי 2 גישות.</p>
 </div></div>
-
 <h3>TLB</h3>
-<p>ה-<strong>TLB</strong> (<bdi dir="ltr">Translation Lookaside Buffer</bdi>) הוא מטמון חומרה קטן של תרגומים פופולריים, שצמוד ל-<bdi dir="ltr">MMU</bdi>. בספר כתוב שהוא בתוך ה-<bdi dir="ltr">MMU</bdi>. המרצה דייק שזה רכיב נפרד על אותו שבב („הוא לא חלק מהם, אבל הוא צמוד”). המפתח: הדף הווירטואלי. הערך: ה-<bdi dir="ltr">PTE</bdi>.</p>
+<p>ה-<strong><bdi dir="ltr">TLB</bdi></strong> (<bdi dir="ltr">Translation Lookaside Buffer</bdi>) הוא מטמון חומרה קטן של התרגומים האחרונים, צמוד ל-<bdi dir="ltr">MMU</bdi>. מחפשים בו לפי מספר הדף הווירטואלי, ומקבלים את ה-<bdi dir="ltr">PTE</bdi>.</p>
 <div class="tbl"><table>
 <tr><th>מקרה</th><th>מה קורה</th></tr>
 <tr><td><strong>TLB hit</strong></td><td>התרגום נמצא – מוציאים את ה-<bdi dir="ltr">PFN</bdi> בחומרה, מהר.</td></tr>
 <tr><td><strong>TLB miss</strong></td><td>מחפשים בטבלת הדפים, מעדכנים את ה-<bdi dir="ltr">TLB</bdi>, ומריצים שוב את הפקודה. בדרך כלל החומרה מטפלת בזה. אפשר גם בתוכנה: ה-<bdi dir="ltr">miss</bdi> גורם ל-<bdi dir="ltr">exception</bdi>, וה-<bdi dir="ltr">trap handler</bdi> של מערכת ההפעלה מוצא את התרגום ומעדכן.</td></tr>
 </table></div>
-<p>הדוגמה של שקף 38: לולאה שכותבת <code>a[i] = i</code> על 10 איברים, שמתפרסים על 3 דפים. בכל דף רק הגישה הראשונה היא <bdi dir="ltr">miss</bdi>. שנו את הפרמטרים כדי לראות איך גודל הדף ומיקום המערך משפיעים:</p>
+<p>לדוגמה, לולאה שכותבת <code dir="ltr">a[i] = i</code> על 10 איברים שנמצאים על 3 דפים. בכל דף רק הגישה הראשונה היא החטאה. שנו את הפרמטרים, וראו איך גודל הדף ומיקום המערך משפיעים:</p>
 <div class="vmw" data-vm="tlb"></div>
-<div class="box example"><div class="box-title">המספרים של הדוגמה</div><div class="box-body"><p>10 איברי <bdi dir="ltr">int</bdi> על 3 דפים, וה-<bdi dir="ltr">TLB</bdi> ריק בהתחלה. החטאות יש רק בגישה הראשונה לכל דף: <code>a[0]</code>, <code>a[3]</code>, <code>a[7]</code>.</p><p>בלי <bdi dir="ltr">TLB</bdi> כל גישה ל-<code>a[i]</code> היא שתי גישות לזיכרון, לטבלה ולנתון:</p><span class="fline">2 × 10 = 20</span><p>עם <bdi dir="ltr">TLB</bdi>: 10 גישות לנתונים, ועוד גישה לטבלה בכל אחת מ-3 ההחטאות:</p><span class="fline">10 + 3 = 13</span><p>אחוז הפגיעה:</p><span class="fline">hit rate = 7 / 10 = 70%</span></div></div>
-<div class="box theory"><div class="box-title">למה זה עובד: לוקליות</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>המספרים של הדוגמה</span></div><div class="kbox-b"><p>10 איברי <bdi dir="ltr">int</bdi> על 3 דפים, וה-<bdi dir="ltr">TLB</bdi> ריק בהתחלה. החטאות יש רק בגישה הראשונה לכל דף: <code>a[0]</code>, <code>a[3]</code>, <code>a[7]</code>.</p><p>בלי <bdi dir="ltr">TLB</bdi> כל גישה ל-<code>a[i]</code> היא שתי גישות לזיכרון, לטבלה ולנתון:</p><span class="fline">2 × 10 = 20</span><p>עם <bdi dir="ltr">TLB</bdi>: 10 גישות לנתונים, ועוד גישה לטבלה בכל אחת מ-3 ההחטאות:</p><span class="fline">10 + 3 = 13</span><p>אחוז הפגיעה:</p><span class="fline">hit rate = 7 / 10 = 70%</span></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>למה זה עובד: לוקליות</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>סוג</th><th>משמעות</th><th>בדוגמה</th></tr>
 <tr><td><strong>Spatial</strong> (מרחבית)</td><td>אם ניגשנו לכתובת <bdi dir="ltr">x</bdi>, כנראה ניגש בקרוב לכתובות ליד <bdi dir="ltr">x</bdi></td><td><code>a[1]</code>, <code>a[2]</code> באותו דף של <code>a[0]</code></td></tr>
 <tr><td><strong>Temporal</strong> (זמנית)</td><td>מה שניגשנו אליו לאחרונה, כנראה ניגש אליו שוב בקרוב</td><td>גישה שנייה למערך אחרי הלולאה – כל התרגומים כבר ב-<bdi dir="ltr">TLB</bdi></td></tr>
 </table></div>
 </div></div>
-<div class="box example"><div class="box-title"><bdi dir="ltr">ASID: TLB</bdi> ו-<bdi dir="ltr">context switch</bdi></div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span><bdi dir="ltr">ASID: TLB</bdi> ו-<bdi dir="ltr">context switch</bdi></span></div><div class="kbox-b">
 <p>דף 2 של <bdi dir="ltr">P1</bdi> ודף 2 של <bdi dir="ltr">P2</bdi> הם אותו <bdi dir="ltr">VPN</bdi> אבל מסגרות שונות. אחרי <bdi dir="ltr">context switch</bdi>, <bdi dir="ltr">P2</bdi> עלול לקבל את התרגום של <bdi dir="ltr">P1</bdi>. לכן כל שורה ב-<bdi dir="ltr">TLB</bdi> מסומנת ב-<strong>ASID</strong> (<bdi dir="ltr">Address Space ID</bdi>) של התהליך, וההתאמה היא רק אם גם ה-<bdi dir="ltr">ASID</bdi> מתאים.</p>
 <div class="tbl"><table>
 <tr><th class="num">VPN</th><th class="num">PFN</th><th class="num">ASID</th></tr>
@@ -541,20 +533,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p>שתי השורות מצביעות למסגרת 6: דף 1 של <bdi dir="ltr">P1</bdi> ודף 3 של <bdi dir="ltr">P2</bdi> <strong>משתפים</strong> דף. כך משתפים קוד – בקריאה בלבד, ולכן הבידוד נשמר.</p>
 <p><strong>יש <bdi dir="ltr">TLB</bdi> אחד לכל המחשב</strong> (לכל ליבה), לא אחד לכל תהליך. התוכן שלו נשאר גם אחרי <bdi dir="ltr">context switch</bdi>, אלא אם מערכת ההפעלה מוחקת אותו. בגלל זה צריך את ה-<bdi dir="ltr">ASID</bdi>. וכשה-<bdi dir="ltr">TLB</bdi> מלא, צריך לבחור איזה תרגום לפנות. זה בדיוק אותו סוג של אלגוריתם כמו בפינוי דפים מה-<bdi dir="ltr">RAM</bdi> (<a href="replace.html#vm-repl">מדיניות החלפה</a>), כי שניהם מטמונים.</p>
 </div></div>
-
 <h2 id="vm-ml">דפים גדולים יותר וטבלה רב-שלבית</h2>
 <h3>פתרון 1: דפים גדולים יותר</h3>
 <p>אותו מרחב של 32 ביט עם דפים של <bdi dir="ltr">16KB</bdi>: <bdi dir="ltr">VPN</bdi> של 18 ביט ו-<bdi dir="ltr">offset</bdi> של 14.</p>
 <span class="fline">2^18 × 4B = 1MB</span>
 <p>ל-100 תהליכים <bdi dir="ltr">100MB</bdi> במקום <bdi dir="ltr">400MB</bdi>. אבל יש מחיר: <strong>Internal fragmentation</strong> – תהליך שצריך קצת זיכרון מקבל דף שלם של <bdi dir="ltr">16KB</bdi>, ורוב הדף מבוזבז <em>בתוך</em> הדף.</p>
-<div class="box theory"><div class="box-title">שני סוגי הפרגמנטציה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שני סוגי הפרגמנטציה</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>סוג</th><th>איפה המקום המבוזבז</th><th>מתי</th></tr>
 <tr><td><strong>External</strong></td><td>בין יחידות – חורים קטנים שאי אפשר לנצל</td><td>יחידות בגודל משתנה (סגמנטציה)</td></tr>
 <tr><td><strong>Internal</strong></td><td>בתוך יחידה – הוקצה יותר ממה שצריך</td><td>יחידות בגודל קבוע (דפים גדולים)</td></tr>
 </table></div>
 </div></div>
-
 <h3>פתרון <bdi dir="ltr">2</bdi>: <bdi dir="ltr">Multi-Level Page Table</bdi></h3>
 <p>רוב טבלת הדפים לא בשימוש: רוב מרחב הכתובות הוא הרווח בין הערימה למחסנית. הרעיון: הופכים את הטבלה ל<strong>עץ</strong>.</p>
 <ol>
@@ -567,8 +557,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>מקצה מקום רק לפי השימוש בפועל</td><td>עוד רמה של הפניה: עוד גישה לזיכרון בכל <bdi dir="ltr">TLB miss</bdi> (<bdi dir="ltr">time-space trade-off</bdi>)</td></tr>
 <tr><td>כל חלק נכנס בדף – קל לנהל, לא צריך רצף גדול</td><td>מורכבות</td></tr>
 </table></div>
-
-<div class="box example"><div class="box-title">דוגמה</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה</span></div><div class="kbox-b">
 <p>מרחב כתובות <bdi dir="ltr">16KB</bdi>, דף <bdi dir="ltr">32B</bdi>, <bdi dir="ltr">PTE</bdi> של <bdi dir="ltr">2B</bdi>, ו-<bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">64KB</bdi>. מתרגמים את 6362.</p>
 <div class="tbl"><table>
 <tr><th>שלב</th><th>חישוב</th><th>תוצאה</th></tr>
@@ -585,16 +574,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">01100|0110|11010  →  00010110110|11010</span>
 <p>כמו קודם, ה-<bdi dir="ltr">offset</bdi> (11010) מועתק כמו שהוא. <bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">64KB</bdi> הוא 2048 מסגרות, ולכן <bdi dir="ltr">PFN</bdi> של 11 ביטים.</p>
 </div></div>
-
-<div class="box warn"><div class="box-title">ומה אם ה-<bdi dir="ltr">Page Directory</bdi> עצמו גדול מדף?</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>ומה אם ה-<bdi dir="ltr">Page Directory</bdi> עצמו גדול מדף?</span></div><div class="kbox-b">
 <p>מרחב <bdi dir="ltr">1GB</bdi>, דף <bdi dir="ltr">512B</bdi>, <bdi dir="ltr">PTE</bdi> של <bdi dir="ltr">4B</bdi>:</p>
 <span class="fline">2^30 / 2^9 = 2^21 pages</span>
 <span class="fline">512B / 4B = 128 = 2^7 PTEs per page</span>
 <span class="fline">2^21 / 2^7 = 2^14 = 16384 PD entries</span>
 <p>16384 כניסות לא נכנסות בדף אחד – הן מתפרסות על 128 דפים. הפתרון: <strong>מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi></strong>. הכתובת מתחלקת ל-7 + 7 + 7 ביטים של אינדקסים ועוד 9 של <bdi dir="ltr">offset</bdi>.</p>
 </div></div>
-<div class="box theory"><div class="box-title">עוד כללים על טבלה היררכית</div><div class="box-body"><ul>
-<li><strong>שמות:</strong> הרמה העליונה היא <bdi dir="ltr">PD0</bdi>, מתחתיה <bdi dir="ltr">PD1</bdi>, <bdi dir="ltr">PD2</bdi> וכן הלאה, והרמה התחתונה היא טבלת הדפים (<bdi dir="ltr">PT</bdi>). דימוי מהמתרגל: מספר כיתה 3217 הוא בניין, קומה וחדר. כל ספרה בוחרת חלק בתוך החלק שבחרה הספרה הקודמת.</li>
+<div class="kbox theory"><div class="kbox-h"><span>עוד כללים על טבלה היררכית</span></div><div class="kbox-b"><ul>
+<li><strong>שמות:</strong> הרמה העליונה היא <bdi dir="ltr">PD0</bdi>, מתחתיה <bdi dir="ltr">PD1</bdi>, <bdi dir="ltr">PD2</bdi> וכן הלאה, והרמה התחתונה היא טבלת הדפים (<bdi dir="ltr">PT</bdi>). זה דומה למספר חדר 3217: הספרה הראשונה בוחרת בניין, הבאה קומה, והאחרונות חדר.</li>
 <li><strong>ל-<bdi dir="ltr">PDE</bdi> יש אותם ביטי סטטוס כמו ל-<bdi dir="ltr">PTE</bdi>:</strong> <bdi dir="ltr">V = 0</bdi> ב-<bdi dir="ltr">PDE</bdi> אומר שכל הטבלה שמתחתיו לא קיימת. <bdi dir="ltr">P = 0</bdi> אומר שהטבלה שמתחתיו קיימת, אבל נמצאת עכשיו בדיסק.</li>
 <li><strong>הטבלה העליונה תמיד בזיכרון,</strong> ואף פעם לא מפונה לדיסק: אין שום טבלה שמצביעה עליה, ולכן אין איפה לרשום שהיא בדיסק. רמות נמוכות יותר יכולות להיות בדיסק.</li>
 <li><strong>ברמה העליונה יש תמיד טבלה אחת בדיוק.</strong> כל הרמות מקבלות אותו מספר ביטים, חוץ מהעליונה, שיכולה לקבל פחות (את השארית), אבל אף פעם לא יותר.</li>
@@ -602,7 +590,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong><bdi dir="ltr">PTE</bdi> ו-<bdi dir="ltr">PDE</bdi> תמיד באותו גודל,</strong> גם כשהשאלה לא אומרת את זה.</li>
 <li><strong>מספר הרמות וחלוקת הביטים קבועים בחומרה,</strong> במפרט של המעבד וה-<bdi dir="ltr">MMU</bdi>. ה-<bdi dir="ltr">MMU</bdi> לא מחשב אותם בזמן ריצה.</li>
 </ul></div></div>
-<div class="box example"><div class="box-title">דף קטן יותר, יותר רמות</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דף קטן יותר, יותר רמות</span></div><div class="kbox-b">
 <p>טבלה לינארית של 32 רשומות, כל <bdi dir="ltr">PTE</bdi> של 4 בתים. מקטינים את הדף ורואים איך מספר הרמות גדל:</p>
 <div class="tbl"><table>
 <tr><th>דף</th><th>רשומות בדף</th><th>ביטים לרמה</th><th>חלוקת 5 ביטי ה-<bdi dir="ltr">VPN</bdi></th><th>רמות</th><th>רשומות בטבלה העליונה</th></tr>
@@ -618,9 +606,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </div></div>
 <p>המחשבון מחשב לכל גודל כמה רמות צריך ואיך הכתובת מתחלקת:</p>
 <div class="vmw" data-vm="splitter"></div>
-<div class="box warn"><div class="box-title">ה-<bdi dir="ltr">TLB</bdi> לא היררכי</div><div class="box-body"><p>גם כשטבלת הדפים רב-שלבית, ב-<bdi dir="ltr">TLB</bdi> יש רק שורות שטוחות: מספר דף מלא, מספר מסגרת, מזהה תהליך וביטים. הרמות קיימות רק בטבלה שבזיכרון, ועוברים עליהן רק ב-<bdi dir="ltr">TLB miss</bdi>. המרצה אמר שבזה מתבלבלים הרבה.</p><p>ועוד כלל: כל חלק בכל רמה צריך להיכנס בדף אחד בדיוק. ממשיכים להוסיף רמות „עד שגם טבלת העל נכנסת למסגרת אחת”.</p></div></div>
-
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">Peculiar</bdi> · למה זה מאט פי 5?</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>ה-<bdi dir="ltr">TLB</bdi> לא היררכי</span></div><div class="kbox-b"><p>גם כשטבלת הדפים רב-שלבית, ב-<bdi dir="ltr">TLB</bdi> יש רק שורות שטוחות: מספר דף מלא, מספר מסגרת, מזהה תהליך וביטים. הרמות קיימות רק בטבלה שבזיכרון, ועוברים עליהן רק בהחטאה.</p><p><strong>ומתי מפסיקים להוסיף רמות?</strong> כשגם הטבלה העליונה נכנסת לדף אחד.</p></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>למה הלולאה מאטה פי 5?</span></div><div class="kbox-b">
 <pre><code class="language-c">mytype *arr = (mytype*) malloc(sizeof(mytype) * len);
 for (int t = 0; t &lt; 1000; ++t)
     for (int i = 0; i &lt; len; ++i)
@@ -633,7 +620,7 @@ for (int t = 0; t &lt; 1000; ++t)
 <tr><td class="num">1,000,000</td><td class="num">1732</td><td class="num">9449</td></tr>
 </table></div>
 <p>בשתי הגרסאות מספר הפעולות זהה, והסיבוכיות אומרת שפי 10 איברים ייתן פי 10 זמן. למה הגרסה השנייה קופצת?</p>
-<details class="sol"><summary>הסבר</summary>
+<details class="sol"><summary>הסבר</summary><div class="ans">
 <p>ההבדל הוא <strong>כמה זיכרון הלולאה סורקת</strong>, לא כמה פעולות יש. עם <code>int</code> כל איבר הוא 4 בתים, ועם <code>int[100]</code> הוא 400 בתים – אבל הלולאה נוגעת רק ב-<code>data</code> של כל איבר.</p>
 <div class="tbl"><table>
 <tr><th class="num">len</th><th class="num"><bdi dir="ltr">int</bdi>: בתים</th><th class="num"><bdi dir="ltr">int</bdi>: דפים</th><th class="num"><bdi dir="ltr">int</bdi>[100]: בתים</th><th class="num"><bdi dir="ltr">int</bdi>[100]: דפים</th></tr>
@@ -642,13 +629,10 @@ for (int t = 0; t &lt; 1000; ++t)
 <tr><td class="num">1,000,000</td><td class="num">4,000,000</td><td class="num">977</td><td class="num">400,000,000</td><td class="num">97,657</td></tr>
 </table></div>
 <p>עם <code>int</code> יש 1024 איברים בכל דף, אז כל תרגום ב-<bdi dir="ltr">TLB</bdi> משמש להרבה גישות (לוקליות מרחבית). עם <code>int[100]</code> יש רק כ-10 איברים בדף, כך שהלולאה עוברת לדף חדש כל 10 גישות. כשמספר הדפים שהלולאה נוגעת בהם גדול בהרבה ממה שה-<bdi dir="ltr">TLB</bdi> (ומטמוני המעבד) מחזיקים, כמעט כל מעבר דף הוא <bdi dir="ltr">miss</bdi> ודורש הליכה בטבלת הדפים. לכן הזמן גדל הרבה יותר מפי 10.</p>
-<p><strong>בהרצאה 7 המרצה חזר לדוגמה הזו:</strong> זו לולאה על יותר זיכרון ממה שהמטמון מחזיק. במצב כזה <bdi dir="ltr">LRU</bdi> מפנה תמיד בדיוק את מה שיידרש הבא (ראו את העומס <bdi dir="ltr">Looping</bdi> ב<a href="replace.html#vm-work">גרפים</a>). מערכת ההפעלה לא פותרת את זה: <strong>האחריות על המתכנת</strong>, לפצל את הלולאה או לשנות את סדר הגישות.</p>
+<p><strong>מי פותר את זה?</strong> הלולאה עוברת על יותר זיכרון ממה שהמטמון מחזיק, ו-<bdi dir="ltr">LRU</bdi> מפנה תמיד בדיוק את מה שיידרש הבא (ראו את העומס <bdi dir="ltr">Looping</bdi> ב<a href="replace.html#vm-work">גרפים</a>). מערכת ההפעלה לא מטפלת בזה. האחריות על המתכנת: לפצל את הלולאה או לשנות את סדר הגישות.</p>
 <p>המספרים בטבלה חושבו לפי דף של <bdi dir="ltr">4KB</bdi>, שהוא הגודל הנפוץ. ה-<bdi dir="ltr">TLB</bdi> המדויק תלוי במעבד.</p>
-</details></div></div>
-
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+</div></details></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>טבלה לינארית של 32 ביט עם דפים של 4KB תופסת 4MB לכל תהליך, וכל גישה לזיכרון דורשת עוד גישה לטבלה.</li>
 <li><bdi dir="ltr">TLB</bdi> שומר תרגומים אחרונים. החטאות יש רק בגישה הראשונה לכל דף, בזכות לוקליות.</li>
 <li>אחרי <bdi dir="ltr">context switch</bdi> צריך לרוקן את ה-<bdi dir="ltr">TLB</bdi> או להשתמש ב-<bdi dir="ltr">ASID</bdi>.</li>
@@ -656,13 +640,11 @@ for (int t = 0; t &lt; 1000; ++t)
 <li>טבלה רב-שלבית שומרת רק את החלקים שבשימוש. המחיר: עוד גישה לזיכרון לכל רמה ב-<bdi dir="ltr">TLB miss</bdi>.</li>
 <li>ה-<bdi dir="ltr">TLB</bdi> לא היררכי: יש בו רק שורות שטוחות, <bdi dir="ltr">VPN</bdi> מלא ו-<bdi dir="ltr">PFN</bdi>.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="paging.html"><span class="dir">הנושא הקודם</span><span class="nm">7.2 · Paging ותרגום כתובת</span></a>
-<a class="next" href="vmsize.html"><span class="dir">הנושא הבא</span><span class="nm">7.4 · חישובי גדלים</span></a>
+<a class="next" href="vmsize.html"><span class="dir">הנושא הבא</span><span class="nm">7.4 · טבלה לינארית: חישובי גדלים</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -967,7 +949,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1263,7 +1245,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1311,7 +1293,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1339,7 +1321,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

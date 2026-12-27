@@ -488,31 +488,21 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 1 מתוך 6</div>
-  <h1>למה זיכרון וירטואלי, <bdi dir="ltr">Base and Bounds</bdi> ו-<bdi dir="ltr">Segmentation</bdi></h1>
-  <p class="hook">איך עשרה תהליכים, שכל אחד "חושב" שיש לו <bdi dir="ltr">4GB</bdi>, רצים על מחשב עם הרבה פחות זיכרון. בעמוד הזה: למה צריך כתובות וירטואליות, ושני הפתרונות הראשונים: <bdi dir="ltr">base and bounds</bdi> ו-<bdi dir="ltr">segmentation</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מרחב כתובות</dt><dd>הזיכרון כפי שהתהליך רואה אותו: קוד, נתונים, ערימה ומחסנית, החל מכתובת 0.</dd>
-<dt>כתובת וירטואלית</dt><dd>כתובת שהתהליך משתמש בה. היא מתורגמת לכתובת פיזית ב-<bdi dir="ltr">RAM</bdi> בכל גישה.</dd>
-<dt><bdi dir="ltr">MMU</bdi></dt><dd>רכיב חומרה שמתרגם כל כתובת וירטואלית לכתובת פיזית.</dd>
-<dt><bdi dir="ltr">Base and bounds</bdi></dt><dd>שני אוגרים ב-<bdi dir="ltr">MMU</bdi>: הכתובת הפיזית היא הכתובת הווירטואלית ועוד <bdi dir="ltr">base</bdi>, ובתנאי שהיא קטנה מ-<bdi dir="ltr">bounds</bdi>.</dd>
-<dt><bdi dir="ltr">Segmentation</bdi></dt><dd>זוג <bdi dir="ltr">base</bdi> ו-<bdi dir="ltr">size</bdi> נפרד לכל סגמנט (קוד, ערימה, מחסנית), כך שהרווח ביניהם לא תופס זיכרון.</dd>
-<dt><bdi dir="ltr">External fragmentation</bdi></dt><dd>חורים קטנים בין יחידות בגודל משתנה, שאי אפשר לנצל גם כשסך הזיכרון הפנוי מספיק.</dd>
-<dt><bdi dir="ltr">Free list</bdi></dt><dd>רשימה של חתיכות הזיכרון הפנויות, שנשמרת בתוך החתיכות הפנויות עצמן.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 5 · בוחן 1</summary><p>החומר מבוסס על הרצאה 5 (13.11). התרגיל „איפה נמצא כל דבר?” הוא החימום משקף 2, ותרחיש ה-<bdi dir="ltr">free list</bdi> הוא משקף 18. רוב שאלות החישוב במבחן באות מפרק 7.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 1 מתוך 7</div><p class="src">הרצאה 5 · נלמד ב-13.11</p></div>
+<h1>זיכרון וירטואלי: למה צריך אותו, ושני הפתרונות הראשונים</h1>
+<p class="hook">איך עשרה תהליכים, שכל אחד מהם רואה <span class="ltr" style="white-space:nowrap">4GB</span>, רצים על מחשב עם הרבה פחות זיכרון.</p>
+</div><p class="klead">כל תהליך משתמש ב<strong>כתובות וירטואליות</strong>, במרחב כתובות משלו שמתחיל ב-0. רכיב חומרה בשם <strong><bdi dir="ltr">MMU</bdi></strong> מתרגם כל כתובת כזו לכתובת פיזית ב-<bdi dir="ltr">RAM</bdi>. בעמוד מוסברים שני הפתרונות הראשונים לתרגום, <strong><bdi dir="ltr">base and bounds</bdi></strong> ו<strong><bdi dir="ltr">segmentation</bdi></strong>, והבעיה של כל אחד מהם.</p>
 
 
 <h2 id="vm-why">למה צריך וירטואליזציה של הזיכרון</h2>
-<div class="box exercise"><div class="box-title">חימום · איפה נמצא כל דבר?</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>חימום · איפה נמצא כל דבר?</span></div><div class="kbox-b">
 <pre><code class="language-c">int x;
 int main(int argc, char *argv[]) {
     int y;
     int *z = malloc(sizeof(int));
 }</code></pre>
 <p>לאיזה אזור במרחב הכתובות שייך כל אחד: <code>x</code>, <code>main</code>, <code>y</code>, <code>z</code>, <code>*z</code>?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <div class="tbl"><table>
 <tr><th>מה</th><th>אזור</th><th>למה</th></tr>
 <tr><td class="mono">x</td><td><strong>Data</strong></td><td>משתנה גלובלי</td></tr>
@@ -522,9 +512,7 @@ int main(int argc, char *argv[]) {
 <tr><td class="mono">*z</td><td><strong>Heap</strong></td><td>הזיכרון ש-<code>malloc</code> הקצה</td></tr>
 </table></div>
 <p>המלכודת היא <code>z</code> מול <code>*z</code>: המצביע יושב על המחסנית, ומה שהוא מצביע עליו יושב בערימה.</p>
-</details></div></div>
-
-
+</div></details></div></div>
 <h3>מהקוד לתהליך: קומפילציה וטעינה</h3>
 <p>לפני שיש בכלל מרחב כתובות, יש קובץ על הדיסק. התהליך נוצר בשני שלבים:</p>
 <div class="tbl"><table>
@@ -532,7 +520,7 @@ int main(int argc, char *argv[]) {
 <tr><td>1. קומפילציה</td><td>הקומפיילר</td><td>מקוד מקור לקובץ בינארי (<bdi dir="ltr">executable</bdi>) על הדיסק</td></tr>
 <tr><td>2. טעינה</td><td>ה-<bdi dir="ltr">loader</bdi> של מערכת ההפעלה</td><td>מהקובץ הבינארי למרחב כתובות וירטואלי של תהליך</td></tr>
 </table></div>
-<div class="box theory"><div class="box-title">מה יש בקובץ הבינארי, ומה רק בזיכרון</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>מה יש בקובץ הבינארי, ומה רק בזיכרון</span></div><div class="kbox-b">
 <p>בקובץ הבינארי יש שלושה חלקים: <strong>Header</strong> (מידע על הקובץ – איפה כל חלק ולאן לטעון אותו), <strong>Code</strong> (פקודות המכונה) ו-<strong>Data</strong> (המשתנים הגלובליים).</p>
 <p>ה-<bdi dir="ltr">loader</bdi> קורא את הקובץ <strong>וממפה</strong> את הקוד והנתונים לאזורים <bdi dir="ltr">Text</bdi> ו-<bdi dir="ltr">Data</bdi> במרחב הכתובות. את ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> אין בקובץ בכלל – הם נוצרים בזמן ריצה.</p>
 <ul>
@@ -540,21 +528,18 @@ int main(int argc, char *argv[]) {
 <li>לכן הזיכרון הווירטואלי מכיל <strong>הרבה יותר</strong> מהקובץ הבינארי עצמו.</li>
 </ul>
 </div></div>
-<div class="box example"><div class="box-title">איך זה מתחבר למבחנים</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>איך זה מתחבר למבחנים</span></div><div class="kbox-b">
 <p>זה בדיוק מה ש-<code>exec</code> עושה: מחליף את מרחב הכתובות של התהליך בקובץ בינארי חדש, וה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> מתחילים מחדש. ובשאלות שסופרות מסגרות אחרי <code>exec</code> (למשל 24SA שאלה 6.2): הקוד של התוכנית החדשה צריך מסגרת (ואם התוכנית כבר רצה בתהליך אחר – היא משותפת), ולכל תהליך מסגרת משלו למחסנית.</p>
 </div></div>
-
 <p>הזיכרון מחולק לשני סוגים: <strong>Kernel space</strong> – הקוד ומבני הנתונים של מערכת ההפעלה – ו-<strong>User space</strong>, שבו לכל תהליך מרחב כתובות משלו. במערכת של 32 ביט מרחב הכתובות של כל תהליך הוא <bdi dir="ltr">4GB</bdi>.</p>
 <span class="fline">10 processes × 4GB = 40GB</span>
 <p>אין מחשב עם כל כך הרבה <bdi dir="ltr">RAM</bdi>, ולכן הכתובות שהתהליך רואה הן <strong>וירטואליות</strong>, וצריך לתרגם אותן לכתובות פיזיות.</p>
-
 <div class="tbl"><table>
 <tr><th>תקופה</th><th>מה היה</th><th>הבעיה</th></tr>
 <tr><td>מערכות מוקדמות</td><td>תהליך אחד בזיכרון בכל פעם</td><td>אין צורך בווירטואליזציה</td></tr>
 <tr><td>Multiprocessing</td><td>תהליכים לא פעילים על הדיסק – לא יעיל, ולכן טוענים כמה תהליכים לזיכרון</td><td><strong>הגנה:</strong> תהליך לא אמור לגשת לזיכרון של הקרנל או של תהליך אחר</td></tr>
 </table></div>
-
-<div class="box theory"><div class="box-title">שלוש המטרות</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שלוש המטרות</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>מטרה</th><th>משמעות</th></tr>
 <tr><td><strong>Transparency</strong></td><td>התוכנית לא יודעת על הווירטואליזציה. היא "חושבת" שיש לה מרחב כתובות רציף משלה.</td></tr>
@@ -562,36 +547,33 @@ int main(int argc, char *argv[]) {
 <tr><td><strong>Protection</strong></td><td>בידוד: תהליכים מוגנים זה מזה, ומערכת ההפעלה מוגנת מהתהליכים.</td></tr>
 </table></div>
 </div></div>
-
 <h3>ה-<bdi dir="ltr">MMU</bdi> ותרגום כתובות</h3>
 <p>כל כתובת בתהליך היא וירטואלית. ה-<strong>MMU</strong> (<bdi dir="ltr">Memory Management Unit</bdi>) הוא רכיב חומרה שמתרגם <strong>בכל גישה לזיכרון</strong> כתובת וירטואלית לכתובת פיזית. מערכת ההפעלה מנהלת את המיפוי: איזה זיכרון פנוי ואיזה תפוס.</p>
 <figure>
-<svg viewBox="0 0 560 130" width="560" role="img" aria-label="CPU שולח כתובת וירטואלית ל-MMU שמתרגם לכתובת פיזית ב-RAM">
-  <defs><marker id="vma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-  <g font-size="14" text-anchor="middle">
-    <rect x="10" y="40" width="110" height="50" rx="6" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="65" y="62" fill="var(--fg)" font-weight="700">CPU</text><text x="65" y="80" fill="var(--muted)" font-size="12">P1: Load 0x1000</text>
-    <rect x="225" y="40" width="110" height="50" rx="6" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="280" y="70" fill="var(--fg)" font-weight="700">MMU</text>
-    <rect x="440" y="20" width="110" height="90" rx="6" fill="var(--example-bg)" stroke="var(--example)"/><text x="495" y="70" fill="var(--fg)" font-weight="700">RAM</text>
-  </g>
-  <g stroke="var(--muted)" stroke-width="1.6" fill="none" marker-end="url(#vma)"><path d="M120 65 H223"/><path d="M335 65 H438"/></g>
-  <g font-size="12" fill="var(--muted)" text-anchor="middle"><text x="172" y="56">virtual</text><text x="387" y="56">physical</text></g>
+<svg aria-label="CPU שולח כתובת וירטואלית ל-MMU שמתרגם לכתובת פיזית ב-RAM" role="img" viewbox="0 0 560 130" width="560">
+<defs><marker id="vma" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"></path></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect fill="var(--theory-bg)" height="50" rx="6" stroke="var(--theory)" width="110" x="10" y="40"></rect><text fill="var(--fg)" font-weight="700" x="65" y="62">CPU</text><text fill="var(--muted)" font-size="12" x="65" y="80">P1: Load 0x1000</text>
+<rect fill="var(--exercise-bg)" height="50" rx="6" stroke="var(--exercise)" width="110" x="225" y="40"></rect><text fill="var(--fg)" font-weight="700" x="280" y="70">MMU</text>
+<rect fill="var(--example-bg)" height="90" rx="6" stroke="var(--example)" width="110" x="440" y="20"></rect><text fill="var(--fg)" font-weight="700" x="495" y="70">RAM</text>
+</g>
+<g fill="none" marker-end="url(#vma)" stroke="var(--muted)" stroke-width="1.6"><path d="M120 65 H223"></path><path d="M335 65 H438"></path></g>
+<g fill="var(--muted)" font-size="12" text-anchor="middle"><text x="172" y="56">virtual</text><text x="387" y="56">physical</text></g>
 </svg>
 <figcaption>מיפוי כל בית בנפרד אינו מעשי – לכן ממפים יחידות גדולות יותר</figcaption>
 </figure>
-
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 5 (13.11)</div><div class="box-body"><ul><li>מבחינים בין <bdi dir="ltr">kernel space</bdi>, הזיכרון של מערכת ההפעלה, לבין <bdi dir="ltr">user space</bdi>, הזיכרון של התהליכים. החלוקה לא קבועה: הזיכרון כל הזמן משתנה.</li><li>במערכת של 32 ביט לכל תהליך יש מרחב כתובות של 4GB, אבל בפועל תהליכים משתמשים בחלק זעיר ממנו. רוב הכתובות לא בשימוש, וזה מה שמכתיב את הפתרונות בהמשך.</li><li>התרגום קורה בחומרה בכל גישה לזיכרון, ולכן הוא חייב להיות פשוט מאוד.</li><li>להבדיל בין המשתנה לכתובת: <code>z</code> הוא משתנה מקומי שמחזיק כתובת, ו-<code>*z</code> הוא הערך שיושב בכתובת הזאת.</li></ul></div></div>
+<ul><li><strong>התרגום קורה בחומרה בכל גישה לזיכרון</strong>, ולכן הוא חייב להיות פשוט מאוד.</li><li><strong>רוב מרחב הכתובות לא בשימוש.</strong> לתהליך יש <span class="ltr" style="white-space:nowrap">4GB</span>, אבל הוא משתמש בחלק קטן מהם. זה מה שמכתיב את הפתרונות בהמשך.</li></ul>
 <h2 id="vm-bb">Base and Bounds</h2>
 <p>הרעיון הפשוט ביותר: מנקודת המבט של התהליך, מרחב הכתובות מתחיל ב-0. ב-<bdi dir="ltr">MMU</bdi> יש שני אוגרים לכל תהליך רץ – <strong>base</strong> ו-<strong>bounds</strong> – ובכל <bdi dir="ltr">context switch</bdi> מערכת ההפעלה טוענת את הערכים של התהליך הבא.</p>
-<div class="box formula"><div class="box-title">התרגום</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>התרגום</span></div><div class="kbox-b">
 <span class="fline">physical address = virtual address + base</span>
 <p>ובתנאי:</p>
 <span class="fline">virtual address &lt; bounds</span>
 <p>אחרת – <bdi dir="ltr">trap</bdi> למערכת ההפעלה.</p>
 </div></div>
-<div class="box warn"><div class="box-title">הבעיה: מקום מבוזבז</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>הבעיה: מקום מבוזבז</span></div><div class="kbox-b">
 <p>כל מרחב הכתובות נטען כבלוק רציף אחד, כולל הרווח הגדול שבין ה-<bdi dir="ltr">Heap</bdi> ל-<bdi dir="ltr">Stack</bdi>. הרווח הזה לא בשימוש, אבל תופס <bdi dir="ltr">RAM</bdi>.</p>
 </div></div>
-
 <h2 id="vm-seg">Segmentation</h2>
 <p>במקום זוג אחד של <bdi dir="ltr">base/bounds</bdi> – זוג לכל <strong>סגמנט</strong> – קוד, ערימה ומחסנית. כל סגמנט יושב בנפרד ב-<bdi dir="ltr">RAM</bdi>, ולכן הרווח שבין הערימה למחסנית לא תופס זיכרון.</p>
 <div class="tbl"><table>
@@ -600,49 +582,44 @@ int main(int argc, char *argv[]) {
 <tr><td>Heap</td><td class="num">40K</td><td class="num">3K</td><td class="num">1</td><td>Read-Write</td></tr>
 <tr><td>Stack</td><td class="num">28K</td><td class="num">2K</td><td class="num">0</td><td>Read-Write</td></tr>
 </table></div>
-<div class="box formula"><div class="box-title">התרגום בסגמנט</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>התרגום בסגמנט</span></div><div class="kbox-b">
 <span class="fline">physical address = offset + base</span>
 <p>ובתנאי:</p>
 <span class="fline">offset &lt; size</span>
 <p>עמודת <bdi dir="ltr">Grows Positive</bdi> אומרת לחומרה לאיזה כיוון הסגמנט גדל. המחסנית גדלה כלפי מטה (0), ולכן ה-<bdi dir="ltr">offset</bdi> שלה מחושב מהקצה העליון.</p>
 </div></div>
-<div class="box example"><div class="box-title">שיתוף סגמנטים</div><div class="box-body">
-<p>שני תהליכים של אותה תוכנית יכולים לשתף את סגמנט הקוד: בטבלה של שניהם <bdi dir="ltr">Code</bdi> מצביע ל-<bdi dir="ltr">base 30K</bdi>, והקוד נטען פעם אחת. ההגנה <bdi dir="ltr">Read-Execute</bdi> מבטיחה ששום תהליך לא ישנה אותו, ולכן הבידוד נשמר. ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> נפרדים (בשקף <bdi dir="ltr">15</bdi>: <bdi dir="ltr">40K</bdi> מול <bdi dir="ltr">50K</bdi>, ו-<bdi dir="ltr">28K</bdi> מול <bdi dir="ltr">60K</bdi>).</p>
+<div class="kbox example"><div class="kbox-h"><span>שיתוף סגמנטים</span></div><div class="kbox-b">
+<p>שני תהליכים של אותה תוכנית יכולים לשתף את סגמנט הקוד: בטבלה של שניהם <bdi dir="ltr">Code</bdi> מצביע ל-<bdi dir="ltr">base</bdi> <span class="ltr" style="white-space:nowrap">30K</span>, והקוד נטען פעם אחת. ההרשאה <bdi dir="ltr">Read-Execute</bdi> מבטיחה ששום תהליך לא ישנה אותו. ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> נפרדים: לכל תהליך כתובת <bdi dir="ltr">base</bdi> אחרת.</p>
 </div></div>
-<div class="box warn"><div class="box-title">הבעיה: <bdi dir="ltr">External fragmentation</bdi></div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>הבעיה: <bdi dir="ltr">External fragmentation</bdi></span></div><div class="kbox-b">
 <p>הסגמנטים בגדלים משתנים, ונוצרים, משתחררים ומשנים גודל. עם הזמן ה-<bdi dir="ltr">RAM</bdi> מתמלא ב"חורים" קטנים בין סגמנטים. ייתכן שיש מספיק זיכרון פנוי בסך הכל, אבל אין חור אחד רציף מספיק גדול.</p>
 <p><strong>הפתרון:</strong> חתיכות בגודל <strong>קבוע</strong>. קל הרבה יותר לנהל אותן, ואפשר להשתמש ב<strong>רשימה חופשית</strong>.</p>
 </div></div>
-
 <h2 id="vm-free">ניהול מקום פנוי: <bdi dir="ltr">Free List</bdi></h2>
 <p>כשכל החתיכות (<bdi dir="ltr">chunks</bdi>) באותו גודל, כל חתיכה פנויה טובה לכל בקשה. מספיק להחזיק רשימה מקושרת של החתיכות הפנויות.</p>
-<div class="box theory"><div class="box-title">איפה שומרים את הרשימה?</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>איפה שומרים את הרשימה?</span></div><div class="kbox-b">
 <p>אין זיכרון נוסף לרשימה – הרי אנחנו מנהלים את הזיכרון עצמו. הפתרון: <strong>הרשימה מוטמעת בתוך החתיכות הפנויות</strong>. כל חתיכה פנויה מכילה בתחילתה את המספר של החתיכה הפנויה הבאה (<code>next</code>), ומשתנה אחד, <code>head</code>, מצביע לראשונה.</p>
 <ul>
 <li><strong>הקצאה:</strong> לוקחים את החתיכה שב-<code>head</code>, ו-<code>head</code> עובר ל-<code>next</code> שלה.</li>
 <li><strong>שחרור:</strong> כותבים בחתיכה המשוחררת <code>next = head</code>, והיא נעשית ה-<code>head</code> החדש.</li>
 </ul>
-<p>שתי הפעולות לוקחות זמן קבוע. הרשימה לא חייבת להיות ממוינת – בשקף 18 הסדר הוא <bdi dir="ltr">5, 2, 0, 6, 7</bdi>.</p>
+<p>שתי הפעולות לוקחות זמן קבוע. הרשימה לא חייבת להיות ממוינת, למשל 5, 2, 0, 6, 7.</p>
 </div></div>
-<p>נסו בעצמכם: הקצו ושחררו חתיכות, או לחצו על "התרחיש של שקף 18" כדי לראות איך מגיעים מהמצב של שקף 17 (כל החתיכות פנויות, <bdi dir="ltr">0 → 1 → … → 7</bdi>) למצב של שקף 18.</p>
+<p>נסו בעצמכם: הקצו ושחררו חתיכות, או לחצו על "תרחיש לדוגמה" כדי לראות איך רשימה מסודרת מתערבבת.</p>
 <div class="vmw" data-vm="freelist"></div>
 <p>בדפדוף (הפרק הבא) המסגרות הן בדיוק חתיכות כאלה – כולן בגודל קבוע – ולכן מערכת ההפעלה יכולה לנהל את המסגרות הפנויות עם <bdi dir="ltr">free list</bdi>: כל מסגרת פנויה מצביעה למסגרת הפנויה הבאה. הקצאה ושחרור של מסגרת פשוטים ומהירים.</p>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>כל כתובת בתהליך היא וירטואלית, וה-<bdi dir="ltr">MMU</bdi> מתרגם אותה בכל גישה.</li>
 <li>שלוש המטרות: שקיפות (התוכנית לא יודעת), יעילות (מעט תקורה), והגנה (תהליך לא ניגש לזיכרון של אחר).</li>
 <li><bdi dir="ltr">Base and bounds</bdi> טוען את כל מרחב הכתובות כבלוק רציף, כולל הרווח הגדול בין הערימה למחסנית.</li>
 <li><bdi dir="ltr">Segmentation</bdi> נותנת לכל סגמנט <bdi dir="ltr">base</bdi> ו-<bdi dir="ltr">size</bdi> משלו, ומאפשרת לשתף קוד בין תהליכים. המחיר: <bdi dir="ltr">external fragmentation</bdi>.</li>
 <li>כשכל החתיכות באותו גודל, כל חתיכה פנויה מתאימה לכל בקשה. זה הרעיון של דפים בחלק הבא.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="sum-processes.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 סיכום: תהליכים</span></a>
 <a class="next" href="paging.html"><span class="dir">הנושא הבא</span><span class="nm">7.2 · Paging ותרגום כתובת</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -947,7 +924,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1243,7 +1220,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1291,7 +1268,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1319,7 +1296,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

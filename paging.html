@@ -487,69 +487,59 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 2 מתוך 6</div>
-  <h1><bdi dir="ltr">Paging</bdi> ותרגום כתובת</h1>
-  <p class="hook">מחלקים את הזיכרון לחתיכות בגודל קבוע, ומתרגמים כתובת בארבעה צעדים קבועים. בעמוד הזה: דפים ומסגרות, טבלת הדפים, איך מתרגמים כתובת, ומה יש בכל שורה בטבלה.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>דף (<bdi dir="ltr">page</bdi>)</dt><dd>חתיכה בגודל קבוע של מרחב הכתובות הווירטואלי.</dd>
-<dt>מסגרת (<bdi dir="ltr">frame</bdi>)</dt><dd>חתיכה בגודל דף של הזיכרון הפיזי. כל דף ממופה למסגרת.</dd>
-<dt>טבלת דפים</dt><dd>הטבלה של כל תהליך, שרושמת לכל דף באיזו מסגרת הוא נמצא.</dd>
-<dt><bdi dir="ltr">VPN</bdi> ו-<bdi dir="ltr">offset</bdi></dt><dd>שני החלקים של כתובת וירטואלית: מספר הדף, והמיקום בתוך הדף.</dd>
-<dt><bdi dir="ltr">PFN</bdi></dt><dd>מספר המסגרת הפיזית. הכתובת הפיזית היא <bdi dir="ltr">PFN</bdi> ואחריו אותו <bdi dir="ltr">offset</bdi>.</dd>
-<dt><bdi dir="ltr">PTE</bdi></dt><dd>שורה בטבלת הדפים: מספר מסגרת וביטי סטטוס (<bdi dir="ltr">valid, present, protection, dirty</bdi> ועוד).</dd>
-<dt><bdi dir="ltr">Copy-on-write</bdi></dt><dd>אחרי <bdi dir="ltr">fork</bdi> הילד מצביע לאותן מסגרות של ההורה, ודף מועתק רק כשמישהו כותב אליו.</dd>
-</dl><p style="margin:12px 0 0">התרגום:</p><span class="fline mathl">VPN = VA / page size</span><p style="margin:12px 0 0"></p><span class="fline mathl">offset = VA mod page size</span><p style="margin:12px 0 0"></p><span class="fline mathl">PA = PFN × page size + offset</span></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאות <bdi dir="ltr">5–6</bdi> · מעבדה 4</summary><p>הדוגמאות הן משקפים 20 ו-<bdi dir="ltr">27–28</bdi>, והתרגול משקף 30. בשקף 29 ה-RAM הוא 192KB, שזה לא חזקה של 2. ההדגשות על ה-MMU ועל ריפוד ה-PTE הן מהרצאה 6 (17.11), והטעויות הנפוצות על טבלת הדפים מהרצאה 6 וממעבדה 4.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 2 מתוך 7</div><p class="src">הרצאות 5–6 · נלמד ב-13.11 וב-17.11</p></div>
+<h1>דפדוף (<bdi dir="ltr">Paging</bdi>) ותרגום כתובת</h1>
+<p class="hook">איך מתרגמים כתובת וירטואלית לפיזית, בארבעה צעדים שתמיד חוזרים.</p>
+</div><p class="klead">מחלקים את מרחב הכתובות ל<strong>דפים</strong> ואת ה-<bdi dir="ltr">RAM</bdi> ל<strong>מסגרות</strong>, כולם באותו גודל. <strong>טבלת הדפים</strong> של כל תהליך רושמת באיזו מסגרת נמצא כל דף. כתובת מתחלקת לשני חלקים: <strong>מספר הדף</strong> (<bdi dir="ltr">VPN</bdi>), שמוחלף במספר מסגרת, ו<strong>ההיסט</strong> (<bdi dir="ltr">offset</bdi>), שלא משתנה.</p>
+
+
 <h2 id="vm-paging">Paging</h2>
 <p>מחלקים את מרחב הכתובות הווירטואלי ל<strong>דפים</strong> (<bdi dir="ltr">pages</bdi>) בגודל קבוע, ואת ה-<bdi dir="ltr">RAM</bdi> ל<strong>מסגרות</strong> (<bdi dir="ltr">frames</bdi>) באותו גודל בדיוק. כל דף וירטואלי יכול לשבת בכל מסגרת פנויה, ולא כל הדפים חייבים להיות ממופים.</p>
-<div class="box example"><div class="box-title">הדוגמה של שקף 20</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה: שני תהליכים</span></div><div class="kbox-b">
 <p>מרחב כתובות <bdi dir="ltr">64KB</bdi>, דף ומסגרת <bdi dir="ltr">16KB</bdi>, ו-<bdi dir="ltr">128KB</bdi> של <bdi dir="ltr">RAM</bdi>:</p>
 <span class="fline">64KB / 16KB = 4 pages</span>
 <span class="fline">128KB / 16KB = 8 frames</span>
 </div></div>
 <figure>
-<svg viewBox="0 0 560 300" width="560" role="img" aria-label="מיפוי דפים של P1 ו-P2 למסגרות ב-RAM">
-  <g font-size="13" text-anchor="middle">
-    <text x="70" y="18" fill="var(--fg)" font-weight="700">P1</text>
-    <rect x="20" y="26" width="100" height="26" fill="var(--theory)"/><text x="70" y="44" fill="var(--surface)">Page 0</text>
-    <rect x="20" y="52" width="100" height="26" fill="var(--theory)"/><text x="70" y="70" fill="var(--surface)">Page 1</text>
-    <rect x="20" y="78" width="100" height="26" fill="var(--theory)"/><text x="70" y="96" fill="var(--surface)">Page 2</text>
-    <rect x="20" y="104" width="100" height="26" fill="var(--theory)"/><text x="70" y="122" fill="var(--surface)">Page 3</text>
-    <text x="70" y="168" fill="var(--fg)" font-weight="700">P2</text>
-    <rect x="20" y="176" width="100" height="26" fill="var(--sunk)" stroke="var(--line)"/><text x="70" y="194" fill="var(--muted)">Page 0 ✗</text>
-    <rect x="20" y="202" width="100" height="26" fill="var(--example)"/><text x="70" y="220" fill="var(--surface)">Page 1</text>
-    <rect x="20" y="228" width="100" height="26" fill="var(--sunk)" stroke="var(--line)"/><text x="70" y="246" fill="var(--muted)">Page 2 ✗</text>
-    <rect x="20" y="254" width="100" height="26" fill="var(--example)"/><text x="70" y="272" fill="var(--surface)">Page 3</text>
-    <text x="440" y="18" fill="var(--fg)" font-weight="700">RAM</text>
-  </g>
-  <g font-size="12" text-anchor="middle">
-    <rect x="380" y="26" width="120" height="30" fill="var(--warn)"/><text x="440" y="46" fill="var(--surface)">Kernel</text>
-    <rect x="380" y="56" width="120" height="30" fill="var(--example)"/><text x="440" y="76" fill="var(--surface)">P2 Page 3</text>
-    <rect x="380" y="86" width="120" height="30" fill="var(--theory)"/><text x="440" y="106" fill="var(--surface)">P1 Page 3</text>
-    <rect x="380" y="116" width="120" height="30" fill="var(--theory)"/><text x="440" y="136" fill="var(--surface)">P1 Page 0</text>
-    <rect x="380" y="146" width="120" height="30" fill="var(--example)"/><text x="440" y="166" fill="var(--surface)">P2 Page 1</text>
-    <rect x="380" y="176" width="120" height="30" fill="var(--theory)"/><text x="440" y="196" fill="var(--surface)">P1 Page 2</text>
-    <rect x="380" y="206" width="120" height="30" fill="var(--sunk)" stroke="var(--line)"/><text x="440" y="226" fill="var(--muted)">(free)</text>
-    <rect x="380" y="236" width="120" height="30" fill="var(--theory)"/><text x="440" y="256" fill="var(--surface)">P1 Page 1</text>
-  </g>
-  <g font-size="11" fill="var(--muted)" class="mono">
-    <text x="506" y="45">frame 0</text><text x="506" y="75">frame 1</text><text x="506" y="105">frame 2</text><text x="506" y="135">frame 3</text>
-    <text x="506" y="165">frame 4</text><text x="506" y="195">frame 5</text><text x="506" y="225">frame 6</text><text x="506" y="255">frame 7</text>
-  </g>
-  <g stroke-width="1.5" fill="none">
-    <path d="M120 39 C250 39 250 131 378 131" stroke="var(--theory)"/><path d="M120 65 C250 65 250 251 378 251" stroke="var(--theory)"/>
-    <path d="M120 91 C250 91 250 191 378 191" stroke="var(--theory)"/><path d="M120 117 C250 117 250 101 378 101" stroke="var(--theory)"/>
-    <path d="M120 215 C250 215 250 161 378 161" stroke="var(--example)"/><path d="M120 267 C250 267 250 71 378 71" stroke="var(--example)"/>
-  </g>
+<svg aria-label="מיפוי דפים של P1 ו-P2 למסגרות ב-RAM" role="img" viewbox="0 0 560 300" width="560">
+<g font-size="13" text-anchor="middle">
+<text fill="var(--fg)" font-weight="700" x="70" y="18">P1</text>
+<rect fill="var(--theory)" height="26" width="100" x="20" y="26"></rect><text fill="var(--surface)" x="70" y="44">Page 0</text>
+<rect fill="var(--theory)" height="26" width="100" x="20" y="52"></rect><text fill="var(--surface)" x="70" y="70">Page 1</text>
+<rect fill="var(--theory)" height="26" width="100" x="20" y="78"></rect><text fill="var(--surface)" x="70" y="96">Page 2</text>
+<rect fill="var(--theory)" height="26" width="100" x="20" y="104"></rect><text fill="var(--surface)" x="70" y="122">Page 3</text>
+<text fill="var(--fg)" font-weight="700" x="70" y="168">P2</text>
+<rect fill="var(--sunk)" height="26" stroke="var(--line)" width="100" x="20" y="176"></rect><text fill="var(--muted)" x="70" y="194">Page 0 ✗</text>
+<rect fill="var(--example)" height="26" width="100" x="20" y="202"></rect><text fill="var(--surface)" x="70" y="220">Page 1</text>
+<rect fill="var(--sunk)" height="26" stroke="var(--line)" width="100" x="20" y="228"></rect><text fill="var(--muted)" x="70" y="246">Page 2 ✗</text>
+<rect fill="var(--example)" height="26" width="100" x="20" y="254"></rect><text fill="var(--surface)" x="70" y="272">Page 3</text>
+<text fill="var(--fg)" font-weight="700" x="440" y="18">RAM</text>
+</g>
+<g font-size="12" text-anchor="middle">
+<rect fill="var(--warn)" height="30" width="120" x="380" y="26"></rect><text fill="var(--surface)" x="440" y="46">Kernel</text>
+<rect fill="var(--example)" height="30" width="120" x="380" y="56"></rect><text fill="var(--surface)" x="440" y="76">P2 Page 3</text>
+<rect fill="var(--theory)" height="30" width="120" x="380" y="86"></rect><text fill="var(--surface)" x="440" y="106">P1 Page 3</text>
+<rect fill="var(--theory)" height="30" width="120" x="380" y="116"></rect><text fill="var(--surface)" x="440" y="136">P1 Page 0</text>
+<rect fill="var(--example)" height="30" width="120" x="380" y="146"></rect><text fill="var(--surface)" x="440" y="166">P2 Page 1</text>
+<rect fill="var(--theory)" height="30" width="120" x="380" y="176"></rect><text fill="var(--surface)" x="440" y="196">P1 Page 2</text>
+<rect fill="var(--sunk)" height="30" stroke="var(--line)" width="120" x="380" y="206"></rect><text fill="var(--muted)" x="440" y="226">(free)</text>
+<rect fill="var(--theory)" height="30" width="120" x="380" y="236"></rect><text fill="var(--surface)" x="440" y="256">P1 Page 1</text>
+</g>
+<g class="mono" fill="var(--muted)" font-size="11">
+<text x="506" y="45">frame 0</text><text x="506" y="75">frame 1</text><text x="506" y="105">frame 2</text><text x="506" y="135">frame 3</text>
+<text x="506" y="165">frame 4</text><text x="506" y="195">frame 5</text><text x="506" y="225">frame 6</text><text x="506" y="255">frame 7</text>
+</g>
+<g fill="none" stroke-width="1.5">
+<path d="M120 39 C250 39 250 131 378 131" stroke="var(--theory)"></path><path d="M120 65 C250 65 250 251 378 251" stroke="var(--theory)"></path>
+<path d="M120 91 C250 91 250 191 378 191" stroke="var(--theory)"></path><path d="M120 117 C250 117 250 101 378 101" stroke="var(--theory)"></path>
+<path d="M120 215 C250 215 250 161 378 161" stroke="var(--example)"></path><path d="M120 267 C250 267 250 71 378 71" stroke="var(--example)"></path>
+</g>
 </svg>
 <figcaption>טבלת הדפים של <bdi dir="ltr">P1</bdi>: 3, 7, 5, 2. של <bdi dir="ltr">P2</bdi>: ✗, 4, ✗, 1</figcaption>
 </figure>
-
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Copy-on-Write</bdi> – מה שמאחורי <bdi dir="ltr">fork</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">Copy-on-Write</bdi> – מה שמאחורי <bdi dir="ltr">fork</bdi></span></div><div class="kbox-b">
 <p>אחרי <code>fork()</code> לילד יש עותק של כל מרחב הכתובות. בפועל לא מעתיקים כלום: הטבלה של הילד מצביעה <strong>לאותן מסגרות</strong> של ההורה, והדפים מסומנים לקריאה בלבד. רק כשאחד מהם <strong>כותב</strong> לדף, מעתיקים את הדף הזה בלבד למסגרת חדשה. זה ה-<bdi dir="ltr">copy-on-write</bdi> שהזכרנו בפרק התהליכים.</p>
 </div></div>
-
 <h3>טבלת הדפים</h3>
 <p>את המיפוי צריך לשמור איפשהו. <strong>טבלת הדפים</strong> (<bdi dir="ltr">page table</bdi>) רושמת לכל דף וירטואלי באיזו מסגרת פיזית הוא נמצא. יש טבלה <strong>לכל תהליך</strong>, והיא נשמרת בזיכרון.</p>
 <div class="tbl"><table>
@@ -559,10 +549,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>P3</td><td class="num">8</td><td class="num">✗</td><td class="num">9</td><td class="num">11</td></tr>
 </table></div>
 <p>לדוגמה: דף 2 של <bdi dir="ltr">P1</bdi> נמצא במסגרת 5, ודף 0 של <bdi dir="ltr">P3</bdi> נמצא במסגרת 8.</p>
+<div class="kbox theory"><div class="kbox-h"><span>קוד משותף והרשאות</span></div><div class="kbox-b"><ul><li><strong>מערכת ההפעלה לא משכפלת קוד.</strong> כמה תהליכים של אותה תוכנית ממופים לאותן מסגרות של הקוד.</li><li><strong>לכל אזור הרשאות משלו.</strong> בקוד מותר לקרוא ולהריץ אבל לא לכתוב. בשאר האזורים מותר לקרוא ולכתוב אבל לא להריץ.</li></ul></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 5 (13.11)</div><div class="box-body"><ul><li>כלל לכל הקורס: מערכת ההפעלה אף פעם לא משכפלת קוד. כמה תהליכים שמריצים את אותה תוכנית ממופים לאותן מסגרות של הקוד.</li><li>הרשאות לפי אזור: בקוד מותר לקרוא ולהריץ, אבל לא לכתוב. בשאר האזורים מותר לקרוא ולכתוב, אבל לא להריץ.</li></ul></div></div>
 <h2 id="vm-trans">תרגום כתובת</h2>
-<div class="box theory"><div class="box-title">השיטה – תמיד אותם ארבעה צעדים</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>השיטה – תמיד אותם ארבעה צעדים</span></div><div class="kbox-b">
 <ol>
 <li><strong>כמה ביטים בכתובת הווירטואלית?</strong> לוג בבסיס 2 של גודל מרחב הכתובות.</li>
 <li><strong>כמה ביטים ל-<bdi dir="ltr">offset</bdi>?</strong> לוג בבסיס 2 של גודל הדף. השאר הם ה-<bdi dir="ltr">VPN</bdi> (<bdi dir="ltr">virtual page number</bdi>).</li>
@@ -570,13 +560,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>מרכיבים:</strong> ה-<bdi dir="ltr">PFN</bdi> בביטים הגבוהים, וה-<bdi dir="ltr">offset</bdi> <strong>מועתק כמו שהוא</strong> לביטים הנמוכים.</li>
 </ol>
 </div></div>
-<div class="box formula"><div class="box-title">בנוסחאות</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>בנוסחאות</span></div><div class="kbox-b">
 <span class="fline">VPN = VA / page size</span>
 <span class="fline">offset = VA mod page size</span>
 <span class="fline">PA = PFN × page size + offset</span>
 </div></div>
-
-<div class="box example"><div class="box-title">דוגמה מלאה</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה מלאה</span></div><div class="kbox-b">
 <p>מרחב כתובות <bdi dir="ltr">64KB</bdi>, דף <bdi dir="ltr">16KB</bdi>, <bdi dir="ltr">RAM</bdi> של <bdi dir="ltr">128KB</bdi>, טבלת הדפים של <bdi dir="ltr">P1</bdi> היא 3, 7, 5, 2. <bdi dir="ltr">P1</bdi> ניגש לכתובת <bdi dir="ltr">33K</bdi>.</p>
 <div class="tbl"><table>
 <tr><th>שלב</th><th>חישוב</th><th>תוצאה</th></tr>
@@ -592,18 +581,17 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p>בביטים: <bdi dir="ltr">PFN</bdi> של 3 ביטים (101) ואחריו אותו <bdi dir="ltr">offset</bdi> בדיוק.</p>
 <span class="fline">101|00010000000000</span>
 </div></div>
-<p>במחשבון אפשר להריץ את כל הדוגמאות מהשקפים, או להכניס נתונים משלכם. הוא בודק גם מקרים שגויים: כתובת מחוץ לטווח, טבלה באורך לא נכון, או דף לא ממופה.</p>
+<p>במחשבון אפשר לבחור דוגמה או להכניס נתונים משלכם. הוא מזהה גם מקרים שגויים, כמו כתובת מחוץ לטווח או דף לא ממופה.</p>
 <div class="vmw" data-vm="translator"></div>
-<div class="box warn"><div class="box-title">שימו לב בשקף 29</div><div class="box-body">
-<p>ה-<bdi dir="ltr">RAM</bdi> הוא <bdi dir="ltr">192KB</bdi>, שזה לא חזקה של 2: יש 24 מסגרות. כדי לכתוב מספר עד 23 צריך 5 ביטים, ולכן הכתובת הפיזית היא בת 18 ביטים.</p>
+<div class="kbox warn"><div class="kbox-h"><span><bdi dir="ltr">RAM</bdi> שהוא לא חזקה של 2</span></div><div class="kbox-b">
+<p>דוגמה: <bdi dir="ltr">RAM</bdi> של <span class="ltr" style="white-space:nowrap">192KB</span> ודף של <span class="ltr" style="white-space:nowrap">8KB</span>. יש 24 מסגרות. כדי לכתוב מספר עד 23 צריך 5 ביטים, וההיסט הוא 13 ביטים. לכן בכתובת הפיזית יש 18 ביטים.</p>
 <span class="fline">⌈log₂ 24⌉ = 5</span>
 <span class="fline">5 + 13 = 18</span>
 </div></div>
+<div class="kbox theory"><div class="kbox-h"><span>„המחשב תומך עד X GB”</span></div><div class="kbox-b"><p>מספר הביטים בכתובת הפיזית נקבע לפי <strong>הזיכרון המקסימלי שהמחשב תומך בו</strong>, ולא לפי מה שמותקן בו. אם מותקן פחות, חלק ממספרי המסגרת פשוט לא חוקיים.</p><p>דוגמה: המחשב תומך עד <bdi dir="ltr">16GB</bdi>, מותקנים <bdi dir="ltr">8GB</bdi>, ודף של <bdi dir="ltr">4KB</bdi>.</p><span class="fline">PA bits = log2(16GB) = 34</span><span class="fline">PFN bits = 34 − 12 = 22</span><span class="fline">valid PFNs = 8GB / 16GB = 1/2</span><p>גם הדוגמה של <span class="ltr" style="white-space:nowrap">192KB</span> היא מקרה כזה: אפשר לכתוב 32 מספרי מסגרת, ורק 24 מהם קיימים. הזיכרון הפיזי הוא הגודל היחיד שלא חייב להיות חזקה של 2.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>למה כל הגדלים הם חזקות של 2?</span></div><div class="kbox-b"><p>ה-<bdi dir="ltr">MMU</bdi> לא מחלק ולא כופל. הוא רק מפצל את הכתובת לביטים. זה דומה לחלוקה ב-100 במספר עשרוני: פשוט מורידים את שתי הספרות האחרונות.</p><p>במבחן צריך לדעת להמיר בין עשרוני לבינארי. על גישה לכתובת לא חוקית מספיק לכתוב "שגיאת זיכרון".</p></div></div>
 
-<div class="box theory"><div class="box-title">„המחשב תומך עד X GB”</div><div class="box-body"><p>מספר הביטים בכתובת הפיזית נקבע לפי <strong>הזיכרון המקסימלי שהמחשב תומך בו</strong>, לא לפי מה שמותקן בו. אם מותקן פחות, חלק ממספרי המסגרת פשוט לא חוקיים. לפי המתרגל, זה ההבדל היחיד בין הצד הפיזי לצד הווירטואלי.</p><p>דוגמה: המחשב תומך עד <bdi dir="ltr">16GB</bdi>, מותקנים <bdi dir="ltr">8GB</bdi>, ודף של <bdi dir="ltr">4KB</bdi>.</p><span class="fline">PA bits = log2(16GB) = 34</span><span class="fline">PFN bits = 34 − 12 = 22</span><span class="fline">valid PFNs = 8GB / 16GB = 1/2</span><p>גם הדוגמה של <bdi dir="ltr">192KB</bdi> בשקף 29 היא מקרה כזה: 32 מספרי מסגרת אפשריים, ורק 24 מהם קיימים, כלומר 8 לא חוקיים. זיכרון פיזי הוא הגודל היחיד שלא חייב להיות חזקה של 2 („נכון אך ורק לזיכרון פיזי”).</p></div></div>
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 6 (17.11)</div><div class="box-body"><ul><li><strong>ה-<bdi dir="ltr">MMU</bdi> לא מחלק ולא כופל.</strong> הוא רק מפצל את הכתובת לביטים. זה הנימוק לכך שכל הגדלים הם חזקות של 2. האנלוגיה שלו: בבסיס עשרוני, לחלק ב-100 זה פשוט להוריד את שתי הספרות האחרונות.</li><li><strong>צריך לדעת להמיר מעשרוני לבינארי ובחזרה</strong>, ברמה בסיסית. המרצה אמר את זה במפורש.</li><li>במבחן לא יבקשו רק תרגום מכני: „המטרה היא להבין למה זה ככה”.</li><li>גישה לכתובת לא חוקית: במבחן מספיק לכתוב „שגיאת זיכרון”, בלי <bdi dir="ltr">segmentation fault</bdi>.</li></ul></div></div>
-
-<div class="box exercise"><div class="box-title">תרגול · השלימו את הטבלה</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגול · השלימו את הטבלה</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>גודל דף</th><th class="num">ביטים בכתובת</th><th class="num">offset</th><th class="num">VPN</th><th class="num">מספר דפים</th></tr>
 <tr><td class="num">16 bytes</td><td class="num">10</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
@@ -612,7 +600,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="num">512 bytes</td><td class="num">14</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
 <tr><td class="num">4KB</td><td class="num">32</td><td class="num">?</td><td class="num">?</td><td class="num">?</td></tr>
 </table></div>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><bdi dir="ltr">offset</bdi> = לוג של גודל הדף. <bdi dir="ltr">VPN</bdi> = מה שנשאר. מספר הדפים = 2 בחזקת ה-<bdi dir="ltr">VPN</bdi>.</p>
 <div class="tbl"><table>
 <tr><th>גודל דף</th><th class="num">ביטים בכתובת</th><th class="num">offset</th><th class="num">VPN</th><th class="num">מספר דפים</th></tr>
@@ -622,8 +610,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="num">512 bytes</td><td class="num">14</td><td class="num">9</td><td class="num">5</td><td class="num">32</td></tr>
 <tr><td class="num">4KB</td><td class="num">32</td><td class="num">12</td><td class="num">20</td><td class="num">1M</td></tr>
 </table></div>
-</details></div></div>
-
+</div></details></div></div>
 <h3>מה יש ב-<bdi dir="ltr">PTE</bdi></h3>
 <p>כל שורה בטבלה היא <bdi dir="ltr">PTE</bdi> (<bdi dir="ltr">page table entry</bdi>). בטבלה <strong>לינארית</strong> – הצורה הפשוטה – ה-<bdi dir="ltr">VPN</bdi> הוא פשוט האינדקס בטבלה. מעבר ל-<bdi dir="ltr">PFN</bdi>, ב-<bdi dir="ltr">PTE</bdi> יש ביטים:</p>
 <div class="tbl"><table>
@@ -634,12 +621,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>Dirty (D)</strong></td><td>האם הדף שונה מאז שנטען</td></tr>
 <tr><td><strong>Reference (A)</strong></td><td>האם ניגשו לדף לאחרונה</td></tr>
 </table></div>
+<div class="kbox warn"><div class="kbox-h"><span>טעויות נפוצות על טבלת הדפים</span></div><div class="kbox-b"><ul><li><strong>טבלת הדפים לא מכילה דפים.</strong> למרות השם, יש בה רק מיפוי: לכל דף, מספר מסגרת וביטים. התוכן עצמו נמצא במסגרות.</li><li><strong>ב-<bdi dir="ltr">PTE</bdi> יש מספר מסגרת (<bdi dir="ltr">PFN</bdi>), לא כתובת פיזית מלאה.</strong> ההיסט לא נשמר בטבלה בכלל: הוא תמיד מגיע מהכתובת הווירטואלית, ועובר בתרגום בלי שינוי. משתנה רק הבלוק, כלומר מספר הדף שהופך למספר מסגרת.</li><li><strong>דף ומסגרת תמיד באותו גודל.</strong> הדף הוא רק יחידה לוגית, והתוכן נמצא במסגרת.</li><li><strong>"הטבלה תופסת דף אחד"</strong> פירושו שגודל הטבלה שווה לגודל דף. זה לא אומר שיש בה רשומה אחת. הניסוח הזה חוזר הרבה בשאלות.</li><li><strong>ביטים מול בתים:</strong> גודל ה-PTE נתון בדרך כלל בבתים, ומספר הביטים בכתובת בביטים. כדאי לכתוב את היחידה ליד כל מספר.</li></ul></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>עוד על ה-<bdi dir="ltr">PTE</bdi></span></div><div class="kbox-b"><ul><li><strong>ריפוד:</strong> הגודל מעוגל לחזקה של 2, כי כך המעבד קורא מהר יותר. למשל, 12 ביטים למסגרת ו-12 ביטים לסטטוס הם 24, ומוסיפים 8 ביטים ריקים עד 32.</li><li><strong>המקום:</strong> טבלת הדפים נמצאת בזיכרון של הקרנל, וב-<bdi dir="ltr">PCB</bdi> שמורה הכתובת שלה.</li><li><strong>הרשאות:</strong> יש גם הרשאת הרצה, ולכן צריך לפחות 2 ביטים. ה-<bdi dir="ltr">MMU</bdi> בודק גם שסוג הגישה מותר, ולא רק שיש מיפוי.</li></ul></div></div>
 
-<div class="box warn"><div class="box-title">טעויות נפוצות על טבלת הדפים</div><div class="box-body"><ul><li><strong>טבלת הדפים לא מכילה דפים.</strong> למרות השם, יש בה רק מיפוי: לכל דף, מספר מסגרת וביטים. התוכן עצמו נמצא במסגרות.</li><li><strong>ב-<bdi dir="ltr">PTE</bdi> יש מספר מסגרת (<bdi dir="ltr">PFN</bdi>), לא כתובת פיזית מלאה.</strong> ההיסט לא נשמר בטבלה בכלל: הוא תמיד מגיע מהכתובת הווירטואלית, ועובר בתרגום בלי שינוי. משתנה רק הבלוק, כלומר מספר הדף שהופך למספר מסגרת.</li><li><strong>דף ומסגרת תמיד באותו גודל</strong> („תמיד תמיד תמיד זהים”). הדף הוא יחידה לוגית בלבד: „הזיכרון הווירטואלי לא קיים”.</li><li><strong>„הטבלה תופסת דף אחד”</strong> פירושו שגודל הטבלה שווה לגודל דף, לא שיש בה רשומה אחת. המתרגל: „תתרגלו”, כי הניסוח הזה חוזר הרבה.</li><li><strong>ביטים מול בתים:</strong> גודל ה-PTE נתון בדרך כלל בבתים, ומספר הביטים בכתובת בביטים. כדאי לכתוב את היחידה ליד כל מספר.</li></ul></div></div>
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 6 (17.11)</div><div class="box-body"><ul><li><strong>למה יש ריפוד ב-<bdi dir="ltr">PTE</bdi>:</strong> יישור לזיכרון. המעבד קורא מהר יותר נתונים שמתחילים בגבול של חזקה של 2. בדוגמה של המרצה: 12 ביטים למסגרת ו-12 ביטים לסטטוס הם 24, ולכן מוסיפים 8 ביטים מבוזבזים עד 32.</li><li><strong>טבלת הדפים נמצאת בזיכרון של הקרנל</strong>, ובנתוני התהליך (<bdi dir="ltr">PCB</bdi>) שמור איפה נמצא ה-<bdi dir="ltr">page directory</bdi> שלו.</li><li>בהרשאות יש גם הרצה, ולכן לפחות 2 ביטים. ה-MMU בודק לא רק שיש מיפוי, אלא גם שמותר לבצע את סוג הגישה שהתבקש.</li></ul></div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>גודל מסגרת שווה לגודל דף, ולכן ה-<bdi dir="ltr">offset</bdi> זהה בכתובת הווירטואלית ובפיזית.</li>
 <li>ארבעה צעדים: ביטים בכתובת (לוג של גודל המרחב), ביטים ל-<bdi dir="ltr">offset</bdi> (לוג של גודל הדף), השאר <bdi dir="ltr">VPN</bdi>, ומחליפים <bdi dir="ltr">VPN</bdi> ב-<bdi dir="ltr">PFN</bdi> מהטבלה.</li>
 <li>ה-<bdi dir="ltr">MMU</bdi> לא מחלק ולא כופל, רק מפצל ביטים. לכן כל הגדלים הם חזקות של 2.</li>
@@ -647,13 +632,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>טבלת הדפים לא מכילה דפים, רק מיפוי. ה-<bdi dir="ltr">PTE</bdi> מרופד לחזקה של 2 בבתים.</li>
 <li>מערכת ההפעלה לא משכפלת קוד: תהליכים של אותה תוכנית ממופים לאותן מסגרות קוד.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="vmem.html"><span class="dir">הנושא הקודם</span><span class="nm">7.1 · למה זיכרון וירטואלי, ו-segmentation</span></a>
 <a class="next" href="tlb.html"><span class="dir">הנושא הבא</span><span class="nm">7.3 · TLB וטבלה רב-שלבית</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -958,7 +941,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1254,7 +1237,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1302,7 +1285,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1330,7 +1313,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

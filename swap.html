@@ -487,81 +487,74 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 5 מתוך 6</div>
-  <h1><bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">page fault</bdi></h1>
-  <p class="hook">תהליכים מבקשים יותר זיכרון ממה שיש ב-<bdi dir="ltr">RAM</bdi>. הפתרון: חלק מהדפים יושבים בדיסק, ונטענים רק כשניגשים אליהם. בעמוד הזה: מה קורה בכל גישה לזיכרון, ואיך מטפלים ב-<bdi dir="ltr">page fault</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Swap space</bdi></dt><dd>מקום שמור בדיסק לדפים שהוצאו מהזיכרון.</dd>
-<dt><bdi dir="ltr">Demand paging</bdi></dt><dd>טוענים דף לזיכרון רק כשניגשים אליו בפעם הראשונה.</dd>
-<dt><bdi dir="ltr">Present bit</bdi></dt><dd>ביט ב-<bdi dir="ltr">PTE</bdi> שאומר אם הדף נמצא כרגע ב-<bdi dir="ltr">RAM</bdi> (1) או בדיסק (0).</dd>
-<dt><bdi dir="ltr">Page fault</bdi></dt><dd>גישה לדף ששייך לתהליך אבל לא נמצא ב-<bdi dir="ltr">RAM</bdi>. זו לא שגיאה: מערכת ההפעלה מביאה את הדף ומנסה שוב.</dd>
-<dt><bdi dir="ltr">Swap daemon</bdi></dt><dd>תהליך רקע שמפנה דפים כשמספר המסגרות הפנויות יורד מתחת לסף.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 7 · בוחן 1</summary><div class="box summary"><div class="box-title">גבול בוחן 1</div><div class="box-body"><p>לפי המרצה (סוף הרצאה 7), בוחן 1 כולל את הפרק <strong>עד כאן:</strong> <bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">page fault</bdi> כולל. מדיניות ההחלפה שבהמשך (<bdi dir="ltr">OPT, FIFO, LRU, Clock</bdi>) <strong>לא בבוחן 1</strong>, אבל היא חלק מהחומר למבחן. „סיימנו עם החישובים”: מכאן והלאה הפרק עוסק בעקרונות.</p></div></div></details>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 6 מתוך 7</div><p class="src">הרצאה 7 · נלמד ב-19.11</p></div>
+<h1><bdi dir="ltr">Swapping</bdi>, והטיפול ב-<bdi dir="ltr">page fault</bdi></h1>
+<p class="hook">מה קורה כשתהליך ניגש לדף שלא נמצא כרגע בזיכרון.</p>
+</div><p class="klead">כשאין מספיק מקום ב-<bdi dir="ltr">RAM</bdi>, מערכת ההפעלה מעבירה דפים לאזור בדיסק שנקרא <strong><bdi dir="ltr">swap space</bdi></strong>. הביט <strong><bdi dir="ltr">Present</bdi></strong> בטבלת הדפים אומר אם הדף בזיכרון. גישה לדף שנמצא בדיסק גורמת ל-<strong><bdi dir="ltr">page fault</bdi></strong>: מערכת ההפעלה מביאה אותו, והפקודה רצה שוב.</p>
+
+
 <h2 id="vm-swap"><bdi dir="ltr">Swapping</bdi> ו-<bdi dir="ltr">Page Fault</bdi></h2>
 <p>תהליך יכול לבקש עד <bdi dir="ltr">4GB</bdi>, ועשרה תהליכים <bdi dir="ltr">40GB</bdi> – ובפועל הרבה יותר. כדי לתמוך במרחבי כתובות גדולים מוסיפים <strong>רמה נוספת בהיררכיית הזיכרון</strong>, ובה נשמרים דפים שלא בשימוש כרגע – הדיסק.</p>
 <figure>
-<svg viewBox="0 0 520 200" width="520" role="img" aria-label="היררכיית זיכרון: רגיסטרים, מטמון, זיכרון ראשי, אחסון">
-  <g text-anchor="middle" font-size="14">
-    <polygon points="260,10 300,52 220,52" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="260" y="45" fill="var(--fg)" font-size="11">Registers</text>
-    <polygon points="220,56 300,56 340,98 180,98" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="260" y="82" fill="var(--fg)">Cache</text>
-    <polygon points="180,102 340,102 380,144 140,144" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="260" y="128" fill="var(--fg)">Main Memory (RAM)</text>
-    <polygon points="140,148 380,148 420,190 100,190" fill="var(--example-bg)" stroke="var(--example)"/><text x="260" y="174" fill="var(--fg)">Mass Storage (Swap)</text>
-  </g>
-  <g font-size="12" fill="var(--muted)">
-    <text x="440" y="40" direction="rtl">מהיר ויקר</text><text x="440" y="186" direction="rtl">גדול וזול</text>
-    <line x1="470" y1="50" x2="470" y2="170" stroke="var(--muted)" stroke-dasharray="3 3"/>
-  </g>
+<svg aria-label="היררכיית זיכרון: רגיסטרים, מטמון, זיכרון ראשי, אחסון" role="img" viewbox="0 0 520 200" width="520">
+<g font-size="14" text-anchor="middle">
+<polygon fill="var(--warn-bg)" points="260,10 300,52 220,52" stroke="var(--warn)"></polygon><text fill="var(--fg)" font-size="11" x="260" y="45">Registers</text>
+<polygon fill="var(--exercise-bg)" points="220,56 300,56 340,98 180,98" stroke="var(--exercise)"></polygon><text fill="var(--fg)" x="260" y="82">Cache</text>
+<polygon fill="var(--theory-bg)" points="180,102 340,102 380,144 140,144" stroke="var(--theory)"></polygon><text fill="var(--fg)" x="260" y="128">Main Memory (RAM)</text>
+<polygon fill="var(--example-bg)" points="140,148 380,148 420,190 100,190" stroke="var(--example)"></polygon><text fill="var(--fg)" x="260" y="174">Mass Storage (Swap)</text>
+</g>
+<g fill="var(--muted)" font-size="12">
+<text direction="rtl" x="440" y="40">מהיר ויקר</text><text direction="rtl" x="440" y="186">גדול וזול</text>
+<line stroke="var(--muted)" stroke-dasharray="3 3" x1="470" x2="470" y1="50" y2="170"></line>
+</g>
 </svg>
 </figure>
 <p><strong>Swap space</strong> הוא מקום שמור בדיסק לדפים. מוציאים אליו דפים מהזיכרון (<bdi dir="ltr">page out</bdi>) ומחזירים ממנו (<bdi dir="ltr">page in</bdi>). ביט ה-<strong>Present</strong> ב-<bdi dir="ltr">PTE</bdi> אומר אם הדף ב-<bdi dir="ltr">RAM</bdi> (1) או בדיסק (0).</p>
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Demand paging</bdi>: טוענים רק כשצריך</div><div class="box-body"><p>כשתהליך נוצר, מערכת ההפעלה <strong>לא</strong> טוענת את הקוד שלו לזיכרון. היא מסמנת את הדפים <bdi dir="ltr">Present = 0</bdi>, וכל דף נטען רק כשניגשים אליו בפעם הראשונה, ב-<bdi dir="ltr">page fault</bdi>. בלשון המרצה: מערכת ההפעלה „עושה מינימום עבודה ודוחה למתי שבאמת צריך”.</p><div class="tbl"><table><tr><th>סוג הדף</th><th>מאיפה מגיע</th><th>Dirty בהתחלה</th><th>פינוי</th></tr><tr><td>דף קוד</td><td>נטען מקובץ התוכנית בדיסק ב-<bdi dir="ltr">page fault</bdi></td><td class="num">0</td><td>בחינם: העותק בדיסק עדכני</td></tr><tr><td>דף חדש מ-<code>malloc</code></td><td>מוקצה בזיכרון, ואין לו שום עותק בדיסק</td><td class="num">1</td><td>חייבים לכתוב אותו קודם ל-<bdi dir="ltr">swap</bdi></td></tr></table></div><p><strong>אחרי <bdi dir="ltr">page in</bdi> העותק בדיסק לא נמחק.</strong> הוא נשאר שם. לכן דף שלא השתנה (<bdi dir="ltr">Dirty = 0</bdi>) אפשר לפנות בלי לכתוב אותו, וזה חוסך בערך חצי מהזמן, כי כתיבה לדיסק איטית אף יותר מקריאה. דף חדש שהוקצה הוא <bdi dir="ltr">dirty</bdi> אוטומטית, ולכן הוא יפונה אחרון.</p><p style="color:var(--muted)">בפועל: בווינדוס <bdi dir="ltr">swap</bdi> הוא הקובץ <bdi dir="ltr">pagefile</bdi> בכונן C, ובלינוקס זו מחיצה. הגודל יכול להשתנות. בקורס מניחים שהדיסק כמעט אינסופי.</p></div></div>
-
-<div class="box theory"><div class="box-title">מה קורה בכל גישה לזיכרון</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">Demand paging</bdi>: טוענים רק כשצריך</span></div><div class="kbox-b"><p>כשתהליך נוצר, מערכת ההפעלה <strong>לא</strong> טוענת את הקוד שלו לזיכרון. היא מסמנת את הדפים <code dir="ltr">Present = 0</code>, וכל דף נטען רק כשניגשים אליו בפעם הראשונה. כך עושים רק את העבודה שבאמת צריך.</p><div class="tbl"><table><tr><th>סוג הדף</th><th>מאיפה מגיע</th><th>Dirty בהתחלה</th><th>פינוי</th></tr><tr><td>דף קוד</td><td>נטען מקובץ התוכנית בדיסק ב-<bdi dir="ltr">page fault</bdi></td><td class="num">0</td><td>בחינם: העותק בדיסק עדכני</td></tr><tr><td>דף חדש מ-<code>malloc</code></td><td>מוקצה בזיכרון, ואין לו שום עותק בדיסק</td><td class="num">1</td><td>חייבים לכתוב אותו קודם ל-<bdi dir="ltr">swap</bdi></td></tr></table></div><p><strong>אחרי <bdi dir="ltr">page in</bdi> העותק בדיסק לא נמחק.</strong> הוא נשאר שם. לכן דף שלא השתנה (<bdi dir="ltr">Dirty = 0</bdi>) אפשר לפנות בלי לכתוב אותו, וזה חוסך בערך חצי מהזמן, כי כתיבה לדיסק איטית אף יותר מקריאה. דף חדש שהוקצה הוא <bdi dir="ltr">dirty</bdi> אוטומטית, ולכן הוא יפונה אחרון.</p><p style="color:var(--muted)">בפועל: בווינדוס <bdi dir="ltr">swap</bdi> הוא הקובץ <bdi dir="ltr">pagefile</bdi> בכונן C, ובלינוקס זו מחיצה. הגודל יכול להשתנות. בקורס מניחים שהדיסק כמעט אינסופי.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>מה קורה בכל גישה לזיכרון</span></div><div class="kbox-b">
 <ol>
 <li><strong>TLB hit</strong> ← מחשבים כתובת פיזית וקוראים מהזיכרון. סוף.</li>
 <li><strong>TLB miss</strong> ← מוצאים את ה-<bdi dir="ltr">PTE</bdi> בטבלת הדפים שבזיכרון:
   <ul>
-  <li><strong>Present = 1</strong> ← מכניסים את התרגום ל-<bdi dir="ltr">TLB</bdi> ומריצים שוב את הפקודה.</li>
-  <li><strong>Present = 0</strong> ← <strong>Page fault</strong>, ומופעל ה-<bdi dir="ltr">page-fault handler</bdi> של מערכת ההפעלה.</li>
-  </ul></li>
+<li><strong>Present = 1</strong> ← מכניסים את התרגום ל-<bdi dir="ltr">TLB</bdi> ומריצים שוב את הפקודה.</li>
+<li><strong>Present = 0</strong> ← <strong>Page fault</strong>, ומופעל ה-<bdi dir="ltr">page-fault handler</bdi> של מערכת ההפעלה.</li>
+</ul></li>
 </ol>
 </div></div>
-<div class="box theory"><div class="box-title">כש-<bdi dir="ltr">V = 0</bdi>, כל שאר השורה לא רלוונטי</div><div class="box-body"><p>ברגע שביט ה-<bdi dir="ltr">valid</bdi> הוא 0, הדף לא שייך לתהליך, ושום ביט אחר בשורה (<bdi dir="ltr">P, A, D</bdi>, מספר המסגרת) לא אומר כלום. גם אם כתוב שם <bdi dir="ltr">P = 1</bdi>, הדף <strong>לא</strong> בזיכרון. לכן גם אלגוריתם השעון עובר רק על שורות עם <bdi dir="ltr">V = 1</bdi> ו-<bdi dir="ltr">P = 1</bdi>.</p><p>ומאותה סיבה: <strong>ב-<bdi dir="ltr">TLB</bdi> יש רק דפים שנמצאים ב-<bdi dir="ltr">RAM</bdi>.</strong> תרגום נכנס ל-<bdi dir="ltr">TLB</bdi> רק אחרי שהדף נטען למסגרת, וכשדף מפונה לדיסק, התרגום שלו נמחק מה-<bdi dir="ltr">TLB</bdi>.</p></div></div>
-<div class="box warn"><div class="box-title"><bdi dir="ltr">Page fault</bdi> הוא לא שגיאה</div><div class="box-body"><ul><li><strong><bdi dir="ltr">Invalid</bdi></strong> (✗): גישה לכתובת שלא שייכת לתהליך. זו שגיאת זיכרון, והתהליך נהרג.</li><li><strong><bdi dir="ltr">Valid</bdi> אבל <bdi dir="ltr">Present = 0</bdi>:</strong> הדף שייך לתהליך, רק נמצא כרגע בדיסק. זה <bdi dir="ltr">page fault</bdi>, ו„התהליך לא עושה שום דבר לא חוקי”.</li><li>ב-<bdi dir="ltr">TLB</bdi> יש תרגומים <strong>רק לדפים שנמצאים ב-<bdi dir="ltr">RAM</bdi></strong>. מערכת ההפעלה דואגת שלא יישאר בו תרגום לדף שעבר לדיסק. לכן <bdi dir="ltr">TLB hit</bdi> אומר שהדף בזיכרון.</li></ul></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>כש-<bdi dir="ltr">V = 0</bdi>, כל שאר השורה לא רלוונטי</span></div><div class="kbox-b"><p>ברגע שביט ה-<bdi dir="ltr">valid</bdi> הוא 0, הדף לא שייך לתהליך, ושום ביט אחר בשורה (<bdi dir="ltr">P, A, D</bdi>, מספר המסגרת) לא אומר כלום. גם אם כתוב שם <bdi dir="ltr">P = 1</bdi>, הדף <strong>לא</strong> בזיכרון. לכן גם אלגוריתם השעון עובר רק על שורות עם <bdi dir="ltr">V = 1</bdi> ו-<bdi dir="ltr">P = 1</bdi>.</p><p>ומאותה סיבה: <strong>ב-<bdi dir="ltr">TLB</bdi> יש רק דפים שנמצאים ב-<bdi dir="ltr">RAM</bdi>.</strong> תרגום נכנס ל-<bdi dir="ltr">TLB</bdi> רק אחרי שהדף נטען למסגרת, וכשדף מפונה לדיסק, התרגום שלו נמחק מה-<bdi dir="ltr">TLB</bdi>.</p></div></div>
+<div class="kbox warn"><div class="kbox-h"><span><bdi dir="ltr">Page fault</bdi> הוא לא שגיאה</span></div><div class="kbox-b"><ul><li><strong><bdi dir="ltr">Invalid</bdi></strong> (✗): גישה לכתובת שלא שייכת לתהליך. זו שגיאת זיכרון, והתהליך נהרג.</li><li><strong><bdi dir="ltr">Valid</bdi> אבל <code dir="ltr">Present = 0</code>:</strong> הדף שייך לתהליך, ורק נמצא כרגע בדיסק. זה <bdi dir="ltr">page fault</bdi>, והתהליך לא עשה שום דבר אסור.</li><li>ב-<bdi dir="ltr">TLB</bdi> יש תרגומים <strong>רק לדפים שנמצאים ב-<bdi dir="ltr">RAM</bdi></strong>. מערכת ההפעלה דואגת שלא יישאר בו תרגום לדף שעבר לדיסק. לכן <bdi dir="ltr">TLB hit</bdi> אומר שהדף בזיכרון.</li></ul></div></div>
 <figure>
-<svg viewBox="0 0 600 270" width="600" role="img" aria-label="זרימת page fault">
-  <defs><marker id="pfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker><marker id="pfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
-  <g font-size="13" text-anchor="middle">
-    <rect x="20" y="14" width="120" height="40" rx="6" fill="var(--theory)"/><text x="80" y="39" fill="var(--surface)">Process P1</text>
-    <rect x="20" y="104" width="120" height="40" rx="6" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="80" y="129" fill="var(--fg)">MMU</text>
-    <rect x="20" y="204" width="120" height="44" rx="6" fill="var(--example-bg)" stroke="var(--example)"/><text x="80" y="231" fill="var(--fg)">TLB</text>
-    <rect x="250" y="104" width="120" height="40" rx="6" fill="var(--formula-bg)" stroke="var(--formula)"/><text x="310" y="129" fill="var(--fg)">OS</text>
-    <rect x="250" y="204" width="120" height="44" rx="6" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="225" fill="var(--fg)">P1</text><text x="310" y="241" fill="var(--fg)" font-size="11">Page Table</text>
-    <rect x="460" y="40" width="120" height="40" rx="6" fill="var(--sunk)" stroke="var(--line)"/><text x="520" y="65" fill="var(--fg)">RAM</text>
-    <rect x="460" y="190" width="120" height="44" rx="6" fill="var(--warn-bg)" stroke="var(--warn)"/><text x="520" y="217" fill="var(--fg)">Disk (Swap)</text>
-  </g>
-  <g stroke-width="1.6" fill="none">
-    <path d="M80 54 V102" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M60 144 V202" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M140 124 C190 124 200 210 248 220" stroke="var(--muted)" marker-end="url(#pfb)"/>
-    <path d="M140 116 H248" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M370 112 C420 100 430 210 458 212" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M370 116 C410 90 430 70 458 62" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M310 144 V202" stroke="var(--warn)" marker-end="url(#pfa)"/>
-    <path d="M260 104 C220 60 170 40 142 36" stroke="var(--warn)" marker-end="url(#pfa)"/>
-  </g>
-  <g font-size="12" text-anchor="middle" font-weight="700" fill="var(--surface)">
-    <circle cx="96" cy="78" r="10" fill="var(--ink)"/><text x="96" y="82">1</text>
-    <circle cx="44" cy="174" r="10" fill="var(--ink)"/><text x="44" y="178">2</text>
-    <circle cx="200" cy="176" r="10" fill="var(--ink)"/><text x="200" y="180">3</text>
-    <circle cx="194" cy="104" r="10" fill="var(--warn)"/><text x="194" y="108">4</text>
-    <circle cx="420" cy="78" r="10" fill="var(--warn)"/><text x="420" y="82">5</text>
-    <circle cx="436" cy="160" r="10" fill="var(--warn)"/><text x="436" y="164">6</text>
-    <circle cx="326" cy="174" r="10" fill="var(--warn)"/><text x="326" y="178">7</text>
-    <circle cx="200" cy="44" r="10" fill="var(--warn)"/><text x="200" y="48">8</text>
-  </g>
+<svg aria-label="זרימת page fault" role="img" viewbox="0 0 600 270" width="600">
+<defs><marker id="pfa" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"></path></marker><marker id="pfb" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"></path></marker></defs>
+<g font-size="13" text-anchor="middle">
+<rect fill="var(--theory)" height="40" rx="6" width="120" x="20" y="14"></rect><text fill="var(--surface)" x="80" y="39">Process P1</text>
+<rect fill="var(--theory-bg)" height="40" rx="6" stroke="var(--theory)" width="120" x="20" y="104"></rect><text fill="var(--fg)" x="80" y="129">MMU</text>
+<rect fill="var(--example-bg)" height="44" rx="6" stroke="var(--example)" width="120" x="20" y="204"></rect><text fill="var(--fg)" x="80" y="231">TLB</text>
+<rect fill="var(--formula-bg)" height="40" rx="6" stroke="var(--formula)" width="120" x="250" y="104"></rect><text fill="var(--fg)" x="310" y="129">OS</text>
+<rect fill="var(--exercise-bg)" height="44" rx="6" stroke="var(--exercise)" width="120" x="250" y="204"></rect><text fill="var(--fg)" x="310" y="225">P1</text><text fill="var(--fg)" font-size="11" x="310" y="241">Page Table</text>
+<rect fill="var(--sunk)" height="40" rx="6" stroke="var(--line)" width="120" x="460" y="40"></rect><text fill="var(--fg)" x="520" y="65">RAM</text>
+<rect fill="var(--warn-bg)" height="44" rx="6" stroke="var(--warn)" width="120" x="460" y="190"></rect><text fill="var(--fg)" x="520" y="217">Disk (Swap)</text>
+</g>
+<g fill="none" stroke-width="1.6">
+<path d="M80 54 V102" marker-end="url(#pfb)" stroke="var(--muted)"></path>
+<path d="M60 144 V202" marker-end="url(#pfb)" stroke="var(--muted)"></path>
+<path d="M140 124 C190 124 200 210 248 220" marker-end="url(#pfb)" stroke="var(--muted)"></path>
+<path d="M140 116 H248" marker-end="url(#pfa)" stroke="var(--warn)"></path>
+<path d="M370 112 C420 100 430 210 458 212" marker-end="url(#pfa)" stroke="var(--warn)"></path>
+<path d="M370 116 C410 90 430 70 458 62" marker-end="url(#pfa)" stroke="var(--warn)"></path>
+<path d="M310 144 V202" marker-end="url(#pfa)" stroke="var(--warn)"></path>
+<path d="M260 104 C220 60 170 40 142 36" marker-end="url(#pfa)" stroke="var(--warn)"></path>
+</g>
+<g fill="var(--surface)" font-size="12" font-weight="700" text-anchor="middle">
+<circle cx="96" cy="78" fill="var(--ink)" r="10"></circle><text x="96" y="82">1</text>
+<circle cx="44" cy="174" fill="var(--ink)" r="10"></circle><text x="44" y="178">2</text>
+<circle cx="200" cy="176" fill="var(--ink)" r="10"></circle><text x="200" y="180">3</text>
+<circle cx="194" cy="104" fill="var(--warn)" r="10"></circle><text x="194" y="108">4</text>
+<circle cx="420" cy="78" fill="var(--warn)" r="10"></circle><text x="420" y="82">5</text>
+<circle cx="436" cy="160" fill="var(--warn)" r="10"></circle><text x="436" y="164">6</text>
+<circle cx="326" cy="174" fill="var(--warn)" r="10"></circle><text x="326" y="178">7</text>
+<circle cx="200" cy="44" fill="var(--warn)" r="10"></circle><text x="200" y="48">8</text>
+</g>
 </svg>
 <figcaption>החצים האדומים הם הטיפול ב-<bdi dir="ltr">page fault</bdi></figcaption>
 </figure>
@@ -573,31 +566,25 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="num">4</td><td><bdi dir="ltr">Page fault</bdi> ← <bdi dir="ltr">trap</bdi> למערכת ההפעלה.</td></tr>
 <tr><td class="num">5</td><td>אם הזיכרון מלא – מערכת ההפעלה מפנה דף (<bdi dir="ltr">evict</bdi>), לפי מדיניות ההחלפה. הפינוי כולל שלושה דברים: כתיבה של הדף לדיסק, אם הוא <bdi dir="ltr">dirty</bdi>; עדכון ה-<bdi dir="ltr">PTE</bdi> של הדף שפונה (<bdi dir="ltr">Present</bdi> מ-1 ל-0), גם אם הוא שייך לתהליך אחר; ומחיקת התרגום שלו מה-<bdi dir="ltr">TLB</bdi>, אם הוא שם.</td></tr>
 <tr><td class="num">6</td><td>מערכת ההפעלה מביאה את הדף מה-<bdi dir="ltr">swap</bdi> למסגרת פנויה. בזמן הקריאה מהדיסק התהליך <strong>חסום</strong>, ותהליך אחר רץ.</td></tr>
-<tr><td class="num">7</td><td>מערכת ההפעלה מעדכנת את טבלת הדפים: <bdi dir="ltr">PFN</bdi> חדש, <bdi dir="ltr">Present = 1</bdi>. לפי המרצה היא מעדכנת <strong>גם את ה-<bdi dir="ltr">TLB</bdi></strong>.</td></tr>
-<tr><td class="num">8</td><td>התהליך מריץ שוב את הפקודה (<bdi dir="ltr">Retry</bdi>). ה-<bdi dir="ltr">PC</bdi> לא קודם, ולכן המעבד פשוט מבצע אותה פקודה שוב. לפי המרצה תהיה עכשיו <bdi dir="ltr">TLB hit</bdi>, כי ה-<bdi dir="ltr">TLB</bdi> כבר עודכן בשלב 7.</td></tr>
+<tr><td class="num">7</td><td>מערכת ההפעלה מעדכנת את טבלת הדפים (מספר מסגרת חדש, <code dir="ltr">Present = 1</code>) וגם את ה-<bdi dir="ltr">TLB</bdi>.</td></tr>
+<tr><td class="num">8</td><td>התהליך מריץ שוב את הפקודה (<bdi dir="ltr">Retry</bdi>). מונה הפקודות לא התקדם, ולכן זו אותה פקודה. הפעם יש פגיעה ב-<bdi dir="ltr">TLB</bdi>, כי הוא כבר עודכן.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">סתירה בין המרצה לספר: מה קורה אחרי ה-<bdi dir="ltr">retry</bdi></div><div class="box-body"><p><strong>המרצה (הרצאה 7, 19.11):</strong> בסוף הטיפול ב-<bdi dir="ltr">page fault</bdi> מעדכנים „גם ב-<bdi dir="ltr">TLB</bdi> וגם בטבלת הדפים”, ולכן ב-<bdi dir="ltr">retry</bdi> תהיה פגיעה ב-<bdi dir="ltr">TLB</bdi> בוודאות.</p><p><strong>הספר (OSTEP) והגרסה הקודמת של האתר:</strong> מערכת ההפעלה מעדכנת רק את טבלת הדפים. ה-<bdi dir="ltr">retry</bdi> נותן <bdi dir="ltr">TLB miss</bdi>, החומרה טוענת את התרגום ל-<bdi dir="ltr">TLB</bdi>, ורק ההרצה שאחריה היא <bdi dir="ltr">hit</bdi>.</p><p>זו שאלה שיכולה להופיע כאמריקאית. בבוחן ובמבחן של הקורס כדאי לענות לפי המרצה.</p></div></div>
-<div class="box theory"><div class="box-title">מתי באמת מפנים: <bdi dir="ltr">Swap daemon</bdi></div><div class="box-body">
-<p>מערכת ההפעלה לא מחכה שהזיכרון יתמלא. תהליך רקע – <bdi dir="ltr">swap daemon</bdi> (או <bdi dir="ltr">page daemon</bdi>) – מתעורר כשיש פחות מ-<strong>LW</strong> (<bdi dir="ltr">low watermark</bdi>) דפים פנויים, ומפנה דפים עד שיש <strong>HW</strong> (<bdi dir="ltr">high watermark</bdi>) דפים פנויים.</p><p>בדוגמה של המרצה <bdi dir="ltr">LW = 50</bdi> ו-<bdi dir="ltr">HW = 100</bdi>. אם נשארו 49 מסגרות פנויות, ה-<bdi dir="ltr">daemon</bdi> מתחיל לעבוד ומפנה 51 דפים. הפער בין שני הסימנים מונע „פינג-פונג”: אחרי שהוא מסיים, לוקח זמן עד שהזיכרון שוב יורד מתחת ל-<bdi dir="ltr">LW</bdi>, ולכן הוא לא רץ כל הזמן. הוא רץ ברקע, בעיקר כשהמחשב פנוי.</p><span class="fline">pages evicted = 100 − 49 = 51</span>
+<div class="kbox warn"><div class="kbox-h"><span>מה קורה בניסיון השני?</span></div><div class="kbox-b"><p>בקורס מניחים שמערכת ההפעלה מעדכנת בסוף הטיפול גם את טבלת הדפים וגם את ה-<bdi dir="ltr">TLB</bdi>. לכן בניסיון השני יש <strong>פגיעה</strong> ב-<bdi dir="ltr">TLB</bdi>.</p><p>בספר הלימוד מתואר מימוש אחר: מעדכנים רק את הטבלה, ואז הניסיון השני מתחיל בהחטאה. במבחן עונים לפי ההנחה של הקורס.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>מתי באמת מפנים: <bdi dir="ltr">Swap daemon</bdi></span></div><div class="kbox-b">
+<p>מערכת ההפעלה לא מחכה שהזיכרון יתמלא. תהליך רקע – <bdi dir="ltr">swap daemon</bdi> (או <bdi dir="ltr">page daemon</bdi>) – מתעורר כשיש פחות מ-<strong>LW</strong> (<bdi dir="ltr">low watermark</bdi>) דפים פנויים, ומפנה דפים עד שיש <strong>HW</strong> (<bdi dir="ltr">high watermark</bdi>) דפים פנויים.</p><p>לדוגמה, <code dir="ltr">LW = 50</code> ו-<code dir="ltr">HW = 100</code>. אם נשארו 49 מסגרות פנויות, ה-<bdi dir="ltr">daemon</bdi> מתחיל לעבוד ומפנה 51 דפים. הפער בין שני הסימנים מונע ממנו להתעורר שוב ושוב.</p><span class="fline">pages evicted = 100 − 49 = 51</span>
 </div></div>
-
-
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">TLB hit</bdi>: מחשבים כתובת פיזית. <bdi dir="ltr">TLB miss</bdi>: קוראים את ה-<bdi dir="ltr">PTE</bdi>. אם ביט ה-<bdi dir="ltr">present</bdi> דולק, מכניסים ל-<bdi dir="ltr">TLB</bdi> ומנסים שוב. אם הוא כבוי, זה <bdi dir="ltr">page fault</bdi>.</li>
 <li><bdi dir="ltr">Invalid</bdi> (הכתובת לא שייכת לתהליך) היא שגיאת זיכרון, והתהליך נהרג. <bdi dir="ltr">Valid</bdi> עם <bdi dir="ltr">present</bdi> כבוי הוא <bdi dir="ltr">page fault</bdi> רגיל.</li>
 <li>כשביט ה-<bdi dir="ltr">valid</bdi> כבוי, שאר הביטים בשורה לא אומרים כלום.</li>
 <li>בטיפול ב-<bdi dir="ltr">page fault</bdi> מערכת ההפעלה מוצאת מסגרת פנויה (או מפנה אחת), מביאה את הדף מהדיסק, מעדכנת את הטבלה ומנסה שוב.</li>
 <li>מערכת ההפעלה לא מחכה שהזיכרון יתמלא: ה-<bdi dir="ltr">swap daemon</bdi> מפנה דפים מראש.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="vmsize.html"><span class="dir">הנושא הקודם</span><span class="nm">7.4 · חישובי גדלים</span></a>
-<a class="next" href="replace.html"><span class="dir">הנושא הבא</span><span class="nm">7.6 · מדיניות החלפת דפים</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
+<a class="prev" href="vmsize-multi.html"><span class="dir">הנושא הקודם</span><span class="nm">7.5 · טבלה היררכית: רמות וגדלים</span></a>
+<a class="next" href="replace.html"><span class="dir">הנושא הבא</span><span class="nm">7.7 · מדיניות החלפת דפים</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -902,7 +889,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1198,7 +1185,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1246,7 +1233,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1274,7 +1261,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

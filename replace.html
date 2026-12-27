@@ -487,48 +487,39 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 6 מתוך 6</div>
-  <h1>מדיניות החלפת דפים</h1>
-  <p class="hook">כשהזיכרון מלא וצריך להביא דף, צריך לבחור איזה דף לפנות. בעמוד הזה: <bdi dir="ltr">OPT</bdi>, <bdi dir="ltr">FIFO</bdi>, <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">Random</bdi>, איך מחשבים שיעור פגיעה, ו-<bdi dir="ltr">Clock</bdi>, הקירוב המעשי ל-<bdi dir="ltr">LRU</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">OPT</bdi></dt><dd>מפנה את הדף שישמש הכי מאוחר בעתיד. אופטימלי, אבל אי אפשר לממש כי לא יודעים את העתיד.</dd>
-<dt><bdi dir="ltr">FIFO</bdi></dt><dd>מפנה את הדף שנכנס הכי מוקדם.</dd>
-<dt><bdi dir="ltr">LRU</bdi></dt><dd>מפנה את הדף שלא השתמשו בו הכי הרבה זמן.</dd>
-<dt>שיעור פגיעה</dt><dd>מספר הפגיעות חלקי מספר הגישות.</dd>
-<dt><bdi dir="ltr">Belady's anomaly</bdi></dt><dd>מצב שבו יותר מסגרות נותנות פחות פגיעות. קורה ב-<bdi dir="ltr">FIFO</bdi>, ולא ב-<bdi dir="ltr">LRU</bdi> או ב-<bdi dir="ltr">OPT</bdi>.</dd>
-<dt><bdi dir="ltr">Clock</bdi></dt><dd>קירוב ל-<bdi dir="ltr">LRU</bdi>: מחוג עובר על הדפים במעגל, ומפנה את הראשון שה-<bdi dir="ltr">use bit</bdi> שלו 0.</dd>
-</dl><p style="margin:12px 0 0">שיעור פגיעה:</p><span class="fline mathl">hit rate = hits / accesses</span></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 7</summary><p>מדיניות ההחלפה לא בבוחן 1, אבל כן במבחן. הגרפים של עומסים אמיתיים הם משקפים <bdi dir="ltr">67–69</bdi> ו-73, ומחושבים כאן מחדש בסימולציה.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 7 מתוך 7</div><p class="src">הרצאה 7 · נלמד ב-19.11</p></div>
+<h1>מדיניות החלפת דפים: איזה דף מפנים?</h1>
+<p class="hook">הזיכרון מלא וצריך להביא דף חדש. איזה דף מוציאים?</p>
+</div><p class="klead"><strong>מדיניות החלפה</strong> קובעת איזה דף לפנות, והמטרה היא כמה שיותר <strong>פגיעות</strong>: גישות לדף שכבר נמצא בזיכרון. <bdi dir="ltr">OPT</bdi> היא הטובה ביותר, אבל אי אפשר לממש אותה. <bdi dir="ltr">LRU</bdi> קרובה אליה אבל יקרה, ולכן בפועל משתמשים ב-<strong><bdi dir="ltr">Clock</bdi></strong>, קירוב פשוט שלה.</p>
+
+
 <h2 id="vm-repl">מדיניות החלפת דפים</h2>
 <p>כשהזיכרון מלא וצריך להביא דף, צריך לבחור <strong>איזה דף לפנות</strong>. ה-<bdi dir="ltr">RAM</bdi> משמש כאן כמטמון של הדיסק, והמטרה היא כמה שפחות <bdi dir="ltr">miss</bdi>. אלה אלגוריתמים כלליים של מטמון, שמתאימים גם ל-<bdi dir="ltr">TLB</bdi>.</p>
-<p style="color:var(--muted)">לא בבוחן 1. כן במבחן.</p>
+
 <div class="tbl"><table>
 <tr><th>מדיניות</th><th>מפנה את</th><th>הערות</th></tr>
-<tr><td><strong>OPT</strong> (Optimal)</td><td>הדף שהגישה הבאה אליו <strong>הכי רחוקה בעתיד</strong></td><td>הכי מעט <bdi dir="ltr">miss</bdi> שאפשר. אי אפשר לממש – לא יודעים את העתיד. המרצה: אם היינו יודעים מראש את כל הגישות לזיכרון, היינו פותרים את בעיית העצירה. אפשר לנחש, אבל הניתוח עולה יותר ממה שהוא חוסך. משמש רק כנקודת השוואה.</td></tr>
-<tr><td><strong>FIFO</strong></td><td>הדף שנכנס <strong>הכי מוקדם</strong></td><td>פשוט. לא מתחשב בכלל בשימוש. סובל מ-<bdi dir="ltr">Belady’s anomaly</bdi>. המרצה: FIFO הוא „קו תחתון”, ומדיניות שלא טובה ממנו לא שווה כלום.</td></tr>
+<tr><td><strong>OPT</strong> (Optimal)</td><td>הדף שהגישה הבאה אליו <strong>הכי רחוקה בעתיד</strong></td><td>הכי מעט החטאות שאפשר. אי אפשר לממש אותה, כי לא יודעים את העתיד. משמשת רק להשוואה.</td></tr>
+<tr><td><strong>FIFO</strong></td><td>הדף שנכנס <strong>הכי מוקדם</strong></td><td>פשוטה, אבל לא מתחשבת בכלל בשימוש, ולכן סובלת מ-<bdi dir="ltr">Belady’s anomaly</bdi>. מדיניות שלא טובה ממנה לא שווה את המאמץ.</td></tr>
 <tr><td><strong>LRU</strong></td><td>הדף שהשתמשו בו <strong>הכי מזמן</strong></td><td>מנצל לוקליות זמנית. יקר לממש במדויק: בחומרה צריך היסטוריה של כל הגישות (רשימה מקושרת), וזה לא מעשי.</td></tr>
 <tr><td><strong>Clock</strong></td><td>הדף הראשון עם <bdi dir="ltr">use bit = 0</bdi> שהמחוג מגיע אליו</td><td>קירוב זול ל-<bdi dir="ltr">LRU</bdi>.</td></tr>
 </table></div>
-
-<div class="box formula"><div class="box-title">שיעור פגיעה</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>שיעור פגיעה</span></div><div class="kbox-b">
 <span class="fline">hit rate = hits / accesses</span>
 <p><strong>בלי <bdi dir="ltr">cold-start</bdi>:</strong> לא סופרים את ה-<bdi dir="ltr">miss</bdi> הראשון של כל דף, כי אותו אף מדיניות לא יכולה למנוע. ההחטאה הראשונה של כל דף היא החטאה בטוחה, ומקובל לחשב את שיעור הפגיעה גם בלעדיה.</p>
 <span class="fline">hit rate (no cold start) = hits / (accesses − distinct pages)</span>
-<p>בשקפים 61–63: 11 גישות ל-4 דפים שונים, ולכן המכנה הוא 7.</p>
+<p>לדוגמה, 11 גישות ל-4 דפים שונים. בלי ההחטאות הראשונות המכנה הוא 7:</p>
 <span class="fline">OPT: 6 / 11 = <bdi dir="ltr">54.5%</bdi>,   6 / 7 = <bdi dir="ltr">85.7%</bdi></span>
 <span class="fline">FIFO: 4 / 11 = <bdi dir="ltr">36.4%</bdi>,   4 / 7 = <bdi dir="ltr">57.1%</bdi></span>
 <span class="fline">LRU: 6 / 11 = <bdi dir="ltr">54.5%</bdi>  (optimal here)</span>
 </div></div>
-<p>הסימולטור מייצר טבלה בדיוק כמו בשקפים – גישה, <bdi dir="ltr">Hit/Miss</bdi>, מה פונה ומה במטמון. כל הדוגמאות מהשקפים נמצאות בכפתורים, ואפשר להכניס רצף משלכם:</p>
+<p>הסימולטור מראה לכל גישה אם הייתה פגיעה, מה פונה ומה נשאר במטמון. בחרו דוגמה או הכניסו רצף משלכם:</p>
 <div class="vmw" data-vm="replace"></div>
-<div class="box warn"><div class="box-title">שתי הערות על השקפים</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>כשיש שוויון ב-<bdi dir="ltr">OPT</bdi></span></div><div class="kbox-b">
 <ul>
-<li><strong><bdi dir="ltr">OPT</bdi>, שקף 61, הגישה האחרונה ל-2:</strong> במטמון 0, 1, 3, ואף אחד מ-0 ו-3 לא ישמש שוב. השקף מפנה את 3, אבל לפנות את 0 נכון באותה מידה – שיעור הפגיעה לא משתנה. הסימולטור בוחר כמו השקף.</li>
-<li><strong>שקף 65 (<bdi dir="ltr">FIFO</bdi> עם 3 מסגרות):</strong> בשתי השורות האחרונות כתוב מטמון <bdi dir="ltr">5,2,3</bdi>. אחרי שמפנים את 2 המטמון הוא <bdi dir="ltr">5,3,4</bdi>. שיעור הפגיעה (<bdi dir="ltr">25%</bdi>) נכון.</li>
+<li>אם שני דפים כבר לא ישמשו שוב, אפשר לפנות כל אחד מהם. שיעור הפגיעה לא משתנה.</li>
+
 </ul>
 </div></div>
-
 <h3>Belady’s Anomaly</h3>
 <p>מצפים שמטמון גדול יותר ייתן שיעור פגיעה טוב יותר. עם <bdi dir="ltr">FIFO</bdi> זה יכול להיות הפוך: על הרצף <bdi dir="ltr">1 2 3 4 1 2 5 1 2 3 4 5</bdi>:</p>
 <div class="tbl"><table>
@@ -537,20 +528,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>4</td><td class="num">2 / 12 = <bdi dir="ltr">16.7%</bdi></td><td class="num">4 / 12</td></tr>
 </table></div>
 <p>עם 4 מסגרות <bdi dir="ltr">FIFO</bdi> <strong>גרוע יותר</strong> מאשר עם 3. ל-<bdi dir="ltr">LRU</bdi> (ול-<bdi dir="ltr">OPT</bdi>) יש <strong>stack property</strong>, כלומר התוכן של מטמון בגודל <bdi dir="ltr">N+1</bdi> תמיד מכיל את התוכן של מטמון בגודל <bdi dir="ltr">N</bdi>, ולכן הגדלה לא יכולה להזיק. בטבלה רואים את זה: <bdi dir="ltr">LRU</bdi> עולה מ-2 ל-4.</p>
-
 <h3 id="vm-work">איך זה נראה על עומסים אמיתיים</h3>
-<p>השקפים 67–69 ו-73 מראים גרפים מהספר. כאן הם חושבו מחדש בסימולציה: 10,000 גישות לכל עומס, ושיעור הפגיעה לכל גודל מטמון. העבירו את העכבר על גרף כדי לראות ערכים.</p>
+<p>כל גרף מראה סימולציה של 10,000 גישות: שיעור הפגיעה לכל גודל מטמון. העבירו את העכבר על גרף כדי לראות ערכים.</p>
 <div class="tbl"><table>
 <tr><th>עומס</th><th>מה הוא</th><th>מה רואים</th></tr>
 <tr><td><strong>No-locality</strong></td><td>גישות אקראיות ל-100 דפים</td><td>כל המדיניות המעשיות שוות – שיעור הפגיעה פשוט גודל המטמון חלקי 100. אין לוקליות לנצל.</td></tr>
 <tr><td><strong>80-20</strong></td><td><bdi dir="ltr">80%</bdi> מהגישות ל-<bdi dir="ltr">20%</bdi> מהדפים</td><td><bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">Clock</bdi> טובים מ-<bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">RAND</bdi>, כי הם שומרים את הדפים ה"חמים".</td></tr>
-<tr><td><strong>Looping</strong></td><td>מעבר על 50 דפים בלולאה</td><td>המקרה הגרוע של <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">FIFO</bdi>: עד מטמון של 50 שיעור הפגיעה הוא 0, כי תמיד מפנים בדיוק את הדף שיידרש הבא. <bdi dir="ltr">RAND</bdi> דווקא טוב יותר כאן. דוגמה קטנה מההרצאה: 3 מסגרות והרצף <bdi dir="ltr">0 1 2 3 0 1 2 3</bdi>. עם <bdi dir="ltr">LRU</bdi> כל גישה היא <bdi dir="ltr">miss</bdi> (יש כפתור בסימולטור). לפי המרצה „שום פתרון במחשבים שלנו” לא מטפל בזה, וזו האחריות של המתכנת.</td></tr>
+<tr><td><strong>Looping</strong></td><td>מעבר על 50 דפים בלולאה</td><td>המקרה הגרוע של <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">FIFO</bdi>: עד מטמון של 50 שיעור הפגיעה הוא 0, כי תמיד מפנים בדיוק את הדף שיידרש הבא. <bdi dir="ltr">RAND</bdi> דווקא טובה יותר כאן. דוגמה קטנה: 3 מסגרות והרצף <span class="ltr" style="white-space:nowrap">0 1 2 3 0 1 2 3</span>. עם <bdi dir="ltr">LRU</bdi> כל גישה היא החטאה. האחריות לשנות את הלולאה היא על המתכנת.</td></tr>
 </table></div>
 <div class="vmw charts" data-vm="charts"></div>
-
 <h3><bdi dir="ltr">Clock</bdi>: קירוב ל-<bdi dir="ltr">LRU</bdi></h3>
 <p>כדי לממש <bdi dir="ltr">LRU</bdi> מדויק צריך לעדכן חותמת זמן בכל גישה לזיכרון, ולמצוא את הדף הישן ביותר מבין מיליון דפים – יקר מדי. ולא באמת צריך את <em>הכי</em> ישן; מספיק "ישן".</p>
-<div class="box theory"><div class="box-title">האלגוריתם</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>האלגוריתם</span></div><div class="kbox-b">
 <ul>
 <li>לכל דף יש <strong>use bit</strong> (נקרא גם <bdi dir="ltr">reference bit</bdi>). החומרה מדליקה אותו (1) בכל גישה לדף.</li>
 <li>הדפים מסודרים ברשימה מעגלית, כמו שעון, ו<strong>מחוג</strong> מצביע על אחד מהם.</li>
@@ -558,34 +547,29 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </ul>
 <p>דף שנגעו בו מקבל "הזדמנות שנייה": המחוג צריך לעבור עליו פעמיים לפני שהוא יפונה.</p>
 </div></div>
-<p>בסימולטור למעלה בחרו את הכפתור <bdi dir="ltr">Clock</bdi>. הרצף <bdi dir="ltr">A B C D A D E C A F</bdi> עם 4 מסגרות מראה את אותו רעיון כמו שקף 72: דפים שקיבלו גישה נשמרים, והמחוג מאפס ביטים בדרכו.</p>
-<div class="box theory"><div class="box-title">שיפורים נוספים</div><div class="box-body">
+<p>בסימולטור למעלה בחרו <bdi dir="ltr">Clock</bdi>. ברצף <span class="ltr" style="white-space:nowrap">A B C D A D E C A F</span> עם 4 מסגרות רואים שדפים שקיבלו גישה נשמרים, והמחוג מאפס ביטים בדרכו.</p>
+<div class="kbox theory"><div class="kbox-h"><span>שיפורים נוספים</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>שיפור</th><th>הרעיון</th></tr>
 <tr><td><strong>Dirty bit</strong></td><td>דף ששונה חייב להיכתב לדיסק לפני שמפנים אותו. דף נקי – הפינוי בחינם, כי העותק שלו נשאר בדיסק. לכן <bdi dir="ltr">Clock</bdi> מחפש קודם דף שגם לא בשימוש וגם נקי. כשהוא מגיע לדף <bdi dir="ltr">dirty</bdi>, הוא יכול להתחיל לכתוב אותו לדיסק ברקע ולהמשיך לחפש. המחוג לא מתאפס בין הפעלות.</td></tr>
 <tr><td><strong>Prefetching</strong></td><td>אם הבאנו את דף הקוד <bdi dir="ltr">P</bdi>, כנראה נצטרך בקרוב את <bdi dir="ltr">P+1</bdi> – מביאים אותו מראש.</td></tr>
-<tr><td><strong>Clustering</strong></td><td>מקבצים כמה כתיבות לדיסק יחד, כי כך הדיסק עובד הכי יעיל. מערכת ההפעלה צוברת כתיבות וכותבת אותן מאוחר יותר. זו גם אחת הסיבות שכשתוכנית קורסת, נתונים שכבר „נכתבו” לקובץ יכולים ללכת לאיבוד (המרצה קישר את זה לנושא הבא, מקביליות).</td></tr>
+<tr><td><strong>Clustering</strong></td><td>מקבצים כמה כתיבות לדיסק יחד, כי כך הדיסק עובד ביעילות. לכן כשתוכנית קורסת, נתונים שכבר "נכתבו" לקובץ יכולים ללכת לאיבוד.</td></tr>
 </table></div>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">OPT</bdi> הוא הגבול העליון, ומשמש להשוואה בלבד.</li>
 <li>בשיעור פגיעה בלי <bdi dir="ltr">cold-start</bdi> לא סופרים את ה-<bdi dir="ltr">miss</bdi> הראשון של כל דף.</li>
 <li>עם <bdi dir="ltr">FIFO</bdi>, יותר מסגרות יכולות לתת פחות פגיעות (<bdi dir="ltr">Belady</bdi>). עם <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">OPT</bdi> זה לא קורה.</li>
 <li>בעומס בלי לוקליות כל המדיניות שוות. בעומס <bdi dir="ltr">80-20</bdi> ובלולאה <bdi dir="ltr">LRU</bdi> עדיף, ובלולאה גדולה מהמטמון <bdi dir="ltr">LRU</bdi> ו-<bdi dir="ltr">FIFO</bdi> גרועים.</li>
 <li><bdi dir="ltr">Clock</bdi>: החומרה מדליקה <bdi dir="ltr">use bit</bdi> בכל גישה. המחוג מכבה ביטים עד שהוא מוצא 0 ומפנה אותו. דף נקי עדיף לפינוי, כי לא צריך לכתוב אותו לדיסק.</li>
 </ul></div></div>
-
 </section>
-
 <a class="mta-enrich" href="vmcalc.html"><span class="dir">העשרה · תרגול חישובים</span><span class="nm">חישובי זיכרון וירטואלי: פירוק כתובות, טבלאות, TLB והחלפת דפים</span></a>
-<a class="drill" href="https://eliorch.github.io/osque/#t=memory" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="swap.html"><span class="dir">הנושא הקודם</span><span class="nm">7.5 · Swapping ו-page fault</span></a>
+<a class="drill" href="https://eliorch.github.io/osque/#t=memory" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
+<a class="prev" href="swap.html"><span class="dir">הנושא הקודם</span><span class="nm">7.6 · Swapping ו-page fault</span></a>
 <a class="next" href="sum-vmem.html"><span class="dir">הנושא הבא</span><span class="nm">📌 סיכום: זיכרון וירטואלי</span></a>
 </nav>
-
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -890,7 +874,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1186,7 +1170,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1234,7 +1218,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1262,7 +1246,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

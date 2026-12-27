@@ -487,22 +487,16 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 4 מתוך 6</div>
-  <h1>חישובי גדלים: טבלה לינארית והיררכית</h1>
-  <p class="hook">כמעט בכל מבחן יש שאלה שבה מחשבים כמה ביטים יש לכל חלק בכתובת, כמה מקום תופסת הטבלה, וכמה רמות צריך. בעמוד הזה: הקשרים, השיטה, ושאלות ממבחנים פתורות צעד אחר צעד.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">VA bits</bdi></dt><dd>מספר הביטים בכתובת וירטואלית: לוג בבסיס 2 של גודל מרחב הכתובות.</dd>
-<dt><bdi dir="ltr">PA bits</bdi></dt><dd>מספר הביטים בכתובת פיזית: לוג בבסיס 2 של גודל הזיכרון הפיזי.</dd>
-<dt>גודל <bdi dir="ltr">PTE</bdi></dt><dd>הביטים הדרושים (<bdi dir="ltr">PFN</bdi> וביטי סטטוס), מרופדים לחזקה של 2 בבתים, אלא אם השאלה אומרת אחרת.</dd>
-<dt><bdi dir="ltr">k</bdi></dt><dd>מספר הרשומות שנכנסות בדף אחד של טבלה: גודל דף חלקי גודל <bdi dir="ltr">PTE</bdi>.</dd>
-</dl><p style="margin:12px 0 0">טבלה לינארית:</p><span class="fline mathl">VPN bits = VA bits − offset bits</span><p style="margin:12px 0 0"></p><span class="fline mathl">linear table size = 2^(VPN bits) × PTE size</span><p style="margin:12px 0 0">טבלה היררכית:</p><span class="fline mathl">levels = ⌈ VPN bits / log₂ k ⌉</span></div></div>
-<details class="ctx"><summary>📅 מהקורס: מבחני עבר</summary><p>השאלות כאן הן מ-20SA, 22AA, 22AC, 22BA, 23SA, 24AB, 24BB ו-25AC. בשאלה 23SA סעיף (ג) יש שלוש תשובות שונות, והסבר מלא על הסתירה נמצא בגוף העמוד.</p></details>
-<h2 id="vm-size">חישובי גדלים: טבלה לינארית והיררכית</h2>
-<p>כמעט בכל מבחן יש שאלה שבה צריך לחשב גדלים: כמה ביטים יש לכל חלק בכתובת, מה גודל טבלת הדפים, כמה רמות צריך, וכמה כניסות <bdi dir="ltr">valid</bdi> יש. כל השאלות האלה נפתרות עם אותם כמה קשרים. כל הדוגמאות כאן הן שאלות ממבחנים, עם הנתונים המלאים והפתרון (שנבדק בחישוב).</p>
+<div class="chaprow"><div class="ch-num">פרק 7 · זיכרון וירטואלי · חלק 4 מתוך 7</div><p class="src">מבחני עבר ומעבדות 4–5</p></div>
+<h1>חישובי גדלים: טבלת דפים לינארית</h1>
+<p class="hook">כמעט בכל מבחן שואלים כמה מקום תופסת טבלת הדפים. כל השאלות נפתרות עם אותם קשרים.</p>
+</div><p class="klead">ב<strong>טבלה לינארית</strong> יש רשומה אחת לכל דף במרחב הכתובות. לכן הגודל שלה הוא מספר הדפים כפול <strong>גודל הרשומה</strong> (<bdi dir="ltr">PTE</bdi>). את שניהם מחשבים ממספרי הביטים בכתובת: כמה להיסט, כמה למספר הדף וכמה למספר המסגרת.</p>
 
-<h3>טבלה לינארית</h3>
-<div class="box formula"><div class="box-title">הקשרים</div><div class="box-body">
+
+<h2 id="vm-size">הקשרים בין הגדלים</h2>
+<p>כל הדוגמאות בעמוד הן שאלות ממבחנים, עם הנתונים המלאים ופתרון מלא. לטבלה היררכית יש <a href="vmsize-multi.html">עמוד נפרד</a>.</p>
+
+<div class="kbox formula"><div class="kbox-h"><span>הקשרים</span></div><div class="kbox-b">
 <span class="fline">VA bits = log₂(virtual memory size)</span>
 <span class="fline">offset bits = log₂(page size)</span>
 <span class="fline">VPN bits = VA bits − offset bits</span>
@@ -510,23 +504,22 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">PTE ≥ PFN bits + status bits</span>
 <span class="fline">table size = 2^VPN × PTE size</span>
 </div></div>
-<div class="box theory"><div class="box-title">איך לקרוא את הקשרים</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>איך לקרוא את הקשרים</span></div><div class="kbox-b">
 <ul>
 <li>גודל מסגרת = גודל דף, ולכן ה-<bdi dir="ltr">offset</bdi> זהה בכתובת הווירטואלית ובפיזית.</li>
 <li>בטבלה לינארית יש <strong>רשומה לכל דף</strong> במרחב הכתובות – גם לדפים שהתהליך לא משתמש בהם. ה-<bdi dir="ltr">VPN</bdi> הוא האינדקס בטבלה.</li>
 <li>אפשר ללכת בכל כיוון: אם נתון גודל הטבלה ומספר הרשומות, מקבלים את גודל ה-<bdi dir="ltr">PTE</bdi>, ממנו את ה-<bdi dir="ltr">PFN</bdi>, וממנו את גודל הזיכרון הפיזי.</li>
-<li>הגודל של טבלה לינארית תלוי רק במבנה הכתובת, ולכן הוא <strong>זהה לכל התהליכים</strong> במערכת (25BB שאלה 5). בטבלה היררכית זה לא נכון (25BC שאלה 2).</li>
+<li>הגודל של טבלה לינארית תלוי רק במבנה הכתובת, ולכן הוא <strong>זהה לכל התהליכים</strong> במערכת (<bdi dir="ltr">25BB</bdi> שאלה 5).</li>
 </ul>
 </div></div>
-<div class="box warn"><div class="box-title">גודל ה-<bdi dir="ltr">PTE</bdi></div><div class="box-body">
-<p>ברירת המחדל: מספר הביטים הדרוש (<bdi dir="ltr">PFN</bdi> וביטי סטטוס) <strong>מרופד לחזקה של 2</strong> בבתים – בית, 2 בתים, 4 בתים. בשקף של התרגול: "<bdi dir="ltr">PTE</bdi> תמיד חזקה של 2".</p>
+<div class="kbox warn"><div class="kbox-h"><span>גודל ה-<bdi dir="ltr">PTE</bdi></span></div><div class="kbox-b">
+<p>מספר הביטים הדרוש (מספר מסגרת וביטי סטטוס) <strong>מעוגל למעלה לחזקה של 2</strong> בבתים: בית אחד, 2 בתים או 4 בתים.</p>
 <p>אבל כשהשאלה אומרת במפורש "בלי ריפוד" או נותנת את הגודל – משתמשים בנתון. ב-22AA שאלה 6.1 ה-<bdi dir="ltr">PTE</bdi> יוצא 3 בתים, וב-23SA שאלה 6 נתון 3 בתים "ואף ביט לא משמש לריפוד".</p>
-<p>לפי המתרגל (מעבדה 4, 18.11), <bdi dir="ltr">PTE</bdi> של 3 בתים הוא חריג ממבחן ישן ולא צפוי בבוחן. אם הוא יופיע במבחן, יהיה כתוב במפורש שאין ריפוד.</p>
+<p><bdi dir="ltr">PTE</bdi> של 3 בתים הוא חריג. אם הוא יופיע במבחן, יהיה כתוב במפורש שאין ריפוד.</p>
 </div></div>
-
-<div class="box exercise"><div class="box-title">20SA שאלה 9 · גדלים בסיסיים</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>20SA שאלה 9 · גדלים בסיסיים</span></div><div class="kbox-b">
 <p>נתונה מערכת עם זיכרון וירטואלי של <bdi dir="ltr">1MB</bdi>, דף של <bdi dir="ltr">2KB</bdi> וזיכרון פיזי של <bdi dir="ltr">4MB</bdi>. מה הגדלים של ה-<bdi dir="ltr">VPN</bdi> וה-<bdi dir="ltr">PFN</bdi>, וכמה זיכרון תתפוס טבלת דפים לינארית של תהליך, במינימום (אין ביטי סטטוס)?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <div class="tbl"><table>
 <tr><th>מה</th><th>חישוב</th><th>תוצאה</th></tr>
 <tr><td>כתובת וירטואלית</td><td class="mono">1MB = 2^20</td><td class="num">20 ביטים</td></tr>
@@ -537,12 +530,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><bdi dir="ltr">PTE</bdi></td><td>11 ביטים, מרופד לחזקה של 2</td><td class="num">2 בתים</td></tr>
 <tr><td>גודל הטבלה</td><td class="mono">2^9 × 2B</td><td class="mono">1KB</td></tr>
 </table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22AA שאלה 6.1 · מגודל הטבלה לזיכרון הפיזי</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>22AA שאלה 6.1 · מגודל הטבלה לזיכרון הפיזי</span></div><div class="kbox-b">
 <p>זיכרון וירטואלי של <bdi dir="ltr">32GB</bdi> ודף של <bdi dir="ltr">4KB</bdi>. טבלת דפים לינארית תופסת <bdi dir="ltr">24MB</bdi>, וכל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת ועוד 3 ביטים בלבד (בלי ריפוד). מה גודל הזיכרון הפיזי המקסימלי?</p>
-<details class="sol"><summary>פתרון</summary>
-<p><strong>קודם חיצים, בלי מספרים</strong> (השיטה מהמעבדה). מתחילים ממה שמבקשים והולכים אחורה עד לנתונים:</p>
+<details class="sol"><summary>פתרון</summary><div class="ans">
+<p><strong>קודם חיצים, בלי מספרים.</strong> מתחילים ממה שמבקשים, והולכים אחורה עד לנתונים:</p>
 <span class="fline">physical memory ← PA bits ← PFN bits ← PTE size ← (table size, #PTE) ← #pages ← (VM, page)</span>
 <p>עכשיו ממלאים מספרים, מהסוף להתחלה.</p>
 <p>מספר הדפים, כלומר מספר הרשומות:</p>
@@ -553,11 +545,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">PFN = 24 − 3 = 21 bits</span>
 <p>זיכרון פיזי מקסימלי:</p>
 <span class="fline">2^21 × 4KB = 2^33 = 8GB</span>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22AC שאלה 8.1 · טבלה בדף אחד</div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>22AC שאלה 8.1 · טבלה בדף אחד</span></div><div class="kbox-b">
 <p>זיכרון פיזי של <bdi dir="ltr">64KB</bdi> ודף של <bdi dir="ltr">512B</bdi>. כל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת, ריפוד ועוד 3 ביטים (<bdi dir="ltr">valid, access, dirty</bdi>). כל טבלת דפים תופסת דף יחיד, והתרגום ברמה אחת. מה גודל הזיכרון הווירטואלי של תהליך?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <div class="tbl"><table>
 <tr><th>מה</th><th>חישוב</th><th>תוצאה</th></tr>
 <tr><td>כתובת פיזית</td><td class="mono">64KB = 2^16</td><td class="num">16 ביטים</td></tr>
@@ -567,188 +558,25 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>רשומות בטבלה</td><td class="mono">512B / 2B</td><td class="num">256</td></tr>
 <tr><td>זיכרון וירטואלי</td><td class="mono">256 × 512B</td><td class="mono">128KB</td></tr>
 </table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24AB שאלה 6.1 · גודל מול כניסות <bdi dir="ltr">valid</bdi></div><div class="box-body">
+</div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>24AB שאלה 6.1 · גודל מול כניסות <bdi dir="ltr">valid</bdi></span></div><div class="kbox-b">
 <p>כתובת וירטואלית של 32 ביטים, כתובת פיזית של 40 ביטים, דף של <bdi dir="ltr">4KB</bdi>, וכל <bdi dir="ltr">PTE</bdi> בגודל 4 בתים. תהליך משתמש ב-<bdi dir="ltr">128KB</bdi> של נתונים החל מכתובת 0. מה גודל הטבלה הלינארית, וכמה כניסות בה <bdi dir="ltr">valid</bdi>?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <span class="fline">VPN = 32 − 12 = 20 bits</span>
 <span class="fline">2^20 × 4B = 4MB</span>
 <p>הטבלה בגודל <bdi dir="ltr">4MB</bdi> – בלי קשר לכמה התהליך משתמש. כניסות <bdi dir="ltr">valid</bdi> יש רק לדפים שבשימוש:</p>
 <span class="fline">128KB / 4KB = 32</span>
-<p><strong>ואם הנתונים לא מתחילים בתחילת דף? (מעבדה 5)</strong> דף שיש בו אפילו בית אחד בשימוש הוא <bdi dir="ltr">valid</bdi>. אם אותם <bdi dir="ltr">128KB</bdi> מתחילים בכתובת 1 במקום 0, הם נגמרים בבית הראשון של דף 32:</p>
+<p><strong>ואם הנתונים לא מתחילים בתחילת דף?</strong> דף שיש בו אפילו בית אחד בשימוש הוא <bdi dir="ltr">valid</bdi>. אם אותם <span class="ltr" style="white-space:nowrap">128KB</span> מתחילים בכתובת 1 במקום 0, הם נגמרים בבית הראשון של דף 32:</p>
 <span class="fline">bytes 1 … 2^17 → pages 0 … 32 → 33 pages</span>
 <p>לכן מספר הכניסות ה-<bdi dir="ltr">valid</bdi> תלוי גם במקום שבו הנתונים מתחילים, ולא רק בכמות שלהם.</p>
-</details></div></div>
-
-<h3>טבלה היררכית</h3>
-<div class="box theory"><div class="box-title">השיטה</div><div class="box-body">
-<ol>
-<li><strong>כמה רשומות בטבלה אחת?</strong> כל חלק של הטבלה תופס דף, ולכן: <bdi dir="ltr">k = page size / PTE size</bdi>. כל רמה מקבלת <bdi dir="ltr">log₂ k</bdi> ביטים מה-<bdi dir="ltr">VPN</bdi>.</li>
-<li><strong>כמה רמות?</strong> מחלקים את ביטי ה-<bdi dir="ltr">VPN</bdi> לקבוצות של <bdi dir="ltr">log₂ k</bdi>, מעוגל למעלה. אם החלוקה לא מדויקת, <strong>הרמה העליונה</strong> מקבלת את השארית, ויש בה פחות רשומות.</li>
-<li><strong>תהליך שמשתמש בכל הדפים:</strong> ברמה העליונה תמיד טבלה אחת, ובכל רמה מתחתיה – טבלה לכל רשומה שמעליה: <bdi dir="ltr">1 + k + k² + …</bdi>. אפשר גם הפוך: מהמספר הזה לקרוא את <bdi dir="ltr">k</bdi> ומספר הרמות.</li>
-<li><strong>מינימום:</strong> כל הדפים שבשימוש באותה טבלה ברמה התחתונה – טבלה אחת בכל רמה.</li>
-<li><strong>מקסימום:</strong> כל קבוצת דפים בטבלה אחרת ברמה התחתונה, וכל אחת מהן תחת טבלה אחרת ברמה שמעליה. רצף של דפים יכול להתפרס על 2 טבלאות (סוף של אחת ותחילת הבאה), וסגמנט שלא מתחיל בתחילת דף תופס דף נוסף.</li>
-<li><strong>כניסות <bdi dir="ltr">valid</bdi>:</strong> ברמה התחתונה – אחת לכל דף בשימוש. בכל רמה מעליה – אחת לכל טבלה שהיא מצביעה עליה.</li>
-</ol>
-</div></div>
-<div class="box formula"><div class="box-title">בנוסחאות</div><div class="box-body">
-<span class="fline">k = page size / PTE size</span>
-<span class="fline">levels = ⌈ VPN bits / log₂ k ⌉</span>
-<span class="fline">full table = 1 + k + k² + …</span>
-</div></div>
-
-<div class="box exercise"><div class="box-title">22AA שאלה 6.2 · כמה רמות</div><div class="box-body">
-<p>זיכרון וירטואלי של <bdi dir="ltr">32GB</bdi>, דף של <bdi dir="ltr">4KB</bdi>, וכל <bdi dir="ltr">PTE</bdi> (בכל רמה) הוא 32 ביטים. כל טבלה בדף אחד בדיוק. כמה רמות צריך כדי למפות את מרחב הכתובות?</p>
-<details class="sol"><summary>פתרון</summary>
-<span class="fline">k = 4KB / 4B = 1024 = 2^10</span>
-<span class="fline">VPN = 35 − 12 = 23 bits</span>
-<span class="fline">23 = 3 + 10 + 10</span>
-<p><strong>3 רמות:</strong> 10 ביטים לכל אחת משתי הרמות התחתונות, ו-3 ביטים לרמה העליונה (שבה רק 8 רשומות בשימוש).</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">22BA שאלה 6 · מספר המסגרות של טבלה מלאה</div><div class="box-body">
-<p>דף של <bdi dir="ltr">4KB</bdi>. כל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת ועוד ביט <bdi dir="ltr">present</bdi> בלבד, ל-<bdi dir="ltr">PTE</bdi> ול-<bdi dir="ltr">PDE</bdi> אותו גודל, וכל טבלה בדף אחד בדיוק.</p>
-<p>(א) לתהליך שמשתמש בכל הדפים שלו, טבלה ב-3 רמות תופסת <bdi dir="ltr">1 + 2048 + 2048²</bdi> מסגרות. מה מרחב הכתובות, ומה הזיכרון הפיזי המקסימלי?</p>
-<p>(ב) ואם טבלה ב-2 רמות תופסת <bdi dir="ltr">1 + 1024</bdi> מסגרות?</p>
-<details class="sol"><summary>פתרון</summary>
-<div class="tbl"><table>
-<tr><th></th><th>(א)</th><th>(ב)</th></tr>
-<tr><td>רשומות בטבלה</td><td class="mono">k = 2048 = 2^11</td><td class="mono">k = 1024 = 2^10</td></tr>
-<tr><td>גודל רשומה</td><td class="mono">4KB / 2048 = 16 bits</td><td class="mono">4KB / 1024 = 32 bits</td></tr>
-<tr><td><bdi dir="ltr">PFN</bdi> (בלי ביט <bdi dir="ltr">present</bdi>)</td><td class="num">15 ביטים</td><td class="num">31 ביטים</td></tr>
-<tr><td>זיכרון פיזי</td><td class="mono">2^15 × 2^12 = 128MB</td><td class="mono">2^31 × 2^12 = 8TB</td></tr>
-<tr><td><bdi dir="ltr">VPN</bdi></td><td class="mono">3 × 11 = 33 bits</td><td class="mono">2 × 10 = 20 bits</td></tr>
-<tr><td>מרחב כתובות</td><td class="mono">2^33 × 2^12 = 32TB</td><td class="mono">2^20 × 2^12 = 4GB</td></tr>
-</table></div>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24AB שאלה 6.2–6.3 · מינימום ומקסימום עם סגמנטים</div><div class="box-body">
-<p>כתובת וירטואלית של 32 ביטים, דף של <bdi dir="ltr">4KB</bdi>, <bdi dir="ltr">PTE</bdi> של 4 בתים, וטבלה היררכית שבה כל חלק בגודל דף.</p>
-<p>(א) תהליך משתמש ב-<bdi dir="ltr">128KB</bdi> החל מכתובת 0. כמה רמות, כמה זיכרון תופסות כל הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
-<p>(ב) תהליך אחר משתמש בסגמנט קוד של <bdi dir="ltr">48KB</bdi> מכתובת <bdi dir="ltr">0x1000000</bdi>, סגמנט נתונים של <bdi dir="ltr">600KB</bdi> מכתובת <bdi dir="ltr">0x8000000</bdi>, ומחסנית של <bdi dir="ltr">64KB</bdi> מכתובת <bdi dir="ltr">0xF0000000</bdi>. כמה זיכרון תופסות הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
-<details class="sol"><summary>פתרון</summary>
-<span class="fline">k = 4KB / 4B = 1024 → 10 bits per level</span>
-<span class="fline">VPN = 20 bits = 10 + 10 → 2 levels</span>
-<p>(א) 32 הדפים (0 עד 31) כולם בטבלה הראשונה של הרמה התחתונה: טבלה אחת בכל רמה, כלומר <bdi dir="ltr">8KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 32 ברמה התחתונה ועוד אחת ברמה העליונה – <strong>33</strong>.</p>
-<p>(ב) כל טבלה ברמה התחתונה מכסה <bdi dir="ltr">4MB</bdi> (10 הביטים העליונים של הכתובת). כל אחד מהסגמנטים נכנס כולו בטבלה אחת, ושלושתם בטבלאות שונות:</p>
-<div class="tbl"><table>
-<tr><th>סגמנט</th><th>טבלה ברמה התחתונה</th><th class="num">כניסות <bdi dir="ltr">valid</bdi></th></tr>
-<tr><td>קוד</td><td class="mono">0x1000000 / 4MB = 4</td><td class="num">48K / 4K = 12</td></tr>
-<tr><td>נתונים</td><td class="mono">0x8000000 / 4MB = 32</td><td class="num">600K / 4K = 150</td></tr>
-<tr><td>מחסנית</td><td class="mono">0xF0000000 / 4MB = 960</td><td class="num">64K / 4K = 16</td></tr>
-</table></div>
-<p>טבלה עליונה ועוד 3 תחתונות: 4 דפים, כלומר <bdi dir="ltr">16KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 3 ברמה העליונה ועוד <bdi dir="ltr">12 + 150 + 16</bdi> – בסך הכל <strong>181</strong>.</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">24BB שאלה 6 · מטבלה נתונה לכל הגדלים</div><div class="box-body">
-<p>טבלה היררכית ב-3 רמות, כל טבלה בדף אחד בדיוק, וכל <bdi dir="ltr">PTE</bdi> בגודל 16 ביטים. החלק הראשון ברמה התחתונה (<bdi dir="ltr">PT0</bdi>, המיפויים לדפים 0 עד 15) הוא:</p>
-<div class="tbl"><table>
-<tr><th class="num">דף</th><th>PFN</th><th class="num">V</th><th class="num">P</th><th class="num">A</th><th class="num">D</th></tr>
-<tr><td class="num">0</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">1</td><td class="mono">00100010</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">2</td><td class="mono">00011101</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">3</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">4</td><td class="mono">00000010</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">5</td><td class="mono">00000000</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">6</td><td class="mono">00001011</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">7</td><td class="mono">00000000</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">8</td><td class="mono">00011111</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">9</td><td class="mono">00000000</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">10</td><td class="mono">11010110</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">11</td><td class="mono">01100110</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">12</td><td class="mono">01111111</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">13</td><td class="mono">11100000</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td></tr>
-<tr><td class="num">14</td><td class="mono">00000000</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
-<tr><td class="num">15</td><td class="mono">00001111</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr>
-</table></div>
-<p>בכל רשומה יש גם 4 ביטים של ריפוד (0000). (א) מה גודל הזיכרון הפיזי המקסימלי? (ב) מה גודל הזיכרון הווירטואלי של תהליך? (ג) התהליך משתמש בעוד 15 דפים, ו-3 מהם רצופים (לכולם <bdi dir="ltr">P = 0</bdi>). כמה זיכרון תתפוס כל טבלת הדפים, וכמה כניסות <bdi dir="ltr">valid</bdi> יהיו, במינימום ובמקסימום?</p>
-<details class="sol"><summary>פתרון</summary>
-<p>(א) בטבלה 16 רשומות של 2 בתים, והיא בגודל דף – הדף הוא <bdi dir="ltr">32B</bdi>. ה-<bdi dir="ltr">PFN</bdi> הוא 8 ביטים:</p>
-<span class="fline">2^8 × 32B = 8KB</span>
-<p>(ב) 16 רשומות בכל טבלה, 3 רמות:</p>
-<span class="fline">16³ × 32B = 4096 × 32B = 128KB</span>
-<p>(ג) ב-<bdi dir="ltr">PT0</bdi> יש 13 כניסות <bdi dir="ltr">valid</bdi> (כל השורות חוץ מ-0, 3, 14).</p>
-<div class="tbl"><table>
-<tr><th></th><th>מינימום</th><th>מקסימום</th></tr>
-<tr><td>הסידור</td><td>15 הדפים באותה טבלה תחתונה (לא <bdi dir="ltr">PT0</bdi>, שבה רק 3 מקומות פנויים), באותה טבלה אמצעית</td><td>15 הדפים ב-14 טבלאות תחתונות (3 הרצופים יכולים להתפרס רק על 2), כל אחת תחת טבלה אמצעית אחרת</td></tr>
-<tr><td>טבלאות</td><td class="mono">1 + 1 + 2 = 4</td><td class="mono">1 + 15 + 15 = 31</td></tr>
-<tr><td>זיכרון</td><td class="mono">4 × 32B = 128B</td><td class="mono">31 × 32B = 992B</td></tr>
-<tr><td>כניסות <bdi dir="ltr">valid</bdi></td><td class="mono">1 + 2 + 13 + 15 = 31</td><td class="mono">15 + 15 + 13 + 15 = 58</td></tr>
-</table></div>
-</details></div></div>
-
-<h3><bdi dir="ltr">TLB</bdi> במבחנים</h3>
-<div class="box exercise"><div class="box-title">25AC שאלה 2 · הגדלת ה-<bdi dir="ltr">TLB</bdi></div><div class="box-body">
-<p>אם נגדיל את ה-<bdi dir="ltr">TLB</bdi>:</p>
-<ol>
-<li>בהכרח נגדיל את ה-<bdi dir="ltr">hit ratio</bdi>.</li>
-<li>לא ייתכן שנקטין את ה-<bdi dir="ltr">hit ratio</bdi>.</li>
-<li>נתפוס יותר מקום בזיכרון הפיזי עבור הרשומות הנוספות.</li>
-<li>נתפוס פחות מקום בזיכרון הפיזי, כי הרשומות יעברו ל-<bdi dir="ltr">TLB</bdi>.</li>
-<li>כל התשובות האחרות אינן נכונות.</li>
-</ol>
-<details class="sol"><summary>פתרון</summary>
-<p><strong>כל התשובות האחרות אינן נכונות.</strong> ה-<bdi dir="ltr">TLB</bdi> הוא מטמון בחומרה, בתוך המעבד. הוא לא מחזיק את טבלת הדפים ולא מחליף אותה, ולכן אין קשר בין הגודל שלו לבין המקום ב-<bdi dir="ltr">RAM</bdi> – הוא רק חוסך גישות לטבלה. והגדלה יכולה גם להקטין את ה-<bdi dir="ltr">hit ratio</bdi> (למשל עם מדיניות פינוי כמו <bdi dir="ltr">FIFO</bdi> – אנומליית <bdi dir="ltr">Belady</bdi>).</p>
-</details></div></div>
-
-<div class="box exercise"><div class="box-title">23SA שאלה 6 · מה אפשר להסיק מתוכן ה-<bdi dir="ltr">TLB</bdi></div><div class="box-body">
-<p>כתובת וירטואלית של 32 ביט וזיכרון פיזי של <bdi dir="ltr">1GB</bdi>. כל <bdi dir="ltr">PTE</bdi> הוא 3 בתים: 6 ביטים לסטטוס, ואף ביט לא משמש לריפוד. תהליך הריץ את הקוד הבא (<bdi dir="ltr">M</bdi> ו-<bdi dir="ltr">N</bdi> קבועים):</p>
-<pre><code class="language-c">int arr[N];
-int step = M;
-for (int i = 0; i &lt; N; i += step)
-    arr[i] = arr[i] + 1;</code></pre>
-<p>הרשומות שנוספו ל-<bdi dir="ltr">TLB</bdi> בעקבות הגישות למערך (לפני כן לא היה שם אף מיפוי של המערך), בבסיס 16:</p>
-<div class="tbl"><table>
-<tr><th>דף</th><th>מסגרת</th><th>סטטוס</th></tr>
-<tr><td class="mono">2</td><td class="mono">11B</td><td>……</td></tr>
-<tr><td class="mono">3</td><td class="mono">2</td><td>……</td></tr>
-</table></div>
-<p>(א) מה גודל הדף? (ב) בגישה הראשונה (<bdi dir="ltr">i = 0</bdi>) התהליך פנה לכתובת <bdi dir="ltr">0x2008</bdi>. מה הכתובת הפיזית שבה מתחיל המערך? (ג) מה הגודל המינימלי והמקסימלי של <bdi dir="ltr">N</bdi>, אם <bdi dir="ltr">int</bdi> הוא 4 בתים?</p>
-<details class="sol"><summary>פתרון</summary>
-<p>(א) ה-<bdi dir="ltr">PFN</bdi> הוא <bdi dir="ltr">24 − 6 = 18</bdi> ביטים, והכתובת הפיזית 30 ביטים:</p>
-<span class="fline">offset = 30 − 18 = 12 bits → 4KB</span>
-<p>(ב) ההיסט הוא 3 הספרות האחרונות בבסיס 16: דף 2, היסט <bdi dir="ltr">008</bdi>. דף 2 במסגרת <bdi dir="ltr">11B</bdi>:</p>
-<span class="fline">0x2008 → 0x11B008</span>
-<p>(ג) איבר <bdi dir="ltr">i</bdi> נמצא בכתובת <bdi dir="ltr">0x2008 + 4i</bdi>. בדף 2 נמצאים האיברים 0 עד 1021, ובדף 3 האיברים 1022 עד 2045.</p>
-<ul>
-<li><strong>מינימום 1023:</strong> כדי לגעת בדף 3 צריך גישה לאיבר 1022 לפחות.</li>
-<li><strong>מקסימום 4090:</strong> עם <bdi dir="ltr">M = 2045</bdi> ניגשים רק לאיברים 0 ו-2045. הגישה הבאה, לאיבר 4090, לא קרתה – ולכן <bdi dir="ltr">N ≤ 4090</bdi>.</li>
-</ul>
-<p>בפתרון הרשמי כתוב מינימום 2 ומקסימום 4093: הוא מניח שהמערך מתחיל בסוף דף (למינימום) ובתחילת דף (למקסימום), בלי להתחשב בכתובת <bdi dir="ltr">0x2008</bdi> שנתונה בסעיף (ב). התוצאות כאן נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>.</p>
-<div class="box warn"><div class="box-title">סתירה: שלוש תשובות לסעיף (ג)</div><div class="box-body">
-<p>המתרגל (שבודק את המבחנים) פתר את הסעיף במעבדה 5 בלי להתחשב ב-<bdi dir="ltr">0x2008</bdi>, וקיבל תשובה שלישית. כל השורות נבדקו בסקריפט על כל ערכי <bdi dir="ltr">N</bdi> ו-<bdi dir="ltr">M</bdi>:</p>
-<div class="tbl"><table>
-<tr><th>מקור</th><th>איפה מתחיל המערך</th><th>מינימום</th><th>מקסימום</th></tr>
-<tr><td>האתר</td><td>ב-<bdi dir="ltr">0x2008</bdi>, כמו בסעיף (ב)</td><td class="mono">1023</td><td class="mono">4090</td></tr>
-<tr><td>הפתרון הרשמי</td><td>בסוף דף 2 (למינימום), בתחילת דף 2 (למקסימום)</td><td class="mono">2</td><td class="mono">4093</td></tr>
-<tr><td>המתרגל, מעבדה 5</td><td>כמו בפתרון הרשמי</td><td class="mono">2 (גם 1 התקבל)</td><td class="mono">4094</td></tr>
-</table></div>
-<p>החישוב של המתרגל למקסימום, כשהמערך מתחיל בתחילת דף 2:</p>
-<span class="fline">8KB / 4B = 2048 → indices 0 … 2047</span>
-<span class="fline">M = 2047 → accesses i = 0, i = 2047</span>
-<span class="fline">next access: i = 4094 must not happen → N ≤ 4094</span>
-<p>לפי הסקריפט, בהנחה הזו המקסימום הוא באמת 4094, כך שב-4093 של הפתרון הרשמי יש כנראה טעות של 1. המתרגל הוסיף שאם <bdi dir="ltr">M = 1</bdi>, המקסימום הוא 2048.</p>
-<p><strong>יישור:</strong> המינימום 2 מניח שהמערך מתחיל 4 בתים לפני סוף דף 2. מינימום 1 היה אפשרי רק אם <bdi dir="ltr">int</bdi> אחד נחצה בין שני דפים, והמתרגל אמר שזה לא קורה: משתנים מיושרים, ו-<bdi dir="ltr">int</bdi> של 4 בתים מתחיל תמיד בכתובת שמתחלקת ב-4, ולכן לא יכול להתפרס על שני דפים.</p>
-<p><strong>במבחן:</strong> כתבו במפורש איזו הנחה בחרתם על תחילת המערך.</p>
-</div></div>
-</details></div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
-<li>מספר הביטים של ה-<bdi dir="ltr">offset</bdi> הוא לוג של גודל הדף, והוא זהה בכתובת הווירטואלית ובפיזית.</li>
-<li>בטבלה לינארית יש רשומה לכל דף במרחב הכתובות, גם לדפים שלא בשימוש.</li>
-<li>בטבלה היררכית כל חלק תופס דף, ולכן כל רמה מקבלת <bdi dir="ltr">log₂ k</bdi> ביטים מה-<bdi dir="ltr">VPN</bdi>.</li>
-<li>טבלה היררכית מלאה גדולה מלינארית. היא חוסכת רק כשרוב המרחב לא בשימוש.</li>
-<li>הגדלת ה-<bdi dir="ltr">TLB</bdi> לא בהכרח מגדילה את שיעור הפגיעה.</li>
-</ul></div></div>
-
+</div></details></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul><li><strong>ביטי ההיסט</strong> הם הלוג של גודל הדף, והם זהים בכתובת הווירטואלית ובפיזית.</li><li><strong>בטבלה לינארית</strong> יש רשומה לכל דף במרחב הכתובות, גם לדפים שלא בשימוש. לכן הגודל שלה זהה לכל התהליכים.</li><li><strong>הגודל</strong> הוא מספר הדפים כפול גודל הרשומה.</li><li><strong>רשומות <bdi dir="ltr">valid</bdi></strong> יש רק לדפים שבשימוש. דף עם בית אחד בשימוש נחשב.</li><li><strong>בשאלה הפוכה</strong> מתחילים ממה שמבקשים, והולכים אחורה עד לנתונים.</li></ul></div></div>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
-<a class="prev" href="tlb.html"><span class="dir">הנושא הקודם</span><span class="nm">7.3 · TLB וטבלה רב-שלבית</span></a>
-<a class="next" href="swap.html"><span class="dir">הנושא הבא</span><span class="nm">7.5 · Swapping ו-page fault</span></a>
-</nav>
 
+<nav aria-label="מעבר בין נושאים" class="pager">
+<a class="prev" href="tlb.html"><span class="dir">הנושא הקודם</span><span class="nm">7.3 · TLB וטבלה רב-שלבית</span></a>
+<a class="next" href="vmsize-multi.html"><span class="dir">הנושא הבא</span><span class="nm">7.5 · טבלה היררכית: רמות וגדלים</span></a>
+</nav>
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
@@ -1053,7 +881,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
@@ -1349,7 +1177,7 @@ document.querySelectorAll('.tree').forEach(el => {
         if (pdPages <= 1) h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)}</span> כן – שתי רמות מספיקות.</li>`;
         else {
           h += `<li><strong>האם ה-Page Directory נכנס בדף?</strong><span class="fline">2^${two[0]} × ${PTE}B = ${fmtSize(pdBytes)} = ${pdPages} pages</span> לא – הוא מתפרס על ${pdPages} דפים.`;
-          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> (כמו בשקף 50) ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
+          if (full.length > 2) { const gf = grp(full); h += ` אם רוצים שגם הוא ייכנס בדף, מוסיפים <bdi dir="ltr">Directory</bdi> ל-<bdi dir="ltr">Directory</bdi> ומקבלים ${full.length} רמות:${strip(bits, gf.groups, cap)}`; }
           h += '</li>';
         }
       }
@@ -1397,7 +1225,7 @@ document.querySelectorAll('.tree').forEach(el => {
       <div class="fl-body"><div class="fl-mem"></div><div class="fl-side"><div class="fl-chain"></div>
       <div class="fl-ctrl"><button type="button" class="btn fl-alloc">הקצה chunk</button>
         <label class="fl-fl">שחרר <select class="fl-sel" aria-label="איזה chunk לשחרר"></select></label><button type="button" class="btn ghost fl-free">שחרר</button></div>
-      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">התרחיש של שקף 18</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
+      <div class="fl-ctrl"><button type="button" class="btn ghost fl-demo">תרחיש לדוגמה</button><button type="button" class="btn ghost fl-reset">אפס</button></div>
       <ol class="fl-log" aria-live="polite"></ol></div></div>`;
     const mem = $('.fl-mem', el), chain = $('.fl-chain', el), sel = $('.fl-sel', el), lg = $('.fl-log', el);
     function reset() { next = Array.from({ length: N }, (_, i) => i + 1 < N ? i + 1 : null); head = 0; used = new Set(); log = []; draw(); }
@@ -1425,7 +1253,7 @@ document.querySelectorAll('.tree').forEach(el => {
     $('.fl-alloc', el).onclick = alloc;
     $('.fl-free', el).onclick = () => free(parseInt(sel.value, 10));
     $('.fl-reset', el).onclick = reset;
-    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה זהה לשקף 18: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
+    $('.fl-demo', el).onclick = () => { reset(); for (let i = 0; i < 6; i++) alloc(); [0, 2, 5].forEach(free); log = ['6 הקצאות: chunks 0–5 נלקחו מהראש לפי הסדר.', 'שחרור 0, אחר כך 2, אחר כך 5: כל אחד נדחף לראש.', 'התוצאה: ' + B('head → 5 → 2 → 0 → 6 → 7') + '.']; draw(); };
     reset();
   }
 

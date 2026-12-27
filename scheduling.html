@@ -390,31 +390,23 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch4" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 4</div>
-  <h1>תזמון</h1>
-  <p class="hook">ה-<bdi dir="ltr">context switch</bdi> אומר איך מחליפים בין תהליכים. המתזמן אומר את מי מריצים עכשיו. בעמוד הזה: איך מודדים מתזמן, האלגוריתמים העיקריים, ו-<bdi dir="ltr">MLFQ</bdi>, שמתזמן טוב בלי לדעת מראש כמה זמן כל עבודה תרוץ.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Turnaround time</bdi></dt><dd>הזמן מהגעת העבודה ועד שהיא מסתיימת.</dd>
-<dt><bdi dir="ltr">Response time</bdi></dt><dd>הזמן מהגעת העבודה ועד הפעם הראשונה שהיא מקבלת מעבד.</dd>
-<dt>קוטע (<bdi dir="ltr">preemptive</bdi>)</dt><dd>מתזמן שיכול לעצור עבודה באמצע ולהריץ עבודה אחרת.</dd>
-<dt>פרוסת זמן (<bdi dir="ltr">quantum</bdi>)</dt><dd>פרק הזמן שעבודה רצה ב-<bdi dir="ltr">Round Robin</bdi> לפני שעוברים לבאה.</dd>
-<dt><bdi dir="ltr">MLFQ</bdi></dt><dd>כמה תורים בעדיפויות שונות. עבודה יורדת בעדיפות כשהיא מנצלת הרבה מעבד, ולכן עבודות אינטראקטיביות נשארות למעלה.</dd>
-</dl><p style="margin:12px 0 0">שני המדדים:</p><span class="fline mathl">T_turnaround = T_completion − T_arrival</span><p style="margin:12px 0 0"></p><span class="fline mathl">T_response = T_first_run − T_arrival</span></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 4</summary><p>החומר מבוסס על הרצאה 4 (6.11). הגרפים נוצרים בסימולטור שבסוף העמוד, עם הנתונים מההרצאה. בגוגל התזמון לוקח כ-5% מזמן המעבד גם אחרי אופטימיזציה כבדה.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 4</div><p class="src">הרצאה 4 · נלמד ב-6.11</p></div>
+<h1>תזמון: מי ירוץ עכשיו?</h1>
+<p class="hook">איזו עבודה המעבד יריץ עכשיו, ואיך יודעים אם הבחירה טובה?</p>
+</div><p class="klead"><strong>המתזמן</strong> הוא החלק בקרנל שבוחר מי ירוץ. מודדים אותו לפי שני זמנים: כמה זמן עבר עד שהעבודה <strong>הסתיימה</strong>, וכמה עד שהיא <strong>התחילה להגיב</strong>. אין אלגוריתם שטוב בשניהם, ולכן מערכות אמיתיות משלבות כמה רעיונות ב-<strong><bdi dir="ltr">MLFQ</bdi></strong>.</p>
 
-<div class="box theory"><div class="box-title">המתזמן בוחר חוט</div><div class="box-body"><p>בפועל המתזמן בוחר <strong>חוט</strong> שירוץ, לא תהליך. השם „תזמון תהליכים” נשאר מסיבות היסטוריות, מהתקופה שבה לכל תהליך היה חוט אחד. בפרק הזה „עבודה” ו„תהליך” הם אותו דבר. ההסבר המלא בפרק <a href="threads.html#th-what">מקביליות</a>.</p></div></div>
 
+<div class="kbox theory"><div class="kbox-h"><span>המתזמן בוחר חוט</span></div><div class="kbox-b"><p>בפועל המתזמן בוחר <strong>חוט</strong> שירוץ, לא תהליך. השם „תזמון תהליכים” נשאר מסיבות היסטוריות, מהתקופה שבה לכל תהליך היה חוט אחד. בפרק הזה „עבודה” ו„תהליך” הם אותו דבר. ההסבר המלא בפרק <a href="threads.html#th-what">מקביליות</a>.</p></div></div>
 <h2 id="metrics">מדדים</h2>
-<div class="box formula"><div class="box-title">שני המדדים</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>שני המדדים</span></div><div class="kbox-b">
 <p><strong>Turnaround time</strong> – מהגעה ועד סיום:</p>
 <span class="fline">T_turnaround = T_completion − T_arrival</span>
 <p><strong>Response time</strong> – מהגעה ועד הפעם הראשונה שהעבודה מקבלת מעבד (חשוב לאינטראקטיביות):</p>
 <span class="fline">T_response = T_first_run − T_arrival</span>
 </div></div>
 <p>הנחות התחלתיות: מעבד אחד, וזמן הריצה של כל עבודה <strong>ידוע מראש</strong>. בהמשך נוריד את ההנחה הזאת.</p>
+<div class="kbox warn"><div class="kbox-h"><span>שלוש נקודות שחוזרות במבחן</span></div><div class="kbox-b"><ul><li><strong><bdi dir="ltr">Turnaround</bdi> נמדד מההגעה</strong>, לא מתחילת הריצה. עבודה שהגיעה בזמן 10 והסתיימה בזמן 70 קיבלה 60, ולא 70.</li><li><strong>המתזמן לא יודע מה יגיע.</strong> בכל רגע הוא מחליט רק לפי העבודות שכבר הגיעו.</li><li><strong><bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">FCFS</bdi></strong> הם שני שמות לאותו אלגוריתם.</li></ul></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 4 (6.11)</div><div class="box-body"><ul><li><bdi dir="ltr">Turnaround</bdi> נמדד מרגע ההגעה, לא מהרגע שהעבודה התחילה לרוץ. טעות נפוצה: עבודה B הגיעה בזמן 10 והסתיימה בזמן 70. ה-<bdi dir="ltr">turnaround</bdi> שלה הוא 60, לא 70.</li><li>האלגוריתם מחליט בכל רגע רק לפי מה שכבר הגיע. בזמן 0 הוא לא יודע שעבודות נוספות עומדות להגיע.</li><li><bdi dir="ltr">FIFO</bdi> ו-<bdi dir="ltr">FCFS</bdi> הם שני שמות לאותו אלגוריתם, ובמבחני עבר מופיעים שניהם.</li><li>במחשב אינטראקטיבי זמן התגובה חשוב יותר מהזמן הכולל: חשוב שהאות תופיע מיד כשמקלידים. לכן <bdi dir="ltr">Round Robin</bdi>, שגם לא צריך לדעת כמה זמן כל עבודה תרוץ.</li></ul></div></div>
 <h2 id="fcfs">FCFS, SJF, SRTF</h2>
 <div class="tbl"><table>
 <tr><th>אלגוריתם</th><th>כלל</th><th>קוטע (preemptive)</th><th>נכשל כש...</th></tr>
@@ -422,32 +414,30 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>SJF</strong> – Shortest Job First</td><td>הקצרה ביותר מבין אלה שהגיעו</td><td>לא, בהגדרה</td><td>הארוכה הגיעה לבד ראשונה, והקצרות מגיעות רגע אחריה</td></tr>
 <tr><td><strong>SRTF</strong> (נקרא גם <bdi dir="ltr">STCF</bdi>)</td><td>הכי פחות זמן <strong>שנותר</strong>; בכל הגעה בודקים מחדש</td><td>כן</td><td><bdi dir="ltr">Response time</bdi> גרוע: כולן באותו אורך, האחרונה מחכה</td></tr>
 </table></div>
-<p>הגרפים כאן נוצרים בסימולטור שבסוף הפרק, עם הנתונים מההרצאה:</p>
+<p>כך נראים שלושת האלגוריתמים על אותן עבודות:</p>
 <div id="lec-gantts"></div>
-
 <h3>שילוב <bdi dir="ltr">I/O</bdi></h3>
-<p>עבודה שיוזמת בקשת <bdi dir="ltr">I/O</bdi> לא משתמשת במעבד – היא <strong>Blocked</strong> – ולכן כדאי להריץ בינתיים עבודה אחרת. הגישה הנפוצה: מתייחסים לכל <strong>תת-עבודה</strong> כעבודה עצמאית. בדוגמת ההרצאה <bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">B</bdi> צריכים <bdi dir="ltr">30ms</bdi> מעבד כל אחד, ו-<bdi dir="ltr">A</bdi> עושה <bdi dir="ltr">10ms</bdi> <bdi dir="ltr">I/O</bdi> אחרי כל <bdi dir="ltr">10ms. SRTF</bdi> רואה את <bdi dir="ltr">A</bdi> כשלוש עבודות של <bdi dir="ltr">10ms</bdi>, ולכן מריץ את <bdi dir="ltr">A1</bdi>, ואז את <bdi dir="ltr">B</bdi> בזמן ש-<bdi dir="ltr">A</bdi> בהמתנה, ואת <bdi dir="ltr">A2</bdi> כשהוא מוכן (הוא קצר מהיתרה של <bdi dir="ltr">B</bdi>). כך ה-<bdi dir="ltr">I/O</bdi> וה-<bdi dir="ltr">CPU</bdi> חופפים.</p>
+<p>עבודה שמחכה ל-<bdi dir="ltr">I/O</bdi> לא משתמשת במעבד, היא <strong>חסומה</strong> (<bdi dir="ltr">Blocked</bdi>), ולכן כדאי להריץ בינתיים עבודה אחרת. מקובל להתייחס לכל קטע בין שתי בקשות <bdi dir="ltr">I/O</bdi> כעבודה נפרדת. לדוגמה, <bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">B</bdi> צריכות <span class="ltr" style="white-space:nowrap">30ms</span> מעבד כל אחת, ו-<bdi dir="ltr">A</bdi> עושה <span class="ltr" style="white-space:nowrap">10ms</span> של <bdi dir="ltr">I/O</bdi> אחרי כל <span class="ltr" style="white-space:nowrap">10ms</span>. <bdi dir="ltr">SRTF</bdi> רואה את <bdi dir="ltr">A</bdi> כשלוש עבודות של <span class="ltr" style="white-space:nowrap">10ms</span>: היא מריצה את <span class="ltr" style="white-space:nowrap">A1</span>, אחר כך את <bdi dir="ltr">B</bdi> בזמן ש-<bdi dir="ltr">A</bdi> מחכה, ואז את <span class="ltr" style="white-space:nowrap">A2</span>, שקצרה ממה שנשאר ל-<bdi dir="ltr">B</bdi>.</p>
 <figure>
-<svg viewBox="0 0 560 120" width="560" role="img" aria-label="SRTF עם I/O: A1 B A2 B A3 B">
-  <g font-size="13" text-anchor="middle" class="mono">
-    <text x="40" y="38" fill="var(--muted)">CPU</text><text x="40" y="78" fill="var(--muted)">I/O</text>
-    <rect x="70" y="20" width="70" height="28" fill="var(--example)"/><text x="105" y="39" fill="var(--surface)">A1</text>
-    <rect x="140" y="20" width="70" height="28" fill="var(--theory)"/><text x="175" y="39" fill="var(--surface)">B</text>
-    <rect x="210" y="20" width="70" height="28" fill="var(--example)"/><text x="245" y="39" fill="var(--surface)">A2</text>
-    <rect x="280" y="20" width="70" height="28" fill="var(--theory)"/><text x="315" y="39" fill="var(--surface)">B</text>
-    <rect x="350" y="20" width="70" height="28" fill="var(--example)"/><text x="385" y="39" fill="var(--surface)">A3</text>
-    <rect x="420" y="20" width="70" height="28" fill="var(--theory)"/><text x="455" y="39" fill="var(--surface)">B</text>
-    <rect x="140" y="60" width="70" height="28" fill="var(--example-bg)" stroke="var(--example)"/><text x="175" y="79" fill="var(--fg)">A</text>
-    <rect x="280" y="60" width="70" height="28" fill="var(--example-bg)" stroke="var(--example)"/><text x="315" y="79" fill="var(--fg)">A</text>
-    <g fill="var(--muted)" font-size="12"><text x="70" y="108">0</text><text x="210" y="108">20</text><text x="350" y="108">40</text><text x="490" y="108">60</text></g>
-  </g>
+<svg aria-label="SRTF עם I/O: A1 B A2 B A3 B" role="img" viewbox="0 0 560 120" width="560">
+<g class="mono" font-size="13" text-anchor="middle">
+<text fill="var(--muted)" x="40" y="38">CPU</text><text fill="var(--muted)" x="40" y="78">I/O</text>
+<rect fill="var(--example)" height="28" width="70" x="70" y="20"></rect><text fill="var(--surface)" x="105" y="39">A1</text>
+<rect fill="var(--theory)" height="28" width="70" x="140" y="20"></rect><text fill="var(--surface)" x="175" y="39">B</text>
+<rect fill="var(--example)" height="28" width="70" x="210" y="20"></rect><text fill="var(--surface)" x="245" y="39">A2</text>
+<rect fill="var(--theory)" height="28" width="70" x="280" y="20"></rect><text fill="var(--surface)" x="315" y="39">B</text>
+<rect fill="var(--example)" height="28" width="70" x="350" y="20"></rect><text fill="var(--surface)" x="385" y="39">A3</text>
+<rect fill="var(--theory)" height="28" width="70" x="420" y="20"></rect><text fill="var(--surface)" x="455" y="39">B</text>
+<rect fill="var(--example-bg)" height="28" stroke="var(--example)" width="70" x="140" y="60"></rect><text fill="var(--fg)" x="175" y="79">A</text>
+<rect fill="var(--example-bg)" height="28" stroke="var(--example)" width="70" x="280" y="60"></rect><text fill="var(--fg)" x="315" y="79">A</text>
+<g fill="var(--muted)" font-size="12"><text x="70" y="108">0</text><text x="210" y="108">20</text><text x="350" y="108">40</text><text x="490" y="108">60</text></g>
+</g>
 </svg>
 <figcaption>בזמן ש-<bdi dir="ltr">A</bdi> מחכה ל-<bdi dir="ltr">I/O</bdi>, <bdi dir="ltr">B</bdi> רץ – סך הכל <bdi dir="ltr">60ms</bdi> בלי זמן מת</figcaption>
 </figure>
-
 <h2 id="rr">Round Robin</h2>
 <p>מריצים עבודה ל<strong>פרוסת זמן</strong> <bdi dir="ltr">(time slice / scheduling quantum)</bdi>, עוברים לבאה בתור, וחוזרים על זה עד שכולן מסתיימות. עבודה חדשה נכנסת לסוף התור.</p>
-<div class="box example"><div class="box-title">דוגמה מההרצאה</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה: שלוש עבודות שוות</span></div><div class="kbox-b">
 <p><bdi dir="ltr">A, B, C</bdi> מגיעות ב-0, כל אחת 5 שניות, <bdi dir="ltr">quantum</bdi> של שנייה:</p>
 <div id="rr-gantt"></div>
 <p>זמן תגובה (<bdi dir="ltr">response</bdi>) של <bdi dir="ltr">A, B, C</bdi> הוא 0, 1, 2, בממוצע 1. זמן סיום (<bdi dir="ltr">turnaround</bdi>) הוא 13, 14, 15, בממוצע 14. <span class="keypoint">טוב לזמן תגובה, רע לזמן סיום.</span></p>
@@ -457,19 +447,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>קצר</td><td><bdi dir="ltr">Response time</bdi> טוב יותר</td><td>עלות ה-<bdi dir="ltr">context switch</bdi> שולטת בביצועים</td></tr>
 <tr><td>ארוך</td><td>"מפזר" את עלות ההחלפה <bdi dir="ltr">(amortize)</bdi></td><td><bdi dir="ltr">Response time</bdi> גרוע יותר</td></tr>
 </table></div>
-
 <h2 id="mlfq">Multi-Level Feedback Queue</h2>
 <p>במציאות מערכת ההפעלה לא יודעת כמה זמן עבודה תרוץ. המטרה: גם <bdi dir="ltr">turnaround</bdi> טוב (כמו <bdi dir="ltr">SRTF</bdi>, בלי לדעת אורכים) וגם <bdi dir="ltr">response</bdi> טוב (כמו <bdi dir="ltr">RR</bdi>). הרעיון: <strong>לנחש את העתיד לפי ההתנהגות בעבר.</strong></p>
 <figure>
-<svg viewBox="0 0 520 150" width="520" role="img" aria-label="שלושה תורים בעדיפויות שונות">
-  <g font-size="14" class="mono">
-    <text x="20" y="38" fill="var(--fg)">Q2 (high)</text><text x="20" y="83" fill="var(--fg)">Q1</text><text x="20" y="128" fill="var(--fg)">Q0 (low)</text>
-    <line x1="110" y1="45" x2="500" y2="45" stroke="var(--line)"/><line x1="110" y1="90" x2="500" y2="90" stroke="var(--line)"/><line x1="110" y1="135" x2="500" y2="135" stroke="var(--line)"/>
-    <circle cx="140" cy="30" r="15" fill="var(--example)"/><text x="140" y="35" fill="var(--surface)" text-anchor="middle">A</text>
-    <circle cx="180" cy="30" r="15" fill="var(--theory)"/><text x="180" y="35" fill="var(--surface)" text-anchor="middle">B</text>
-    <circle cx="140" cy="120" r="15" fill="var(--exercise)"/><text x="140" y="125" fill="var(--surface)" text-anchor="middle">C</text>
-    <text x="230" y="35" fill="var(--muted)" font-size="12">← RR between A and B; C waits</text>
-  </g>
+<svg aria-label="שלושה תורים בעדיפויות שונות" role="img" viewbox="0 0 520 150" width="520">
+<g class="mono" font-size="14">
+<text fill="var(--fg)" x="20" y="38">Q2 (high)</text><text fill="var(--fg)" x="20" y="83">Q1</text><text fill="var(--fg)" x="20" y="128">Q0 (low)</text>
+<line stroke="var(--line)" x1="110" x2="500" y1="45" y2="45"></line><line stroke="var(--line)" x1="110" x2="500" y1="90" y2="90"></line><line stroke="var(--line)" x1="110" x2="500" y1="135" y2="135"></line>
+<circle cx="140" cy="30" fill="var(--example)" r="15"></circle><text fill="var(--surface)" text-anchor="middle" x="140" y="35">A</text>
+<circle cx="180" cy="30" fill="var(--theory)" r="15"></circle><text fill="var(--surface)" text-anchor="middle" x="180" y="35">B</text>
+<circle cx="140" cy="120" fill="var(--exercise)" r="15"></circle><text fill="var(--surface)" text-anchor="middle" x="140" y="125">C</text>
+<text fill="var(--muted)" font-size="12" x="230" y="35">← RR between A and B; C waits</text>
+</g>
 </svg>
 </figure>
 <p>הניסיון הראשון (חדשה ← עליונה; ניצלה <bdi dir="ltr">quantum</bdi> שלם ← יורדת; ויתרה על המעבד ← נשארת) נכשל בשלוש דרכים, ולכל כשל יש תיקון:</p>
@@ -480,7 +469,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>Gaming</strong></td><td>מבצעים <bdi dir="ltr">I/O</bdi> קצר רגע לפני סוף ה-<bdi dir="ltr">quantum</bdi>, נשארים למעלה ומקבלים כמעט את כל המעבד</td><td><strong>חשבונאות טובה יותר:</strong> סופרים את <em>סך</em> הזמן שנוצל ברמה, בלי קשר לכמה פעמים העבודה ויתרה</td></tr>
 </table></div>
 <p><strong>כוונון:</strong> לתורים עליונים (אינטראקטיביים) פרוסות זמן קצרות, לתחתונים <bdi dir="ltr">(CPU-bound)</bdi> ארוכות.</p>
-<div class="box summary"><div class="box-title">חמשת הכללים של <bdi dir="ltr">MLFQ</bdi></div><div class="box-body">
+<div class="kbox summary"><div class="kbox-h"><span>חמשת הכללים של <bdi dir="ltr">MLFQ</bdi></span></div><div class="kbox-b">
 <ol>
 <li>אם העדיפות של <bdi dir="ltr">A</bdi> גבוהה מזו של <bdi dir="ltr">B</bdi> – <bdi dir="ltr">A</bdi> רץ ו-<bdi dir="ltr">B</bdi> לא.</li>
 <li>אם העדיפויות שוות – <bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">B</bdi> רצים ב-<bdi dir="ltr">RR</bdi>.</li>
@@ -489,34 +478,32 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>אחרי פרק זמן קבוע – כל העבודות עוברות לתור העליון.</li>
 </ol>
 </div></div>
+<div class="kbox theory"><div class="kbox-h"><span>מתי הכללים פועלים</span></div><div class="kbox-b"><ul><li><strong>עבודה בעדיפות גבוהה חוזרת מ-<bdi dir="ltr">I/O</bdi>:</strong> היא עוצרת מיד את העבודה שבעדיפות הנמוכה, גם באמצע פרוסת הזמן שלה.</li><li><strong>ב-<bdi dir="ltr">priority boost</bdi></strong> מעלים את כל העבודות לתור העליון, וגם מאפסים את הזמן שכל אחת צברה. בלעדיו העדיפות יכולה רק לרדת.</li></ul></div></div>
 
-<div class="box lect" data-lect="1"><div class="box-title">המרצה הדגיש · הרצאה 4 (6.11)</div><div class="box-body"><ul><li>הכלל הראשון תמיד נשאר: מריצים את העדיפות הגבוהה ביותר. אם עבודה בעדיפות גבוהה חוזרת להיות זמינה (למשל כשה-I/O שלה הסתיים), היא עוצרת את העבודה בעדיפות הנמוכה, גם באמצע ה-quantum שלה.</li><li>בלי <bdi dir="ltr">priority boost</bdi>, עדיפות יכולה רק לרדת. ב-<bdi dir="ltr">boost</bdi> מעלים את כל העבודות לתור העליון, ובנוסף מאפסים לכל אחת את הזמן שהיא כבר צברה ברמה.</li></ul></div></div>
 <h2 id="sim">סימולטור תזמון</h2>
 <p>הכניסו עבודות (זמן הגעה ואורך), בחרו אלגוריתם וקבלו <bdi dir="ltr">Gantt</bdi> ומדדים. במקרה של שוויון נבחרת העבודה שהגיעה קודם, ואז לפי סדר השמות. ב-<bdi dir="ltr">RR</bdi> עבודה שהגיעה נכנסת לתור לפני העבודה שזה עתה נקטעה.</p>
 <div class="sim">
-  <div class="chips ltr" id="presets"></div>
-  <div class="sim-row">
-    <label for="alg">אלגוריתם</label>
-    <select id="alg"><option value="FCFS">FCFS</option><option value="SJF">SJF</option><option value="SRTF">SRTF</option><option value="RR">Round Robin</option></select>
-    <label for="q">quantum</label><input id="q" type="number" min="1" value="1">
-    <button class="ghost" id="add" type="button">+ עבודה</button>
-    <button id="run" type="button">הרץ</button>
-  </div>
-  <div class="jobs" id="jobs"></div>
-  <div class="gantt" id="out" style="margin-top:12px"></div>
+<div class="chips ltr" id="presets"></div>
+<div class="sim-row">
+<label for="alg">אלגוריתם</label>
+<select id="alg"><option value="FCFS">FCFS</option><option value="SJF">SJF</option><option value="SRTF">SRTF</option><option value="RR">Round Robin</option></select>
+<label for="q">quantum</label><input id="q" min="1" type="number" value="1"/>
+<button class="ghost" id="add" type="button">+ עבודה</button>
+<button id="run" type="button">הרץ</button>
 </div>
-
-<div class="box summary"><div class="box-title">סיכום הפרק</div><div class="box-body"><ul>
+<div class="jobs" id="jobs"></div>
+<div class="gantt" id="out" style="margin-top:12px"></div>
+</div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום הפרק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">Turnaround</bdi> נמדד מרגע ההגעה, לא מרגע תחילת הריצה.</li>
 <li><bdi dir="ltr">FCFS</bdi> נכשל כשעבודה ארוכה מגיעה ראשונה (<bdi dir="ltr">convoy effect</bdi>). <bdi dir="ltr">SJF</bdi> מריץ את הקצרה מבין אלה שהגיעו. <bdi dir="ltr">SRTF</bdi> קוטע כשמגיעה עבודה קצרה יותר.</li>
 <li><bdi dir="ltr">Round Robin</bdi> טוב לזמן תגובה ורע לזמן סיום. <bdi dir="ltr">quantum</bdi> קצר משפר תגובה, אבל עלות ה-<bdi dir="ltr">context switch</bdi> גדלה.</li>
 <li>עבודה שמחכה ל-<bdi dir="ltr">I/O</bdi> לא משתמשת במעבד, ולכן מריצים בינתיים עבודה אחרת.</li>
 <li><bdi dir="ltr">MLFQ</bdi> מריץ תמיד את העדיפות הגבוהה ביותר, ו-<bdi dir="ltr">RR</bdi> בין עבודות באותה עדיפות. הקפצה תקופתית לעדיפות העליונה מונעת הרעבה.</li>
 </ul></div></div>
-
 </section>
-<a class="drill" href="https://eliorch.github.io/osque/#t=sched" target="_blank" rel="noopener"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<a class="drill" href="https://eliorch.github.io/osque/#t=sched" rel="noopener" target="_blank"><span class="dir">סיימת את הפרק?</span><span class="nm">מעבר לתרגול הפרק – שאלות ממבחנים ↗</span></a>
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="shell.html"><span class="dir">הנושא הקודם</span><span class="nm">3.3 · קריאות מערכת ו-shell</span></a>
 <a class="next" href="signals.html"><span class="dir">הנושא הבא</span><span class="nm">5.1 · ספירת תהליכים ופלטים</span></a>
 </nav>
@@ -824,7 +811,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];
