@@ -418,23 +418,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">📌 לקראת בוחן 2 · מקביליות</div>
-  <h1>לקראת בוחן 2: מקביליות, מחוטים ועד אובייקטי סנכרון</h1>
-<p class="hook">עמוד אחד שמרכז את כל מה שצריך לבוחן 2: מה ידוע על הבוחן, אילו נושאים בהיקף, הכללים שחוזרים בכל שאלה, הנקודות העדינות שהמתרגל הדגיש, ואיך ניגשים לכל סוג של שאלה. כל נושא מקושר לעמוד שמסביר אותו לעומק, וכל שאלה מקושרת לפתרון המלא באתר התרגול.</p>
-</div>
-<details class="ctx"><summary>📅 מהקורס: הרצאות 12–13 ומעבדות 7–9 (10.12–18.12)</summary><p>המידע על הבוחן מהרצאה 13 (17.12) וממעבדה 8 (18.12). הכללים והטכניקות מהרצאה 12 (סמפורים וקיפאון), ממעבדה 7 (מנעולים) וממעבדה 9 (תרגול שאלות מבחן על אובייקטי סנכרון). התמלול אוטומטי, ולכן את התאריכים כדאי לוודא במודל.</p></details>
+<div class="chaprow"><div class="ch-num">📌 חזרה · פרקים 8–10</div><p class="src">הרצאות 8–12 ומעבדות 6–9</p></div>
+<h1>חזרה על מקביליות: כללים וסוגי שאלות</h1>
+<p class="hook">הכללים, הנקודות שמתבלבלים בהן, ואיך ניגשים לכל סוג של שאלה על מקביליות.</p>
+</div><p class="klead">העמוד מרכז את כל נושא המקביליות, מ<strong>חוטים</strong> ועד <strong>סמפורים</strong> ו<strong>קיפאון</strong>. קודם מפה של הנושאים, אחר כך הכללים, ובסוף דרך פתרון לכל סוג שאלה. ההסבר המלא של כל נושא נמצא בעמוד שלו.</p>
 
-<h2 id="q2-info">מה ידוע על הבוחן</h2>
-<div class="box warn"><div class="box-title">בוחן 2</div><div class="box-body"><ul>
-<li><strong>מתי:</strong> ביום חמישי, 24.12, בשיעור („הבוחן שהולך להיות ביום חמישי בשיעור הבא”, מעבדה 8). כדאי לוודא במודל.</li>
-<li><strong>פורמט:</strong> „באותה מתכונת בדיוק” כמו בוחן 1 (הרצאה 13): 5 שאלות אמריקאיות, חצי שעה.</li>
-<li><strong>היקף:</strong> „כל מקביליות, מחוטים ועד אובייקטי סנכרון”. קלט/פלט ודיסקים (הרצאה 13) לא בבוחן, וגם <a href="kmod.html">מודול גרעין</a> לא: „זה יהיה בתרגיל”, והוא חומר למבחן.</li>
-<li><strong>מה מובטח:</strong> המתרגל: „אני יכול להבטיח לכם ששלושתם בבוחן”, כלומר מנעול קוראים-כותבים, משתנה תנאי וסמפור, „בצורה כזו או אחרת”. יש שתי גרסאות לבוחן (לשתי הקבוצות).</li>
-<li><strong>בוחן תרגול במודל:</strong> נפתח ב-18.12. את הניסיון הראשון צריך לעשות עד יום שלישי, 22.12, בשעה 12:00, בשביל הבונוס. אחר כך הוא נשאר פתוח עד שבוע אחרי הבוחן. „תתרגלו כמה שאתם רוצים, כמה שיותר.”</li>
-</ul>
-<p><a href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener">סימולציית בוחן 2 באתר התרגול ↗</a>: בוחן קצר מתוך כל השאלות הסגורות בהיקף.</p></div></div>
-
-<h2 id="q2-map">מפת החומר</h2>
+<p><a href="https://eliorch.github.io/osque/#quiz2" rel="noopener" target="_blank">סימולציית בוחן על מקביליות באתר התרגול ↗</a></p><h2 id="q2-map">מפת החומר</h2>
 <div class="tbl"><table>
 <tr><th>נושא</th><th>מה חייבים לדעת</th><th>איפה לקרוא</th></tr>
 <tr><td>חוטים ו-<bdi dir="ltr">race condition</bdi></td><td>מה משותף ומה לא, מחסנית לכל חוט, למה <code>counter++</code> נשבר, וריצה שבה המונה „מאבד” הגדלות</td><td><a href="threads.html">8.1</a></td></tr>
@@ -447,15 +436,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>סמפורים</td><td>ערך פנימי, ערכי אתחול, יצרן-צרכן עם סמפורים, הפילוסופים הסועדים</td><td><a href="semaphores.html">9.3</a></td></tr>
 <tr><td>קיפאון</td><td>ארבעת התנאים ואיך מונעים כל אחד, <bdi dir="ltr">livelock</bdi>, הפרת אטומיות והפרת סדר</td><td><a href="deadlock.html">10</a></td></tr>
 </table></div>
-
 <h2 id="q2-rules">הכללים שחייבים לזכור</h2>
-<div class="box formula"><div class="box-title">חוטים</div><div class="box-body"><ul>
+<div class="kbox formula"><div class="kbox-h"><span>חוטים</span></div><div class="kbox-b"><ul>
 <li><strong>לכל חוט:</strong> רגיסטרים, מחסנית ומזהה. <strong>משותף:</strong> קוד, משתנים גלובליים, <bdi dir="ltr">heap</bdi>, קבצים פתוחים. חוט יכול לגשת למחסנית של חוט אחר, אם הוא יודע את הכתובת.</li>
 <li><code>return</code> מ-<code>main</code> או <code>exit</code> מכל חוט מסיימים את כל התהליך. <code>pthread_exit</code> בחוט הראשי מסיים רק אותו.</li>
 <li><code>join</code>: לחוט מסוים, פעם אחת, מכל חוט באותו תהליך. <code>fork</code> משכפל רק את החוט הקורא.</li>
 <li>כל הפונקציות מחזירות 0 בהצלחה, ובודקים תמיד. בכישלון, פונקציות <code>pthread</code> מחזירות את קוד השגיאה עצמו (מדפיסים עם <code>strerror</code>), ופונקציות <code>sem</code> מחזירות 1− ומעדכנות את <code>errno</code> (מדפיסים עם <code>perror</code>).</li>
 </ul></div></div>
-<div class="box formula"><div class="box-title">מנעולים</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>מנעולים</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>תכונה</th><th>ההגדרה המדויקת</th></tr>
 <tr><td><bdi dir="ltr">Mutual exclusion</bdi> (חובה)</td><td>לא יכולים להיות שני חוטים בקטע הקריטי בו-זמנית.</td></tr>
@@ -464,10 +452,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>המנעול שאין בו את שתי הבעיות ומתאים לכל מספר של חוטים: <bdi dir="ltr">ticket lock</bdi> (עם <bdi dir="ltr">F&amp;A</bdi>). <bdi dir="ltr">TAS</bdi> ו-<bdi dir="ltr">CAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות. ב-<bdi dir="ltr">Linux</bdi>, <code>pthread_mutex_t</code> מקיים את שלוש התכונות, והוא מנעול היברידי.</p>
 </div></div>
-<div class="box formula"><div class="box-title">שלושת האובייקטים</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>שלושת האובייקטים</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>אובייקט</th><th>הפעולות</th><th>הכלל החשוב</th></tr>
-<tr><td>מנעול קוראים-כותבים</td><td>נעילה לקריאה, נעילה לכתיבה, ושחרור</td><td>בקטע הקריטי: כותב אחד לבד, או כל מספר של קוראים. במימוש מההרצאה הכותבים עלולים להיות מורעבים.</td></tr>
+<tr><td>מנעול קוראים-כותבים</td><td>נעילה לקריאה, נעילה לכתיבה, ושחרור</td><td>בקטע הקריטי יש כותב אחד לבד, או כל מספר של קוראים. במימוש הרגיל הכותבים עלולים להיות מורעבים.</td></tr>
 <tr><td>משתנה תנאי</td><td><code>wait(cv, m)</code>, <code>signal</code>, <code>broadcast</code></td><td><code>wait</code> משחרר את המנעול ונרדם בבת אחת. מי שהתעורר צריך לתפוס את המנעול מחדש, בלי עדיפות. אין זיכרון: <code>signal</code> בלי ממתינים הולך לאיבוד.</td></tr>
 <tr><td>סמפור</td><td><code>init</code>, <code>wait</code> (<bdi dir="ltr">down</bdi>), <code>post</code> (<bdi dir="ltr">up</bdi>)</td><td>הערך הפנימי לעולם לא שלילי. <code>wait</code> מוריד 1, או נחסם עד שאפשר. <code>post</code> מעלה 1 ומעיר אחד. ערך האתחול הוא כמה משאבים זמינים בהתחלה.</td></tr>
 </table></div>
@@ -477,14 +465,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>יצרן-צרכן עם סמפורים:</strong> <code>empty</code> מאותחל ל-<code>MAX</code>, <code>full</code> ל-0, ו-<code>mutex</code> ל-1. קודם <code>wait</code> על <code>empty</code> או <code>full</code>, ורק אחר כך על <code>mutex</code>. בסדר ההפוך יש קיפאון.</li>
 </ul>
 </div></div>
-<div class="box formula"><div class="box-title">קיפאון</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>קיפאון</span></div><div class="kbox-b">
 <p>ארבעת התנאים, וקיפאון קורה רק אם כולם מתקיימים: <strong>המתנה מעגלית</strong> (מונעים בסדר קבוע), <strong>החזקה והמתנה</strong> (מונעים עם מנעול-על, <code>master</code>), <strong>אין הפקעה</strong> (מונעים עם <code>trylock</code>: אם נכשלים, משחררים הכל ומתחילים מחדש, עם השהיה אקראית נגד <bdi dir="ltr">livelock</bdi>), <strong>מניעה הדדית</strong> (מונעים עם מבנה נתונים בלי מנעולים, בעזרת <bdi dir="ltr">CAS</bdi>).</p>
 </div></div>
-
 <h2 id="q2-fine">נקודות עדינות שנופלים בהן</h2>
-<div class="box warn"><div class="box-title">מה המתרגל הדגיש במעבדות 7–9</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>שמונה דברים שמתבלבלים בהם</span></div><div class="kbox-b"><ul>
 <li><strong><bdi dir="ltr">Deadlock freedom</bdi> של מנעול הוא לא קיפאון של המערכת.</strong> הראשון שואל על מנעול אחד: האם הוא יכול להיות פנוי, וכל מי שמנסה לא מצליח? השני שואל על קבוצת חוטים שמחכים זה לזה.</li>
-<li><strong>הוגנות לא אומרת „אם אני מנסה, אני מצליח”.</strong> היא אומרת שאם אחרים מצליחים, גם אני אצליח. מנעול שאף אחד לא מצליח לתפוס הוא הוגן: „כולנו שווים”.</li>
+<li><strong>הוגנות לא אומרת "אם אני מנסה, אני מצליח".</strong> היא אומרת שאם אחרים מצליחים, גם אני אצליח. לכן מנעול שאף אחד לא מצליח לתפוס נחשב הוגן.</li>
 <li><strong>יש מנעול שיש בו גם קיפאון וגם הרעבה.</strong> הדוגמה מהמעבדה: אם המזהה שלי 0, לולאה אינסופית, ואחרת מנעול רגיל. חוט 0 מורעב (כולם עוקפים אותו), ואם רק הוא מנסה, אף אחד לא מצליח. אבל לא בכל מנעול שיש בו אחד מהם יש גם את השני.</li>
 <li><strong>חוסר הוגנות לא תמיד רע.</strong> בטלפון עם 8 ליבות איטיות ו-4 מהירות, לפעמים עדיף לתת עדיפות למהירות.</li>
 <li><strong>מי שהתעורר מ-<code>wait</code> לא בהכרח ממשיך מיד, ולא בהכרח הבא בתור.</strong> הוא מתקדם רק כשהוא מצליח לתפוס את המנעול. ב-<code>broadcast</code> כולם מתעוררים, אבל כל אחד עדיין צריך לתפוס את המנעול.</li>
@@ -492,22 +479,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>קיפאון הוא „חסומים למרות שיש את המשאבים”.</strong> דרך אחרת לבדוק: אותם חוטים ואותן פעולות, בתזמון אחר, היו מתקדמים. אם גם בתזמון אחר אף אחד לא היה מתקדם (פשוט אין מוצרים), זה לא קיפאון.</li>
 <li><strong>ארבעת התנאים מניחים משאבים שמתנהגים כמו מנעול</strong> (תופסים ומשחררים). ביצרן-צרכן מחכים למשאב שעוד לא נוצר, ולכן סדר קבוע לא מספיק כדי למנוע קיפאון (23AA שאלה 7.2).</li>
 </ul></div></div>
-
 <h2 id="q2-patterns">סוגי שאלות ואיך פותרים</h2>
-<p>המתרגל: „סנכרון זה הנושא הכי מתקדם במקביליות, ובקורס בכלל.” הטכניקות מהמעבדות:</p>
 
-<div class="box example"><div class="box-title">1 · „האם ייתכן קיפאון?”: הולכים מהסוף להתחלה</div><div class="box-body">
-<p>„אל תנסו להריץ עד שיקרה קיפאון, אלא הפוך.” מניחים שכל החוטים חסומים, ושואלים: איפה כל אחד מהם יכול להיות חסום, ואילו ערכים זה מחייב?</p>
+<div class="kbox example"><div class="kbox-h"><span>1 · „האם ייתכן קיפאון?”: הולכים מהסוף להתחלה</span></div><div class="kbox-b">
+<p>לא מריצים עד שקורה קיפאון, אלא הולכים מהסוף: מניחים שכל החוטים חסומים, ושואלים איפה כל אחד מהם יכול להיות חסום, ואילו ערכים זה מחייב.</p>
 <p><strong>24AC שאלה 2.2:</strong> שלושה חוטים מסתובבים בלולאה, וכל אחד עושה <code>wait</code> על סמפור אחד ו-<code>post</code> לסמפור אחר, כך שנוצר מעגל: <bdi dir="ltr">S</bdi>, <bdi dir="ltr">U</bdi>, <bdi dir="ltr">T</bdi>. בהתחלה <code>S = 1</code>. קיפאון אומר ששלושתם חסומים ב-<code>wait</code>, כלומר <code>S = T = U = 0</code> בו-זמנית. אבל חוט שחסום ב-<code>wait</code> כבר השלים את ה-<code>post</code> של הסיבוב הקודם, ולכן כשכולם חסומים הסכום <code>S + T + U</code> שווה לסכום ההתחלתי, שהוא לפחות 1. סתירה: תמיד יש „אסימון” שמסתובב במעגל. <strong>אין קיפאון</strong>, לכל ערכי האתחול של <bdi dir="ltr">T</bdi> ו-<bdi dir="ltr">U</bdi> (בדקנו בהרצה של כל התזמונים).</p>
-<p>ההמשך (2.3): ערכי אתחול שמבטיחים את הפלט 123123: בדיוק אסימון אחד, אצל החוט שמדפיס 1. <code>S = 0</code>, <code>T = 1</code>, <code>U = 0</code>. <a href="https://eliorch.github.io/osque/#q=24AC-2" target="_blank" rel="noopener">הפתרון המלא ↗</a></p>
+<p>ההמשך (2.3): ערכי אתחול שמבטיחים את הפלט 123123: בדיוק אסימון אחד, אצל החוט שמדפיס 1. <code>S = 0</code>, <code>T = 1</code>, <code>U = 0</code>. <a href="https://eliorch.github.io/osque/#q=24AC-2" rel="noopener" target="_blank">הפתרון המלא ↗</a></p>
 </div></div>
-
-<div class="box example"><div class="box-title">2 · „הדגימו ריצה שמפילה את המנעול”</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>2 · „הדגימו ריצה שמפילה את המנעול”</span></div><div class="kbox-b">
 <p>נותנים <strong>ריצה חוקית</strong>, סדר אפשרי של הפקודות, שמביאה לשני חוטים בקטע הקריטי (אין מניעה הדדית), או לחוטים שמחכים לנצח מול מנעול פנוי (אין <bdi dir="ltr">deadlock freedom</bdi>). כותבים אותה כטבלה: צעד, חוט, פקודה, ערכי המשתנים. מנסים קודם עם שני חוטים: כמעט תמיד מספיקים. דוגמאות מהמעבדה: <a href="locks.html">שאלות המבחנים בעמוד 8.3</a>. <a href="locks.html#lsim">הסימולטור</a> עוזר להתאמן.</p>
 </div></div>
-
-<div class="box example"><div class="box-title">3 · „תקנו בכמה שורות”: מנעול קוראים-כותבים הוגן</div><div class="box-body">
-<p>קודם מגדירים מה זה הוגן. הכי פשוט: <strong>אף אחד לא עוקף אף אחד</strong>. קורא שמגיע אחרי כותב שמחכה, מחכה גם הוא, גם אם יש עכשיו רק קוראים בפנים. „יש לנו כבר מנגנון שמספק את זה: מנעול הוגן.” עוטפים את תחילת שתי פעולות התפיסה במנעול הוגן אחד (למשל <bdi dir="ltr">ticket lock</bdi>). שתי שורות, פעמיים:</p>
+<div class="kbox example"><div class="kbox-h"><span>3 · „תקנו בכמה שורות”: מנעול קוראים-כותבים הוגן</span></div><div class="kbox-b">
+<p>קודם מגדירים מה זה הוגן. הכי פשוט: <strong>אף אחד לא עוקף אף אחד</strong>. קורא שמגיע אחרי כותב שמחכה, מחכה גם הוא. לכן עוטפים את תחילת שתי פעולות התפיסה במנעול הוגן אחד, למשל <bdi dir="ltr">ticket lock</bdi>. שתי שורות, פעמיים:</p>
 <pre><code class="language-c">lock_t fair;                             /* a fair lock, e.g. a ticket lock */
 
 void acquire_readlock() {
@@ -522,20 +505,18 @@ void acquire_writelock() {
     lock(&amp;write_lock);                   /* ...so new readers queue behind it */
     unlock(&amp;fair);
 }</code></pre>
-<p>כותב שמחכה ל-<code>write_lock</code> מחזיק את <code>fair</code>, ולכן קוראים חדשים לא מתחילים לתפוס עד שהוא נכנס. זה הפתרון של 22BA שאלה 7, עם סמפורים בינאריים במקום מנעולים. <a href="https://eliorch.github.io/osque/#q=22BA-7" target="_blank" rel="noopener">הפתרון המלא ↗</a></p>
+<p>כותב שמחכה ל-<code>write_lock</code> מחזיק את <code>fair</code>, ולכן קוראים חדשים לא מתחילים לתפוס עד שהוא נכנס. זה הפתרון של 22BA שאלה 7, עם סמפורים בינאריים במקום מנעולים. <a href="https://eliorch.github.io/osque/#q=22BA-7" rel="noopener" target="_blank">הפתרון המלא ↗</a></p>
 </div></div>
-
-<div class="box example"><div class="box-title">4 · אובייקט סנכרון חדש: „מנעול לכל תור”</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>4 · אובייקט סנכרון חדש: „מנעול לכל תור”</span></div><div class="kbox-b">
 <p><strong>23AC שאלה 2, סניף דואר:</strong> פקיד אחד, תור רגיל ותור מהיר שעוקף את הרגיל. הטריק מהמעבדה: <strong>מנעול הוגן לכל תור.</strong> מי שמחזיק את המנעול של תור הוא הראשון בו, וכך מצמצמים הרבה חוטים שמחכים לשני חוטים בלבד: הראשון בכל תור.</p>
 <ul>
 <li><strong>מהיר:</strong> מגדילים מונה של ממתינים בתור המהיר (באופן אטומי), ותופסים את המנעול של התור המהיר.</li>
 <li><strong>רגיל:</strong> תופסים את המנעול של התור הרגיל (עכשיו אני ראשון בו), ואז <strong>מצטרפים לתור המהיר:</strong> תופסים גם את המנעול שלו. כשמגיע התור, אם יש ממתינים במהיר, משחררים את המנעול המהיר ומצטרפים שוב לסוף, בלולאה.</li>
 <li><strong>יציאה:</strong> משחררים את המנעולים שתפסנו, ומורידים את המונה.</li>
 </ul>
-<p>„אל תפחדו להרכיב דברים”, ו„אל תפחדו ממנעולים”. מנעול שתופסים אצל כל מי שמעורב הופך את הבעיה לקוד רגיל, בלי מקביליות. הרבה פתרונות במבחן ניסו לסנכרן את כל החוטים בבת אחת. חלקם נכונים, אבל מסורבלים. הפתרון הפשוט, עם הצטרפות לתור המהיר, „קיבל את רוב הניקוד” כבר בלי הלולאה. <a href="https://eliorch.github.io/osque/#q=23AC-2" target="_blank" rel="noopener">הפתרון המלא ↗</a></p>
+<p>מנעול שתופסים אצל כל מי שמעורב הופך את הבעיה לקוד רגיל, בלי מקביליות. לא חייבים לסנכרן את כל החוטים בבת אחת. גם הפתרון הפשוט, עם ההצטרפות לתור המהיר ובלי הלולאה, מקבל את רוב הניקוד. <a href="https://eliorch.github.io/osque/#q=23AC-2" rel="noopener" target="_blank">הפתרון המלא ↗</a></p>
 </div></div>
-
-<div class="box example"><div class="box-title">5 · קיפאון ביצרן-צרכן, ותיקון לפי ארבעת התנאים</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>5 · קיפאון ביצרן-צרכן, ותיקון לפי ארבעת התנאים</span></div><div class="kbox-b">
 <p><strong>23AA שאלה 7:</strong> כמה מחסנים, ופעולה <code>consume_several</code> שאמורה לצרוך מוצר מכמה מחסנים בבת אחת. בפועל היא „משריינת” מוצר מחסן אחרי מחסן, ונחסמת באמצע. הריצה, עם 2 מחסנים של מקום אחד, מוצר במחסן 0 ובלי מוצר במחסן 1:</p>
 <div class="tbl"><table>
 <tr><th class="num">צעד</th><th>מה קורה</th><th>מחסן 0</th></tr>
@@ -543,16 +524,14 @@ void acquire_writelock() {
 <tr><td class="num">2</td><td>B קורא ל-<code>consume(0)</code>, ונחסם: <code>full[0] = 0</code>.</td><td></td></tr>
 <tr class="hl"><td class="num">3</td><td>C רוצה לייצר למחסן 0 ואחר כך למחסן 1. הוא קורא ל-<code>produce(0)</code>, ונחסם: <code>empty[0] = 0</code>.</td><td>„ריק” וגם „מלא” בבת אחת</td></tr>
 </table></div>
-<p>A מחכה למוצר במחסן 1, שיגיע רק מ-C. C מחכה שמישהו יוציא את המוצר ממחסן 0, אבל B חסום, ו-A „שריין” את המוצר ולא יוציא אותו. B, למשל, היה מתקדם בתזמון אחר, ולכן זה קיפאון. <strong>התיקון:</strong> לעבור על התנאים. סדר קבוע לא עוזר כאן, ובלי מנעולים אי אפשר. נשאר „אין הפקעה”: <code>sem_trywait</code> במקום <code>sem_wait</code>, ואם נכשלים, מחזירים (<code>post</code>) את כל מה שתפסנו ומתחילים מחדש. „מי שעושה את הרעיון נכון עושה 90 אחוז מהעסק.” <a href="https://eliorch.github.io/osque/#q=23AA-7" target="_blank" rel="noopener">הפתרון המלא ↗</a></p>
+<p><bdi dir="ltr">A</bdi> מחכה למוצר במחסן 1, שיגיע רק מ-<bdi dir="ltr">C</bdi>. <bdi dir="ltr">C</bdi> מחכה שמישהו יוציא את המוצר ממחסן 0, אבל <bdi dir="ltr">B</bdi> חסום, ו-<bdi dir="ltr">A</bdi> "שריין" את המוצר ולא יוציא אותו. <bdi dir="ltr">B</bdi> היה מתקדם בתזמון אחר, ולכן זה קיפאון. <strong>התיקון:</strong> <code dir="ltr">sem_trywait</code> במקום <code dir="ltr">sem_wait</code>. אם נכשלים, מחזירים עם <code dir="ltr">post</code> את כל מה שתפסנו ומתחילים מחדש. <a href="https://eliorch.github.io/osque/#q=23AA-7" rel="noopener" target="_blank">הפתרון המלא ↗</a></p>
 </div></div>
-
-<div class="box theory"><div class="box-title">ועוד מהמעבדות</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>ועוד מהמעבדות</span></div><div class="kbox-b"><ul>
 <li><strong>ערכי אתחול:</strong> שואלים „מה המשאב?” ו„כמה יש ממנו בהתחלה?”.</li>
 <li><strong>„הרעיון יותר חשוב מהמימוש הספציפי.”</strong> כמעט לכל שאלת מקביליות יש פתרון פשוט ופתרון מסובך. עוצרים לחשוב לפני שכותבים.</li>
 <li><strong>מניחים כל תזמון אפשרי.</strong> מימוש שעובד רק בסדר מסוים הוא שגוי.</li>
 <li><strong>מותר להשתמש במה שנלמד</strong> (מנעולים הוגנים, <bdi dir="ltr">F&amp;A</bdi>, סמפורים), אלא אם השאלה אוסרת. קוראים את התנאים בשאלה: לפעמים מותר לשנות רק שורות מסוימות.</li>
 </ul></div></div>
-
 <h2 id="q2-self">בדיקה עצמית</h2>
 <p>עשר טענות. החליטו אם כל אחת נכונה או לא, ורק אז פתחו את התשובה.</p>
 <div class="q2-self">
@@ -567,10 +546,9 @@ void acquire_writelock() {
 <details class="sol"><summary>9. ביצרן-צרכן עם סמפורים, הסדר בין <code>wait(&amp;mutex)</code> ל-<code>wait(&amp;empty)</code> לא משנה.</summary><p><strong>לא נכון.</strong> אם תופסים קודם את <code>mutex</code>, מי שנחסם על <code>empty</code> או <code>full</code> מחזיק את המנעול, ומי שאמור להעיר אותו לא יכול להיכנס: קיפאון.</p></details>
 <details class="sol"><summary>10. <code>trylock</code> עם שחרור וניסיון חוזר מונע קיפאון, אבל עלול לגרום ל-<bdi dir="ltr">livelock</bdi>.</summary><p><strong>נכון.</strong> שני החוטים יכולים להיכשל שוב ושוב באותו קצב. מוסיפים השהיה אקראית, או מנעול-על הוגן.</p></details>
 </div>
-<p>עוד תרגול: <a href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener">סימולציית בוחן 2 ↗</a>, ובוחן התרגול במודל.</p>
+<p>עוד תרגול: <a href="https://eliorch.github.io/osque/#quiz2" rel="noopener" target="_blank">סימולציית בוחן 2 ↗</a>, ובוחן התרגול במודל.</p>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="sum-concurrency.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 סיכום: מקביליות</span></a>
 <a class="next" href="io.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 11 · קלט/פלט ודיסקים</span></a>
 </nav>

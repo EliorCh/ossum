@@ -433,23 +433,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 12 · מערכות קבצים · חלק 2 מתוך 3</div>
-  <h1>VSFS: איך מערכת קבצים בנויה על הדיסק</h1>
-<p class="hook">מערכת קבצים היא תוכנה בלבד, ויש הרבה כאלה. הקורס לומד את <bdi dir="ltr">VSFS</bdi> (<bdi dir="ltr">Very Simple File System</bdi>), גרסה פשוטה של מערכת הקבצים הקלאסית של <bdi dir="ltr">UNIX</bdi>. שתי שאלות: אילו מבנים יושבים על הדיסק, ואילו מהם קוראים וכותבים בכל פעולה. רוב שאלות המבחן על מערכות קבצים הן חישובים על שתי השאלות האלה.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>בלוק</dt><dd>יחידת ההקצאה של מערכת הקבצים. הגודל הנפוץ <bdi dir="ltr">4KB</bdi>, ממוספרים מ-0 עד <bdi dir="ltr">N − 1</bdi>.</dd>
-<dt><bdi dir="ltr">Data region</bdi></dt><dd>החלק בדיסק שבו נמצא התוכן של הקבצים והתיקיות.</dd>
-<dt>טבלת ה-<bdi dir="ltr">inode</bdi>-ים</dt><dd>הבלוקים שבהם שמורים ה-<bdi dir="ltr">inode</bdi>-ים. בדרך כלל 256 בתים ל-<bdi dir="ltr">inode</bdi>, כלומר 16 בבלוק של <bdi dir="ltr">4KB</bdi>.</dd>
-<dt><bdi dir="ltr">Bitmap</bdi></dt><dd>ביט לכל בלוק נתונים (או לכל <bdi dir="ltr">inode</bdi>): האם הוא תפוס.</dd>
-<dt><bdi dir="ltr">Superblock</bdi></dt><dd>מידע על מערכת הקבצים כולה. מערכת ההפעלה קוראת אותו ב-<bdi dir="ltr">mount</bdi>.</dd>
-<dt>מצביע עקיף</dt><dd>מצביע לבלוק שכולו מצביעים לבלוקי נתונים.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת File Systems</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">File Systems</bdi> (שקפים 19–42), בלי תמלול של ההרצאה. שאלות חישוב על <bdi dir="ltr">VSFS</bdi> יש בכמעט כל מבחן (למשל 23AA שאלה 8, ‏23AC שאלה 3, ‏24AC שאלה 3), והמחשבון בעמוד בודק את שיטת הספירה שלהן.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 12 · מערכות קבצים · חלק 2 מתוך 3</div><p class="src">מצגת מערכות קבצים</p></div>
+<h1><bdi dir="ltr">VSFS</bdi>: מבנה של מערכת קבצים על הדיסק</h1>
+<p class="hook">אילו מבנים מערכת קבצים שומרת על הדיסק, וכמה מהם נוגעים בכל פעולה?</p>
+</div><p class="klead"><strong><bdi dir="ltr">VSFS</bdi></strong> היא מערכת קבצים פשוטה שמדגימה איך זה עובד. היא מחלקת את הדיסק ל<strong>בלוקים</strong> של <span class="ltr" style="white-space:nowrap">4KB</span>: חלק קטן לניהול (<strong><bdi dir="ltr">superblock</bdi></strong>, <strong><bdi dir="ltr">bitmaps</bdi></strong> וטבלת ה-<strong><bdi dir="ltr">inodes</bdi></strong>), וכל השאר לנתונים. קובץ גדול נשמר בעזרת מצביעים לבלוקים של מצביעים.</p>
+
 
 <h2 id="vs-layout">חלוקת הדיסק</h2>
-<p>הדוגמה מהמצגת: דיסק קטן של 64 בלוקים של <bdi dir="ltr">4KB</bdi>.</p>
-<div class="vs-map" aria-label="64 בלוקים: superblock, שני bitmaps, 5 בלוקי inodes ו-56 בלוקי נתונים">
+<p>לדוגמה, דיסק קטן של 64 בלוקים של <span class="ltr" style="white-space:nowrap">4KB</span>:</p>
+<div aria-label="64 בלוקים: superblock, שני bitmaps, 5 בלוקי inodes ו-56 בלוקי נתונים" class="vs-map">
 <span class="vb s">S</span><span class="vb b">i</span><span class="vb b">d</span><span class="vb i">I</span><span class="vb i">I</span><span class="vb i">I</span><span class="vb i">I</span><span class="vb i">I</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span><span class="vb d">D</span>
 </div>
 <p class="muted-note">16 הבלוקים הראשונים (0 עד 15). הבלוקים 16 עד 63 הם כולם נתונים (<bdi dir="ltr">D</bdi>).</p>
@@ -462,7 +454,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="mono">8–63</td><td><strong><bdi dir="ltr">D</bdi>:</strong> ה-<bdi dir="ltr">data region</bdi>, ‏56 בלוקים.</td></tr>
 </table></div>
 <span class="fline">4 KB / 256 B = 16 inodes per block</span>
-
 <h2 id="vs-alloc">איפה הנתונים של קובץ: שיטות הקצאה</h2>
 <p>ה-<bdi dir="ltr">inode</bdi> צריך לדעת איפה הבלוקים של הקובץ. השאלות שבודקים לכל שיטה: יש פרגמנטציה חיצונית? הקובץ יכול לגדול? מה הביצועים בגישה רציפה ובגישה אקראית? כמה מקום הולך על מטא-דאטה?</p>
 <div class="tbl"><table>
@@ -474,9 +465,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong><bdi dir="ltr">Extents</bdi></strong></td><td>מערך קטן (2–6) של קטעים: מצביע לבלוק ואורך</td><td>עוזר נגד פרגמנטציה חיצונית</td><td>עד שנגמרים ה-<bdi dir="ltr">extents</bdi></td><td>מצוין</td><td>פשוט</td><td>מעט</td></tr>
 </table></div>
 <p>הרבה מערכות קבצים משתמשות באינדקס רב-רמתי (<bdi dir="ltr">ext2</bdi>, <bdi dir="ltr">ext3</bdi>, מערכת הקבצים של <bdi dir="ltr">UNIX</bdi>). <bdi dir="ltr">XFS</bdi> ו-<bdi dir="ltr">ext4</bdi> משתמשות ב-<bdi dir="ltr">extents</bdi>.</p>
-
 <h2 id="vs-index">אינדקס רב-רמתי: מצביעים ישירים ועקיפים</h2>
-<div class="box theory"><div class="box-title">אופטימיזציה לקבצים קטנים</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>אופטימיזציה לקבצים קטנים</span></div><div class="kbox-b">
 <p>ב-<bdi dir="ltr">inode</bdi> יש מספר קבוע של מצביעים <strong>ישירים</strong>, שמספיקים לקבצים קטנים. לקבצים גדולים יש מצביע <strong>עקיף:</strong> מצביע לבלוק נתונים רגיל שכולו מצביעים. אם בבלוק יש <bdi dir="ltr">k</bdi> מצביעים:</p>
 <div class="tbl"><table>
 <tr><th>מצביע</th><th>מצביע אל</th><th>כמה בלוקי נתונים</th></tr>
@@ -487,16 +477,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>גם הבלוקים העקיפים עצמם יושבים ב-<bdi dir="ltr">data region</bdi>, ולכן הם תופסים מקום ונספרים בקריאות ובכתיבות.</p>
 </div></div>
-<div class="box example"><div class="box-title">הדוגמה מהמצגת: קובץ של <bdi dir="ltr">4GB</bdi></div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>קובץ של <span class="ltr" style="white-space:nowrap">4GB</span></span></div><div class="kbox-b">
 <p>בלוק <bdi dir="ltr">4KB</bdi>, מצביע של 4 בתים, ‏12 מצביעים ישירים, מצביע עקיף אחד ומצביע עקיף כפול אחד.</p>
 <span class="fline">k = 4 KB / 4 B = 1024 pointers per block</span>
 <span class="fline">max size = (12 + 1024 + 1024²) · 4 KB</span>
 <span class="fline">= 1,049,612 · 4096 B ≈ 4.004 GB</span>
 </div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל · כמה בלוקים קוראים? (לפי 24AC שאלה 3)</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל · כמה בלוקים קוראים? (לפי 24AC שאלה 3)</span></div><div class="kbox-b">
 <p>בלוק של 512 בתים, מצביע של 8 בתים. ב-<bdi dir="ltr">inode</bdi> יש 10 מצביעים ישירים, ומצביע עקיף, עקיף כפול ועקיף משולש, אחד מכל סוג. כמה בלוקים צריך לקרוא כדי לקרוא קובץ שלם של <bdi dir="ltr">100KB</bdi>, אם הקובץ כבר פתוח?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <span class="fline">k = 512 / 8 = 64</span>
 <span class="fline">data blocks = 100 KB / 512 B = 200</span>
 <p>מחלקים את 200 הבלוקים לפי סדר המצביעים: 10 ישירים, 64 דרך העקיף, ו-126 הנותרים דרך העקיף הכפול. ‏126 בלוקים צריכים 2 בלוקים עקיפים מתחת לבלוק העקיף הכפול (64 + 62).</p>
@@ -508,21 +497,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>הבלוק העקיף הכפול, 2 בלוקים עקיפים, ו-126 בלוקי נתונים</td><td class="num mono">129</td></tr>
 <tr class="hl"><td>סך הכל</td><td class="num mono">205</td></tr>
 </table></div>
-<p>אותה תשובה כמו בפתרון שבאתר התרגול. אפשר לבדוק במחשבון למטה.</p>
-</details></div></div>
-
+<p>אפשר לבדוק במחשבון למטה.</p>
+</div></details></div></div>
 <h3>מחשבון: גודל מקסימלי ובלוקים לקובץ</h3>
 <p>המחשבון מניח, כמו בפתרונות המבחנים, שכל ה-<bdi dir="ltr">bitmap</bdi> של הנתונים בבלוק אחד, שה-<bdi dir="ltr">inode</bdi> בבלוק משלו, ושהקובץ החדש נוצר בתיקייה קיימת שהנתיב שלה כבר במטמון.</p>
 <div class="icalc" id="icalc"></div>
-
 <h2 id="vs-free">בלוקים פנויים ו-<bdi dir="ltr">superblock</bdi></h2>
 <ul>
 <li><strong>איך מוצאים בלוק נתונים פנוי או <bdi dir="ltr">inode</bdi> פנוי?</strong> רשימה של הפנויים (<bdi dir="ltr">free list</bdi>), או, ב-<bdi dir="ltr">VSFS</bdi>, ‏<bdi dir="ltr">bitmap</bdi>: אחד ל-<bdi dir="ltr">data region</bdi> ואחד לטבלת ה-<bdi dir="ltr">inode</bdi>-ים.</li>
 <li><strong><bdi dir="ltr">Superblock</bdi>:</strong> ב-<bdi dir="ltr">mount</bdi> מערכת ההפעלה קוראת אותו כדי לאתחל את מערכת הקבצים: כמה <bdi dir="ltr">inode</bdi>-ים ובלוקים יש, ואיפה מתחילה טבלת ה-<bdi dir="ltr">inode</bdi>-ים.</li>
 </ul>
-
 <h2 id="vs-access">כמה גישות לדיסק לכל פעולה</h2>
-<p>השורש הוא <bdi dir="ltr">inode</bdi> 2, במקום ידוע. ארבע הפעולות מהמצגת, על הקובץ <code>/foo/bar</code>:</p>
+<p>השורש הוא <bdi dir="ltr">inode</bdi> 2, במקום ידוע. ארבע פעולות על הקובץ <code dir="ltr">/foo/bar</code>:</p>
 <div class="tbl"><table>
 <tr><th>פעולה</th><th>קריאות</th><th>כתיבות</th></tr>
 <tr><td><strong><code>open</code></strong> (הקובץ קיים)</td><td><bdi dir="ltr">inode</bdi> של השורש, תוכן השורש (מוצאים את <code>foo</code>), ‏<bdi dir="ltr">inode</bdi> של <code>foo</code>, תוכן <code>foo</code> (מוצאים את <code>bar</code>), ‏<bdi dir="ltr">inode</bdi> של <code>bar</code>. <strong>5 קריאות רק כדי לפתוח קובץ.</strong></td><td>–</td></tr>
@@ -530,22 +516,20 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong><code>write</code></strong> (פתוח, צריך בלוק חדש)</td><td>ה-<bdi dir="ltr">bitmap</bdi> של הנתונים, וה-<bdi dir="ltr">inode</bdi> של <code>bar</code>.</td><td>ה-<bdi dir="ltr">bitmap</bdi> (סימון הבלוק החדש), ה-<bdi dir="ltr">inode</bdi> (המצביע החדש), והבלוק עצמו.</td></tr>
 <tr><td><strong>יצירה</strong> של <code>/foo/bar</code></td><td>ה-<bdi dir="ltr">bitmap</bdi> של ה-<bdi dir="ltr">inode</bdi>-ים, הבלוק של ה-<bdi dir="ltr">inode</bdi> שנמצא, ‏<bdi dir="ltr">inode</bdi> השורש, תוכן השורש, ‏<bdi dir="ltr">inode</bdi> של <code>foo</code>, ותוכן <code>foo</code>.</td><td>ה-<bdi dir="ltr">bitmap</bdi> של ה-<bdi dir="ltr">inode</bdi>-ים, ה-<bdi dir="ltr">inode</bdi> של <code>bar</code>, תוכן <code>foo</code> (רשומה חדשה), וה-<bdi dir="ltr">inode</bdi> של <code>foo</code> (זמן שינוי). אם התיקייה צריכה לגדול, יש עוד גישות.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title"><bdi dir="ltr">Caching</bdi> ו-<bdi dir="ltr">buffering</bdi></div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span><bdi dir="ltr">Caching</bdi> ו-<bdi dir="ltr">buffering</bdi></span></div><div class="kbox-b">
 <p>פעולות פשוטות עולות הרבה גישות לדיסק, ונתיב ארוך יכול לעלות מאות קריאות. הפתרון: לשמור בלוקים חשובים ב-<bdi dir="ltr">RAM</bdi>.</p>
 <ul>
 <li><strong><bdi dir="ltr">Write buffering</bdi>:</strong> מאחדים עדכונים (למשל כמה שינויים באותו <bdi dir="ltr">bitmap</bdi>) לכתיבה אחת, מתזמנים את הכתיבות לדיסק בהמשך, ולפעמים חוסכים אותן לגמרי (קובץ שנוצר ונמחק לפני שנכתב).</li>
 <li><strong>המחיר:</strong> נתונים שעוד לא נכתבו הולכים לאיבוד בקריסה. על זה החלק הבא.</li>
 </ul></div></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">VSFS</bdi>: ‏<bdi dir="ltr">superblock</bdi>, ‏<bdi dir="ltr">bitmap</bdi> ל-<bdi dir="ltr">inode</bdi>-ים, ‏<bdi dir="ltr">bitmap</bdi> לנתונים, טבלת <bdi dir="ltr">inode</bdi>-ים (16 בבלוק של <bdi dir="ltr">4KB</bdi>), ו-<bdi dir="ltr">data region</bdi>.</li>
 <li>שיטות הקצאה: רציפה, רשימה מקושרת, <bdi dir="ltr">FAT</bdi>, אינדקס ו-<bdi dir="ltr">extents</bdi>. כל אחת עם יתרונות וחסרונות בפרגמנטציה, גדילה, גישה ומטא-דאטה.</li>
 <li>אינדקס רב-רמתי: <bdi dir="ltr">k</bdi> = גודל בלוק חלקי גודל מצביע. ישיר: 1, עקיף: <bdi dir="ltr">k</bdi>, כפול: <bdi dir="ltr">k²</bdi>, משולש: <bdi dir="ltr">k³</bdi>. גם בלוקי המצביעים נספרים.</li>
 <li><code>open</code> של <code>/foo/bar</code>: ‏5 קריאות. <code>read</code>: ‏2 קריאות וכתיבה (זמן גישה). <code>write</code> עם בלוק חדש: 2 קריאות ו-3 כתיבות.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="files.html"><span class="dir">הנושא הקודם</span><span class="nm">12.1 · קבצים, inode ותיקיות</span></a>
 <a class="next" href="crash.html"><span class="dir">הנושא הבא</span><span class="nm">12.3 · קריסות ו-journaling</span></a>
 </nav>

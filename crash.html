@@ -433,29 +433,20 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 12 · מערכות קבצים · חלק 3 מתוך 3</div>
-  <h1>עקביות אחרי קריסה: fsck ו-journaling</h1>
-<p class="hook">המבנים של מערכת הקבצים חייבים להישאר על הדיסק, ולהתעדכן נכון גם כשהחשמל נופל או המערכת קורסת באמצע. הבעיה: עדכון אחד דורש כמה כתיבות, והדיסק מבצע אותן אחת אחרי השנייה. קריסה יכולה לקרות בכל רגע ביניהן, ולהשאיר את המבנים על הדיסק סותרים זה את זה.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Crash consistency</bdi></dt><dd>הבעיה: איך מעבירים את מערכת הקבצים ממצב עקבי אחד לאחר באופן אטומי, כשהדיסק כותב בלוק אחד בכל פעם.</dd>
-<dt><bdi dir="ltr">fsck</bdi></dt><dd>כלי של <bdi dir="ltr">UNIX</bdi> שסורק את כל מערכת הקבצים אחרי קריסה, ומתקן סתירות במטא-דאטה.</dd>
-<dt><bdi dir="ltr">Journaling</bdi></dt><dd>„רישום מראש” (<bdi dir="ltr">write-ahead logging</bdi>): לפני שמעדכנים את המבנים, כותבים ליומן מה עומדים לעשות.</dd>
-<dt>טרנזקציה</dt><dd>עדכון אחד ביומן: בלוק התחלה (<bdi dir="ltr">TxB</bdi>), הבלוקים המעודכנים, ובלוק סיום (<bdi dir="ltr">TxE</bdi>).</dd>
-<dt><bdi dir="ltr">Checkpoint</bdi></dt><dd>כתיבה של העדכונים מהיומן למקומות הקבועים שלהם במערכת הקבצים.</dd>
-<dt><bdi dir="ltr">fsync</bdi></dt><dd>קריאת מערכת שמכריחה לכתוב לדיסק את כל מה שמחכה בזיכרון עבור קובץ מסוים.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת File Systems</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">File Systems</bdi> (שקפים 43–68), בלי תמלול של ההרצאה. שאלות ממבחנים על <bdi dir="ltr">journaling</bdi> ועל <bdi dir="ltr">crash consistency</bdi> יש באתר התרגול.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 12 · מערכות קבצים · חלק 3 מתוך 3</div><p class="src">מצגת מערכות קבצים</p></div>
+<h1>עקביות אחרי קריסה: <bdi dir="ltr">fsck</bdi> ו-<bdi dir="ltr">journaling</bdi></h1>
+<p class="hook">החשמל נפל באמצע כתיבה. איך מוודאים שמערכת הקבצים עדיין תקינה?</p>
+</div><p class="klead">הוספה לקובץ דורשת כמה כתיבות נפרדות, והדיסק מבצע אותן אחת אחרי השנייה. קריסה באמצע משאירה מבנים <strong>שסותרים</strong> זה את זה. אפשר לתקן אחר כך עם סריקה (<strong><bdi dir="ltr">fsck</bdi></strong>), אבל זה איטי. הפתרון המקובל הוא <strong><bdi dir="ltr">journaling</bdi></strong>: רושמים ביומן מה עומדים לעשות, ורק אז מבצעים.</p>
+
 
 <h2 id="cr-problem">הבעיה: עדכון אחד, שלוש כתיבות</h2>
-<p>הדוגמה מהמצגת: מוסיפים <bdi dir="ltr">4KB</bdi> לסוף קובץ קיים (<code>open</code>, <code>lseek</code>, <code>write</code> של <bdi dir="ltr">4KB</bdi>, <code>close</code>). לקובץ היה בלוק נתונים אחד (<bdi dir="ltr">Da</bdi>), ועכשיו צריך עוד אחד (<bdi dir="ltr">Db</bdi>). צריך לכתוב שלושה בלוקים:</p>
+<p>לדוגמה, מוסיפים <span class="ltr" style="white-space:nowrap">4KB</span> לסוף קובץ קיים. לקובץ היה בלוק נתונים אחד (<code dir="ltr">Da</code>), ועכשיו צריך עוד אחד (<code dir="ltr">Db</code>). צריך לכתוב שלושה בלוקים:</p>
 <div class="tbl"><table>
 <tr><th>כתיבה</th><th>מה משתנה</th></tr>
 <tr><td><strong><bdi dir="ltr">B</bdi>:</strong> ה-<bdi dir="ltr">bitmap</bdi> של הנתונים</td><td>מסמנים את הבלוק החדש כתפוס.</td></tr>
 <tr><td><strong><bdi dir="ltr">I</bdi>:</strong> ה-<bdi dir="ltr">inode</bdi></td><td>מ-<bdi dir="ltr">I[v1]</bdi> ל-<bdi dir="ltr">I[v2]</bdi>: מצביע חדש ל-<bdi dir="ltr">Db</bdi>, וגודל חדש.</td></tr>
 <tr><td><strong><bdi dir="ltr">Db</bdi>:</strong> בלוק הנתונים החדש</td><td>התוכן עצמו.</td></tr>
 </table></div>
-
 <h2 id="cr-scen">מה קורה בכל קריסה</h2>
 <p>אם המערכת קורסת אחרי שרק חלק מהכתיבות הגיעו לדיסק:</p>
 <div class="tbl"><table>
@@ -467,8 +458,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>ה-<bdi dir="ltr">inode</bdi> ו-<bdi dir="ltr">Db</bdi></td><td>הנתונים נכונים, אבל ה-<bdi dir="ltr">bitmap</bdi> אומר שהבלוק פנוי.</td><td>סתירה: קובץ אחר עלול לקבל את הבלוק ולדרוס אותו.</td></tr>
 <tr><td>ה-<bdi dir="ltr">bitmap</bdi> ו-<bdi dir="ltr">Db</bdi></td><td>הבלוק תפוס ומלא, אבל אף <bdi dir="ltr">inode</bdi> לא מצביע עליו.</td><td>סתירה: לא ידוע לאיזה קובץ הבלוק שייך.</td></tr>
 </table></div>
-<div class="box theory"><div class="box-title">המטרה</div><div class="box-body"><p>להעביר את מערכת הקבצים ממצב עקבי אחד למצב עקבי אחר <strong>באופן אטומי</strong>. לא אכפת לנו אם נתונים אבדו, רק שהמבנים לא סותרים זה את זה. אבל הדיסק כותב בלוק אחד בכל פעם, והקריסה יכולה לקרות בכל רגע.</p></div></div>
-
+<div class="kbox theory"><div class="kbox-h"><span>המטרה</span></div><div class="kbox-b"><p>להעביר את מערכת הקבצים ממצב עקבי אחד למצב עקבי אחר <strong>באופן אטומי</strong>. לא אכפת לנו אם נתונים אבדו, רק שהמבנים לא סותרים זה את זה. אבל הדיסק כותב בלוק אחד בכל פעם, והקריסה יכולה לקרות בכל רגע.</p></div></div>
 <h2 id="cr-fsck">פתרון 1: לתקן אחרי, עם <bdi dir="ltr">fsck</bdi></h2>
 <p>נותנים לסתירות לקרות, ומתקנים אותן אחרי הקריסה. <bdi dir="ltr">fsck</bdi> הוא כלי של <bdi dir="ltr">UNIX</bdi> שמחפש סתירות ומתקן אותן. המטרה היחידה שלו היא שהמטא-דאטה תהיה עקבית:</p>
 <ul>
@@ -476,37 +466,35 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong><bdi dir="ltr">Superblock</bdi> ו-<bdi dir="ltr">inode</bdi>-ים:</strong> בדיקות שפיות של מערכת הקבצים ושל הבלוקים המוקצים, בדיקת התוכן של תיקיות, בדיקה שכל <bdi dir="ltr">inode</bdi> לא פגום, ובדיקת מונה הקישורים של כל <bdi dir="ltr">inode</bdi>.</li>
 <li><strong>כפילויות:</strong> שני <bdi dir="ltr">inode</bdi>-ים שמצביעים לאותו בלוק. מנקה את ה-<bdi dir="ltr">inode</bdi> הפגום, או משכפל את הבלוק.</li>
 </ul>
-<div class="box warn"><div class="box-title">החסרונות</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>החסרונות</span></div><div class="kbox-b"><ul>
 <li><strong>לא מתקן הכל:</strong> אם ה-<bdi dir="ltr">inode</bdi> וה-<bdi dir="ltr">bitmap</bdi> נכתבו ו-<bdi dir="ltr">Db</bdi> לא, הכל נראה עקבי, וה-<bdi dir="ltr">inode</bdi> מצביע לזבל.</li>
 <li><strong>איטי מדי:</strong> סורק את כל הדיסק ואת כל עץ התיקיות, דקות ואפילו שעות. בדוגמה נכתבו רק שלושה בלוקים, והוא סורק הכל.</li>
 <li>כדי לכתוב <bdi dir="ltr">fsck</bdi> צריך להכיר לעומק את מערכת הקבצים.</li>
 </ul></div></div>
-
 <h2 id="cr-journal">פתרון 2: <bdi dir="ltr">journaling</bdi></h2>
 <p>מוסיפים קצת עבודה בזמן העדכון, כדי לחסוך הרבה עבודה בזמן ההתאוששות. לפני שמשנים משהו, כותבים <strong>פתק</strong> שמתאר את הפעולה. אם הייתה קריסה, קוראים את הפתקים ומנסים שוב, ויודעים בדיוק מה לתקן במקום לסרוק את כל הדיסק. היומן (<bdi dir="ltr">journal</bdi>) תופס מקום קטן בתוך המחיצה, או בהתקן אחר.</p>
-<div class="box formula"><div class="box-title">איך הפרוטוקול נבנה, שלב אחרי שלב</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>איך הפרוטוקול נבנה, שלב אחרי שלב</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>גרסה</th><th>השלבים</th><th>הבעיה</th></tr>
 <tr><td>1</td><td>(1) <strong>כתיבה ליומן:</strong> כל הטרנזקציה (<bdi dir="ltr">TxB</bdi>, ה-<bdi dir="ltr">inode</bdi>, ה-<bdi dir="ltr">bitmap</bdi>, הנתונים, <bdi dir="ltr">TxE</bdi>), ומחכים שתסתיים. (2) <strong><bdi dir="ltr">Checkpoint</bdi>:</strong> כותבים את הכל למקומות הקבועים.</td><td>אם שולחים את כל הטרנזקציה בבת אחת, הדיסק יכול לכתוב את <bdi dir="ltr">TxE</bdi> לפני בלוק אחר. אחרי קריסה, ביומן נראית טרנזקציה „שלמה” עם בלוק זבל באמצע.</td></tr>
 <tr><td>2</td><td>(1) <strong>כתיבה ליומן:</strong> <bdi dir="ltr">TxB</bdi>, מטא-דאטה ונתונים, ומחכים. (2) <strong><bdi dir="ltr">Commit</bdi>:</strong> רק אז כותבים את <bdi dir="ltr">TxE</bdi>, ומחכים. מרגע זה הטרנזקציה <bdi dir="ltr">committed</bdi>. (3) <strong><bdi dir="ltr">Checkpoint</bdi></strong>.</td><td><bdi dir="ltr">TxE</bdi> הוא בלוק אחד, וכתיבה של בלוק אחד אטומית. לכן הטרנזקציה ביומן שלמה, או לא קיימת. אבל כל בלוק נתונים נכתב פעמיים: ליומן, ואחר כך למקומו.</td></tr>
 </table></div>
 </div></div>
-<div class="box theory"><div class="box-title">התאוששות (<bdi dir="ltr">redo logging</bdi>)</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>התאוששות (<bdi dir="ltr">redo logging</bdi>)</span></div><div class="kbox-b"><ul>
 <li><strong>קריסה לפני שהטרנזקציה נכתבה ביומן</strong> (אין <bdi dir="ltr">TxE</bdi>): מדלגים על העדכון. הוא פשוט לא קרה.</li>
 <li><strong>קריסה אחרי ה-<bdi dir="ltr">commit</bdi> ולפני שה-<bdi dir="ltr">checkpoint</bdi> הסתיים:</strong> אפשר לשחזר. באתחול סורקים את היומן ומבצעים מחדש את כל הטרנזקציות שיש להן <bdi dir="ltr">TxE</bdi>.</li>
 </ul></div></div>
-<div class="box warn"><div class="box-title">יומן בגודל סופי</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>יומן בגודל סופי</span></div><div class="kbox-b">
 <p>יומן גדול יותר אומר התאוששות ארוכה יותר, ויומן מלא אומר שאי אפשר להתחיל טרנזקציות חדשות. הפתרון: <strong>יומן מעגלי</strong>. זמן מה אחרי ה-<bdi dir="ltr">checkpoint</bdi>, המקום של הטרנזקציה ביומן משתחרר. ה-<bdi dir="ltr">superblock</bdi> של היומן מסמן את הטרנזקציה הישנה ביותר ואת החדשה ביותר שעוד לא עברו <bdi dir="ltr">checkpoint</bdi>. זה מוסיף שלב רביעי לפרוטוקול: <strong>שחרור</strong> (<bdi dir="ltr">free</bdi>), כלומר עדכון של ה-<bdi dir="ltr">superblock</bdi> של היומן.</p>
 </div></div>
-<div class="box theory"><div class="box-title"><bdi dir="ltr">fsync</bdi></div><div class="box-body"><p>מערכת הקבצים שומרת נתונים חדשים בזיכרון (<bdi dir="ltr">write buffering</bdi>), כי זה משפר ביצועים. כדי לוודא שהם באמת על הדיסק, קוראים ל-<code>fsync(int fd)</code>. היא מכריחה לכתוב לדיסק את מה שמחכה בזיכרון, ובדרך כלל גם אומרת לדיסק לרוקן את ה-<bdi dir="ltr">cache</bdi> שלו.</p></div></div>
-
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">fsync</bdi></span></div><div class="kbox-b"><p>מערכת הקבצים שומרת נתונים חדשים בזיכרון (<bdi dir="ltr">write buffering</bdi>), כי זה משפר ביצועים. כדי לוודא שהם באמת על הדיסק, קוראים ל-<code>fsync(int fd)</code>. היא מכריחה לכתוב לדיסק את מה שמחכה בזיכרון, ובדרך כלל גם אומרת לדיסק לרוקן את ה-<bdi dir="ltr">cache</bdi> שלו.</p></div></div>
 <h2 id="cr-meta"><bdi dir="ltr">Metadata journaling</bdi> (<bdi dir="ltr">ordered</bdi>)</h2>
 <p>הבעיה בגרסה 2: כל בלוק נתונים נכתב פעמיים, פעם ליומן ופעם ב-<bdi dir="ltr">checkpoint</bdi>. הפתרון: <strong>לא כותבים ליומן את נתוני המשתמש</strong>, רק את המטא-דאטה. את הנתונים כותבים ישר למקומם. השאלה היא מתי:</p>
 <ul>
 <li><strong>אחרי הטרנזקציה:</strong> אם קורסים ביניהן, ה-<bdi dir="ltr">inode</bdi> כבר מצביע לבלוק שמכיל זבל.</li>
 <li><strong>לפני הטרנזקציה:</strong> אין בעיה. אם קורסים, הנתונים פשוט לא מקושרים לשום דבר.</li>
 </ul>
-<div class="box formula"><div class="box-title">הפרוטוקול הסופי</div><div class="box-body"><ol>
+<div class="kbox formula"><div class="kbox-h"><span>הפרוטוקול הסופי</span></div><div class="kbox-b"><ol>
 <li><strong>כתיבת נתונים:</strong> כותבים את הנתונים למקומם הקבוע, ומחכים שהכתיבה תסתיים.</li>
 <li><strong>כתיבה ליומן:</strong> ‏<bdi dir="ltr">TxB</bdi> והמטא-דאטה, ומחכים.</li>
 <li><strong><bdi dir="ltr">Commit</bdi>:</strong> כותבים את <bdi dir="ltr">TxE</bdi>, ומחכים. עכשיו הטרנזקציה <bdi dir="ltr">committed</bdi>.</li>
@@ -514,16 +502,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>שחרור:</strong> בהמשך, מסמנים את הטרנזקציה כפנויה ב-<bdi dir="ltr">superblock</bdi> של היומן.</li>
 </ol>
 <p>הכלל שמאחורי הסדר: <strong>קודם כותבים את מה שמצביעים עליו, ורק אחר כך את המצביע.</strong></p></div></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>עדכון אחד הוא כמה כתיבות (<bdi dir="ltr">bitmap</bdi>, ‏<bdi dir="ltr">inode</bdi>, נתונים), וקריסה באמצע משאירה סתירות.</li>
 <li><bdi dir="ltr">fsck</bdi> מתקן אחרי הקריסה, אבל סורק את כל הדיסק ולא מזהה <bdi dir="ltr">inode</bdi> שמצביע לזבל.</li>
 <li><bdi dir="ltr">Journaling</bdi>: כותבים ליומן, מחכים, כותבים את <bdi dir="ltr">TxE</bdi> (בלוק אחד, ולכן אטומי), ורק אז <bdi dir="ltr">checkpoint</bdi>. התאוששות: מבצעים מחדש כל טרנזקציה עם <bdi dir="ltr">TxE</bdi>.</li>
 <li>היומן מעגלי, ולכן יש שלב שחרור. <bdi dir="ltr">Metadata journaling</bdi> לא כותב נתונים ליומן, וכותב אותם לפני הטרנזקציה.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="vsfs.html"><span class="dir">הנושא הקודם</span><span class="nm">12.2 · VSFS: מבנה והקצאה</span></a>
 <a class="next" href="kmod.html"><span class="dir">הנושא הבא</span><span class="nm">🔧 מודול גרעין</span></a>
 </nav>

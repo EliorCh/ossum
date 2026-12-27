@@ -423,20 +423,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 8 · מקביליות · חלק 3 מתוך 5</div>
-  <h1><bdi dir="ltr">Race condition</bdi> ומנעולים</h1>
-  <p class="hook">כששני חוטים משנים את אותו משתנה, התוצאה יכולה לצאת שגויה. בעמוד הזה: למה זה קורה, מהו קטע קריטי, אילו תכונות מנעול חייב לקיים, ואיך בונים מנעול רק מקריאה וכתיבה לזיכרון.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Race condition</bdi></dt><dd>מצב שבו נכונות התוצאה תלויה בתזמון, כלומר בסדר שבו המתזמן מריץ את החוטים.</dd>
-<dt>קטע קריטי</dt><dd>קטע קוד שרץ בכמה חוטים, ניגש למשאב משותף, ולפחות אחד מהחוטים משנה את המשאב.</dd>
-<dt>מניעה הדדית (<bdi dir="ltr">mutual exclusion</bdi>)</dt><dd>לכל היותר חוט אחד בקטע הקריטי בכל רגע.</dd>
-<dt>פעולה אטומית</dt><dd>פעולה שקורית כולה או לא קורית בכלל. אי אפשר לראות אותה באמצע.</dd>
-<dt>מנעול</dt><dd>אובייקט עם שני מצבים (פנוי, תפוס) ושתי פעולות: <code>lock()</code> מחכה עד שהוא פנוי ותופס אותו, ו-<code>unlock()</code> משחרר.</dd>
-<dt><bdi dir="ltr">Deadlock freedom</bdi></dt><dd>אם מישהו מנסה לתפוס את המנעול, מישהו (לא בהכרח הוא) מצליח.</dd>
-<dt><bdi dir="ltr">Fairness</bdi></dt><dd>מי שמנסה לתפוס את המנעול יצליח מתישהו, גם אם אחרים תופסים ומשחררים בינתיים.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 9 · שאלה 7 במבחנים</summary><p>שאלה 7 כמעט בכל מבחן היא על מימוש מנעול: נותנים קוד ומבקשים להראות ריצה שמפילה אותו (למשל 23SA שאלה 7.1). זה גם חומר לבוחן 2.</p><p>המרצה: „כל דבר שיותר מפעולה אחת צריך לעלות לנו דגל אדום.” ועל השמות: „לא חשוב לזכור את השם <bdi dir="ltr">bounded waiting</bdi>”, חשוב להבין את התכונה.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 8 · מקביליות · חלק 3 מתוך 5</div><p class="src">הרצאה 9 ומעבדה 7</p></div>
+<h1><bdi dir="ltr">Race condition</bdi> ומנעולים</h1>
+<p class="hook">למה שני חוטים שמגדילים אותו מונה מקבלים תוצאה שגויה, ואיך מנעול פותר את זה.</p>
+</div><p class="klead"><strong><bdi dir="ltr">Race condition</bdi></strong> הוא מצב שבו התוצאה תלויה בסדר הריצה של החוטים. הקוד שניגש למשאב המשותף נקרא <strong>קטע קריטי</strong>, ו<strong>מנעול</strong> דואג שרק חוט אחד יהיה בו בכל רגע. בעמוד בונים מנעול מקריאה וכתיבה רגילות, ורואים איפה כל ניסיון נכשל.</p>
+
+
 <h2 id="th-race"><bdi dir="ltr">Race condition</bdi>: למה <bdi dir="ltr">counter++</bdi> נשבר</h2>
 <pre><code class="language-c">volatile int counter = 0;            /* shared: a global */
 
@@ -447,8 +439,8 @@ void* worker(void* arg) {
 }
 /* main: create two workers, join both, print counter */</code></pre>
 <span class="fline">expected = 2 × 10,000,000 = 20,000,000</span>
-<p>בהרצה אמיתית (חמש הרצות על 2 ליבות) יצאו 12,909,465, ‏11,102,497, ‏13,277,985, ‏12,864,743 ו-10,900,337. אף פעם לא 20,000,000, וכל הרצה נותנת מספר אחר.</p>
-<div class="box theory"><div class="box-title">למה <bdi dir="ltr">counter++</bdi> לא אטומי</div><div class="box-body">
+<p>בחמש הרצות על 2 ליבות התקבלו ערכים בין 10,900,337 ל-13,277,985. אף פעם לא 20,000,000, ובכל הרצה מספר אחר.</p>
+<div class="kbox theory"><div class="kbox-h"><span>למה <bdi dir="ltr">counter++</bdi> לא אטומי</span></div><div class="kbox-b">
 <p><code>counter++</code> הוא שלוש פקודות מעבד:</p>
 <pre><code class="language-c">load  reg, counter     /* read the shared value into a register */
 add   reg, 1           /* increment the private copy */
@@ -467,9 +459,7 @@ store counter, reg     /* write it back */</code></pre>
 <tr class="hl"><td class="num">7</td><td class="mono">store</td><td></td><td class="num mono">1</td><td class="num mono">3</td><td class="num mono">1</td></tr>
 </table></div>
 <p>שלוש הגדלות של חוט 2 נמחקו. לכן התוצאה יכולה לצאת אפילו קטנה מ-10,000,000.</p>
-
-
-<div class="box example"><div class="box-title">עוד שתי דוגמאות: מערך ורשימה מקושרת</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>עוד שתי דוגמאות: מערך ורשימה מקושרת</span></div><div class="kbox-b">
 <p><strong>הוספה למערך:</strong> שני חוטים מריצים את אותו קוד, כש-<code>next = 6</code>:</p>
 <pre><code class="language-c">int i = next;      /* read the next free index */
 arr[i] = v;        /* write the value */
@@ -479,35 +469,30 @@ next = i + 1;      /* advance */</code></pre>
 <span class="fline">no overlap → next = 6 + 2 = 8</span>
 <p><strong>הוספה לראש רשימה מקושרת:</strong> שני חוטים יוצרים איבר חדש, ושניהם מכוונים אותו לאותו ראש ישן. מי שכותב את <code>head</code> אחרון „מנצח”, והאיבר של השני נעלם מהרשימה. הוא גם לא ישוחרר אף פעם: דליפת זיכרון.</p>
 </div></div>
-
 <h2 id="th-cs">קטע קריטי ומנעול</h2>
-<div class="box theory"><div class="box-title">איך מזהים קטע קריטי: שלושה תנאים</div><div class="box-body"><ol>
+<div class="kbox theory"><div class="kbox-h"><span>איך מזהים קטע קריטי: שלושה תנאים</span></div><div class="kbox-b"><ol>
 <li>הקוד יכול לרוץ בכמה חוטים בו-זמנית.</li>
 <li>הם ניגשים לאותו משאב משותף.</li>
 <li><strong>לפחות אחד מהם משנה אותו.</strong></li>
 </ol>
-<p>אם כולם רק קוראים, אין בעיה. אם מישהו כותב, צריך להגן גם על מי שרק קורא. המרצה: הזיהוי הוא החלק הקשה, ואי אפשר לעשות אותו אוטומטית ב-100%.</p></div></div>
-
-<div class="box theory"><div class="box-title">מנעול נותן אשליה של אטומיות</div><div class="box-body">
+<p>אם כולם רק קוראים, אין בעיה. אם מישהו כותב, צריך להגן גם על מי שרק קורא. כלל טוב: כל דבר שהוא יותר מפעולה אחת על משאב משותף הוא נורת אזהרה.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>מנעול נותן אשליה של אטומיות</span></div><div class="kbox-b">
 <p><strong>פעולה אטומית</strong> קורית כולה או לא קורית בכלל, ואי אפשר „לתפוס אותה באמצע”. מנעול נותן <strong>אשליה</strong> של אטומיות: הקטע הקריטי לא קורה בבת אחת, אבל אף חוט אחר לא רץ בו באותו זמן.</p>
 <p><strong>דימוי הצומת:</strong> כל נתיב הוא חוט, כל מכונית היא פקודה, הצומת הוא המשאב המשותף, והרמזור הוא המנעול. שמים רמזור רק בצומת, ולא לאורך כל הכביש.</p>
 </div></div>
-
-<div class="box formula"><div class="box-title">מנעול</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>מנעול</span></div><div class="kbox-b">
 <ul>
 <li><strong>אובייקט עם שני מצבים:</strong> פנוי או תפוס.</li>
 <li><strong>שתי פעולות:</strong> <code>lock()</code> מחכה עד שהמנעול פנוי ותופס אותו, ו-<code>unlock()</code> משחרר.</li>
-<li><strong>מנעול שייך למשאב,</strong> למשל שדה <code>lock</code> בתוך ה-<code>struct</code> של הרשימה. כל קוד שניגש למשאב חייב להשתמש באותו מנעול. „המנעול לא מגן על הקוד שלנו באופן אוטומטי”: אם שוכחים אותו במקום אחד, זה באג שלנו.</li>
+<li><strong>מנעול שייך למשאב,</strong> למשל שדה <code dir="ltr">lock</code> בתוך ה-<code dir="ltr">struct</code> של הרשימה. כל קוד שניגש למשאב חייב להשתמש באותו מנעול. אם שוכחים אותו במקום אחד, המשאב לא מוגן.</li>
 </ul>
 <pre><code class="language-c">lock(&amp;list-&gt;lock);
 node-&gt;next = list-&gt;head;      /* critical section */
 list-&gt;head = node;
 unlock(&amp;list-&gt;lock);</code></pre>
 </div></div>
-
-<div class="box warn"><div class="box-title">מנעול לא מונע <bdi dir="ltr">context switch</bdi></div><div class="box-body"><p>החוט שמחזיק במנעול יכול לקבל פסיקת שעון באמצע הקטע הקריטי ולהיות מוחלף. המנעול רק חוסם חוטים אחרים <strong>שמנסים לתפוס אותו</strong>. „מנעול לא מבטיח אטום.” (20SB שאלה 4)</p></div></div>
-
-<div class="box warn"><div class="box-title">למה לא פשוט לבטל פסיקות?</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>מנעול לא מונע <bdi dir="ltr">context switch</bdi></span></div><div class="kbox-b"><p>החוט שמחזיק במנעול יכול לקבל פסיקת שעון באמצע הקטע הקריטי ולהיות מוחלף. המנעול רק חוסם חוטים אחרים <strong>שמנסים לתפוס אותו</strong> (<bdi dir="ltr">20SB</bdi> שאלה 4).</p></div></div>
+<div class="kbox warn"><div class="kbox-h"><span>למה לא פשוט לבטל פסיקות?</span></div><div class="kbox-b">
 <p>אם אין פסיקות, אין החלפת הקשר, ולכן אף חוט אחר לא ירוץ באמצע. טכנית זה אפשרי, אבל פרקטית לא:</p>
 <ul>
 <li><strong>עובד רק עם מעבד אחד:</strong> בליבה אחרת חוט אחר ממשיך לרוץ.</li>
@@ -515,7 +500,6 @@ unlock(&amp;list-&gt;lock);</code></pre>
 <li><strong>מותר רק לקרנל:</strong> ביטול פסיקות היא פקודה מוגנת. הקרנל משתמש בזה רק לכמה פקודות בודדות.</li>
 </ul>
 </div></div>
-
 <h2 id="th-props">שלוש התכונות של מנעול</h2>
 <div class="tbl"><table>
 <tr><th>תכונה</th><th>מה היא אומרת</th><th>חובה?</th></tr>
@@ -523,34 +507,32 @@ unlock(&amp;list-&gt;lock);</code></pre>
 <tr><td><strong><bdi dir="ltr">Deadlock freedom</bdi></strong></td><td>אם מישהו מנסה לתפוס את המנעול, מישהו (לא בהכרח הוא) מצליח.</td><td>חובה</td></tr>
 <tr><td><strong><bdi dir="ltr">Fairness</bdi></strong> (<bdi dir="ltr">bounded waiting</bdi>)</td><td>אם אני מנסה, ואחרים תופסים ומשחררים, גם אני אצליח מתישהו.</td><td>רשות</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">שני מקרי קצה, ומה הם מלמדים</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>שני מקרי קצה, ומה הם מלמדים</span></div><div class="kbox-b"><ul>
 <li><strong>מנעול שמכניס את כולם:</strong> מקיים <bdi dir="ltr">deadlock freedom</bdi> (מי שמנסה מצליח), אבל לא <bdi dir="ltr">mutual exclusion</bdi>.</li>
 <li><strong>מנעול שלא מכניס אף אחד:</strong> מקיים <bdi dir="ltr">mutual exclusion</bdi>, אבל לא <bdi dir="ltr">deadlock freedom</bdi>.</li>
 </ul><p>לכן כל אחת מהתכונות לבד לא מספיקה, ושתיהן חובה.</p></div></div>
-<div class="box theory"><div class="box-title">איך מראים שמנעול לא עובד</div><div class="box-body"><p>נותנים <strong>ריצה חוקית:</strong> סדר אפשרי של הפקודות של שני החוטים, שמביא לאחד משני המצבים:</p><ul><li><strong>שני חוטים בקטע הקריטי:</strong> אין <bdi dir="ltr">mutual exclusion</bdi>.</li><li><strong>חוטים שמחכים לנצח, ואף אחד לא בקטע הקריטי:</strong> אין <bdi dir="ltr">deadlock freedom</bdi>.</li></ul><p>זו בדיוק התבנית של שאלה 7 במבחנים (למשל 23SA שאלה 7.1). הסימולטור בהמשך מאפשר לנסות לבנות ריצות כאלה.</p></div></div>
-
+<div class="kbox theory"><div class="kbox-h"><span>איך מראים שמנעול לא עובד</span></div><div class="kbox-b"><p>נותנים <strong>ריצה חוקית:</strong> סדר אפשרי של הפקודות של שני החוטים, שמביא לאחד משני המצבים:</p><ul><li><strong>שני חוטים בקטע הקריטי:</strong> אין <bdi dir="ltr">mutual exclusion</bdi>.</li><li><strong>חוטים שמחכים לנצח, ואף אחד לא בקטע הקריטי:</strong> אין <bdi dir="ltr">deadlock freedom</bdi>.</li></ul><p>זו בדיוק התבנית של שאלה 7 במבחנים (למשל 23SA שאלה 7.1). הסימולטור בהמשך מאפשר לנסות לבנות ריצות כאלה.</p></div></div>
 <h2 id="th-tries">ארבעה ניסיונות לבנות מנעול, ופטרסון</h2>
 <p>בכל הניסיונות יש שני חוטים, ומשתמשים רק בקריאה וכתיבה רגילות לזיכרון. <code>me</code> הוא המזהה של החוט (0 או 1), ו-<code>other = 1 − me</code>.</p>
-
-<div class="box exercise"><div class="box-title">ניסיון 1 · דגל אחד</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 1 · דגל אחד</span></div><div class="kbox-b">
 <pre><code class="language-c">int flag = 0;
 void lock()   { while (flag == 1) ;  flag = 1; }
 void unlock() { flag = 0; }</code></pre>
 <p><strong>נופל ב-<bdi dir="ltr">mutual exclusion</bdi>:</strong> שני החוטים רואים <code>flag == 0</code> ויוצאים מה-<code>while</code>, לפני שמישהו מהם כותב 1. אחר כך שניהם כותבים 1 ונכנסים.</p>
 </div></div>
-<div class="box exercise"><div class="box-title">ניסיון 2 · דגל לכל חוט</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 2 · דגל לכל חוט</span></div><div class="kbox-b">
 <pre><code class="language-c">int flag[2] = {0, 0};
 void lock(int me)   { flag[me] = 1;  while (flag[other] == 1) ; }
 void unlock(int me) { flag[me] = 0; }</code></pre>
 <p>מקיים <bdi dir="ltr">mutual exclusion</bdi>: כל חוט מרים את הדגל שלו <strong>לפני</strong> שהוא בודק את הדגל של השני. <strong>נופל ב-<bdi dir="ltr">deadlock freedom</bdi>:</strong> שניהם מרימים את הדגל יחד, וכל אחד מחכה לשני לנצח.</p>
 </div></div>
-<div class="box exercise"><div class="box-title">ניסיון 3 · <bdi dir="ltr">turn</bdi></div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 3 · <bdi dir="ltr">turn</bdi></span></div><div class="kbox-b">
 <pre><code class="language-c">int turn = 0;
 void lock(int me)   { while (turn != me) ; }
 void unlock(int me) { turn = other; }</code></pre>
 <p>מקיים <bdi dir="ltr">mutual exclusion</bdi>, והוא גם <strong>הוגן,</strong> כי התור עובר לסירוגין. <strong>נופל ב-<bdi dir="ltr">deadlock freedom</bdi>:</strong> אם התור של חוט 0 והוא בכלל לא רוצה להיכנס, חוט 1 תקוע מול מנעול פנוי.</p>
 </div></div>
-<div class="box exercise"><div class="box-title">ניסיון 4 · דגל ו-<bdi dir="ltr">turn</bdi> יחד (פטרסון)</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 4 · דגל ו-<bdi dir="ltr">turn</bdi> יחד (פטרסון)</span></div><div class="kbox-b">
 <pre><code class="language-c">int flag[2] = {0, 0};
 int turn;
 void lock(int me) {
@@ -560,30 +542,27 @@ void lock(int me) {
     while (flag[other] == 1 &amp;&amp; turn == other) ;
 }
 void unlock(int me) { flag[me] = 0; }</code></pre>
-<p><strong>מקיים את שלוש התכונות.</strong> „מבטיח לכם, המנעול הזה עובד.” החלק החשוב הוא שהחוט <strong>מוותר על התור לשני לפני שהוא מחכה</strong>. אם שניהם מנסים יחד, מי שכתב את <code>turn</code> אחרון מחכה, והשני נכנס. בשקפים המנעול לא קיבל שם, אבל זה המנעול של פטרסון (<bdi dir="ltr">Peterson</bdi>).</p>
+<p><strong>מקיים את שלוש התכונות.</strong> זה המנעול של פטרסון (<bdi dir="ltr">Peterson</bdi>). החלק החשוב הוא שהחוט <strong>מוותר על התור לשני לפני שהוא מחכה</strong>. אם שניהם מנסים יחד, מי שכתב את <code dir="ltr">turn</code> אחרון מחכה, והשני נכנס.</p>
 </div></div>
-
 <div class="tbl"><table class="locks">
 <tr><th>מנעול</th><th><bdi dir="ltr">Mutual exclusion</bdi></th><th><bdi dir="ltr">Deadlock freedom</bdi></th><th><bdi dir="ltr">Fairness</bdi></th><th>הריצה שמפילה אותו</th></tr>
 <tr><td>דגל אחד</td><td class="no">✗</td><td class="ok">✓</td><td>לא רלוונטי</td><td>A יוצא מה-<code>while</code>, B יוצא מה-<code>while</code>, שניהם כותבים 1 ונכנסים.</td></tr>
-<tr><td>דגל לכל חוט</td><td class="ok">✓</td><td class="no">✗</td><td>לא נבדק בהרצאה</td><td>A מרים דגל, B מרים דגל, שניהם מחכים לנצח.</td></tr>
+<tr><td>דגל לכל חוט</td><td class="ok">✓</td><td class="no">✗</td><td>–</td><td>A מרים דגל, B מרים דגל, שניהם מחכים לנצח.</td></tr>
 <tr><td><bdi dir="ltr">turn</bdi></td><td class="ok">✓</td><td class="no">✗</td><td class="ok">✓</td><td>התור של A, ורק B מנסה להיכנס.</td></tr>
 <tr><td>פטרסון</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>אין.</td></tr>
 <tr><td><bdi dir="ltr">TAS</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td>A ו-C תופסים ומשחררים שוב ושוב, ו-B אף פעם לא מצליח.</td></tr>
 </table></div>
-<p>בדגל האחד ההוגנות לא רלוונטית, כי אין בו <bdi dir="ltr">mutual exclusion</bdi>. כדאי להשוות את הסימונים לשקפים לפני המבחן.</p>
-
-<div class="box warn"><div class="box-title">אז למה לא משתמשים בפטרסון?</div><div class="box-body"><ul>
+<p>בדגל האחד ההוגנות לא רלוונטית, כי אין בו מניעה הדדית.</p>
+<div class="kbox warn"><div class="kbox-h"><span>אז למה לא משתמשים בפטרסון?</span></div><div class="kbox-b"><ul>
 <li><strong>ל-<bdi dir="ltr">N</bdi> חוטים</strong> צריך דגל לכל חוט, ובדיקה של הרבה תאי זיכרון פוגעת בביצועים.</li>
 <li><strong>הוכח שאי אפשר אחרת:</strong> כל מנעול שמשתמש רק בקריאה וכתיבה צריך לפחות תא זיכרון אחד לכל חוט.</li>
-<li>המרצה: „כשמסתכלים על עולם מקבילי לא בודקים כמה זיכרון, אלא כמה זה פוגע בביצועים.” לכן מעבדים מספקים פקודות אטומיות.</li>
+<li><strong>לכן מעבדים מספקים פקודות אטומיות.</strong> מה שחשוב כאן הוא הפגיעה בביצועים, ולא כמות הזיכרון עצמה.</li>
 </ul></div></div>
-
 <h3 id="th-sim">סימולטור: נסו לשבור את המנעול</h3>
 <p>בחרו מנעול, ולחצו על „צעד” של חוט A או של חוט B כדי לבצע את הפקודה הבאה שלו. כל צעד הוא פקודה אחת, ובין כל שני צעדים יכולה לקרות החלפת הקשר. נסו להביא את שני החוטים לקטע הקריטי, או את שניהם להמתנה נצחית. „הראו ריצה שמפילה” מריץ את הדוגמה מהטבלה.</p>
 <div class="lsim" id="lsim"></div>
-<div class="box exercise"><div class="box-title">שאלות ממבחנים שהמתרגל הביא למעבדה 7 (מנעולים)</div><div class="box-body">
-<p>לפי מצגת המעבדה. את כולן אפשר לפתור עם מה שבחלק הזה ובחלק הבא (פקודות אטומיות), וכולן נמצאות ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a> עם פתרון מלא:</p>
+<div class="kbox exercise"><div class="kbox-h"><span>שאלות ממבחנים על מנעולים</span></div><div class="kbox-b">
+<p>את כולן אפשר לפתור עם החומר שבחלק הזה ובחלק הבא. כולן נמצאות עם פתרון מלא ב<a href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">אתר התרגול ↗</a>:</p>
 <div class="tbl"><table>
 <tr><th>שאלה</th><th>על מה</th></tr>
 <tr><td>20SB שאלה 4</td><td>נכון או לא: מנעול מונע החלפת הקשר בקטע הקריטי.</td></tr>
@@ -594,11 +573,9 @@ void unlock(int me) { flag[me] = 0; }</code></pre>
 <tr><td>24SC שאלה 1</td><td>קידום אטומי בעזרת <bdi dir="ltr">TAS</bdi> בלולאה: האם המימוש תקין?</td></tr>
 <tr><td>24SB שאלה 1</td><td>מימוש <bdi dir="ltr">CAS</bdi> בעזרת <bdi dir="ltr">F&amp;A</bdi> ו-<bdi dir="ltr">ticket</bdi>: האם המימוש תקין?</td></tr>
 </table></div>
-<p>תרגול נוסף לפי המצגת: 20SB שאלה 8, ‏23SA שאלות 7.3 ו-7.4, ‏22AC שאלה 7, ‏24SA שאלה 1, ‏23BB שאלה 7.</p>
+<p>תרגול נוסף: 20SB שאלה 8, ‏23SA שאלות 7.3 ו-7.4, ‏22AC שאלה 7, ‏24SA שאלה 1, ‏23BB שאלה 7.</p>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><code>counter++</code> הוא שלוש פקודות (<bdi dir="ltr">load, add, store</bdi>). החלפת הקשר באמצע גורמת לחוט לכתוב ערך ישן ולמחוק עדכונים של חוט אחר.</li>
 <li>קטע קריטי צריך שלושה תנאים: כמה חוטים, משאב משותף, ולפחות אחד כותב. אם כולם רק קוראים, אין בעיה.</li>
 <li>מנעול חייב לקיים מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>. הוגנות היא רשות.</li>
@@ -607,9 +584,8 @@ void unlock(int me) { flag[me] = 0; }</code></pre>
 <li>מנעול לא מונע <bdi dir="ltr">context switch</bdi>, הוא רק חוסם חוטים אחרים שמנסים לתפוס אותו. ביטול פסיקות הוא לא פתרון.</li>
 <li>פטרסון ל-<bdi dir="ltr">N</bdi> חוטים צריך תא זיכרון לכל חוט, ולכן בפועל משתמשים בפקודות אטומיות של המעבד.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="pthreads.html"><span class="dir">הנושא הקודם</span><span class="nm">8.2 · יצירה, join וסיום חוט</span></a>
 <a class="next" href="atomic.html"><span class="dir">הנושא הבא</span><span class="nm">8.4 · פקודות אטומיות ו-ticket lock</span></a>
 </nav>

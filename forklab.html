@@ -486,87 +486,82 @@ tr.act td{background:var(--accent-soft)}
 <div class="wrap" dir="rtl" lang="he">
 <nav class="side" aria-label="תוכן העניינים"><a class="brand" href="index.html">מערכות הפעלה</a></nav>
 <main>
-
 <section class="chapter flab" id="flab" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Process Trees · Lab</div>
-  <h1>מעבדת עץ תהליכים</h1>
-  <p class="hook">למה יש <code>fork</code>, <code>exec</code> ו-<code>wait</code>, ואיך עוקבים אחרי תוכנית שמשכפלת את עצמה, צעד אחרי צעד.</p>
+<div class="ch-num">תהליכים · מעבדה</div>
+<h1>מעבדת עץ תהליכים</h1>
+<p class="hook">עוקבים צעד אחרי צעד אחרי תוכניות שמשכפלות את עצמן, ורואים את עץ התהליכים נבנה.</p>
 </div>
 <nav class="jump"><a href="#why">למה צריך את זה</a><a href="#lab">המעבדה</a><a href="#rules">בניית עץ על דף</a></nav>
-
 <h2 id="why">למה צריך את כל זה?</h2>
 <div class="read">
 <p>כל תוכנית שרצה במחשב רצה בתוך <b>תהליך</b>: מבנה של מערכת ההפעלה שמחזיק את הקוד, את המשתנים, את הנקודה שבה התוכנית נמצאת כרגע, ואת הקבצים שהיא פתחה. לכל תהליך יש מספר מזהה, <bdi>PID</bdi>.</p>
 <p>השאלה היא איך נולד תהליך חדש. הכי קל להבין את זה דרך משהו שאתם עושים כל יום.</p>
 </div>
-
 <div class="story">
-  <h3>מה קורה כשמקלידים <code>ls</code> במסוף?</h3>
-  <p style="margin-top:8px">המסוף (ה-<bdi>shell</bdi>, למשל <bdi>bash</bdi>) הוא בעצמו תהליך. כדי להריץ את <code>ls</code> הוא צריך לעשות שלושה דברים:</p>
-  <ol>
-    <li>ליצור תהליך חדש, כי הוא עצמו צריך להישאר בחיים אחרי ש-<code>ls</code> יסתיים. זה <code>fork</code>.</li>
-    <li>לגרום לתהליך החדש להריץ את <code>ls</code> במקום את הקוד של ה-<bdi>shell</bdi>. זה <code>exec</code>.</li>
-    <li>לחכות עד ש-<code>ls</code> יסיים, ורק אז להציג פרומפט חדש. זה <code>wait</code>.</li>
-  </ol>
-  <p style="margin:10px 0 0">בלינוקס אין פקודה אחת שעושה „צור תהליך שמריץ את התוכנית X”. יש שלוש פקודות קטנות, וכל שאלה במבחן על עצי תהליכים בודקת אם הבנתם מה כל אחת עושה בדיוק.</p>
+<h3>מה קורה כשמקלידים <code>ls</code> במסוף?</h3>
+<p style="margin-top:8px">המסוף (ה-<bdi>shell</bdi>, למשל <bdi>bash</bdi>) הוא בעצמו תהליך. כדי להריץ את <code>ls</code> הוא צריך לעשות שלושה דברים:</p>
+<ol>
+<li>ליצור תהליך חדש, כי הוא עצמו צריך להישאר בחיים אחרי ש-<code>ls</code> יסתיים. זה <code>fork</code>.</li>
+<li>לגרום לתהליך החדש להריץ את <code>ls</code> במקום את הקוד של ה-<bdi>shell</bdi>. זה <code>exec</code>.</li>
+<li>לחכות עד ש-<code>ls</code> יסיים, ורק אז להציג פרומפט חדש. זה <code>wait</code>.</li>
+</ol>
+<p style="margin:10px 0 0">בלינוקס אין פקודה אחת שעושה „צור תהליך שמריץ את התוכנית X”. יש שלוש פקודות קטנות, וכל שאלה במבחן על עצי תהליכים בודקת אם הבנתם מה כל אחת עושה בדיוק.</p>
 </div>
-
 <div class="calls">
-  <div class="call">
-    <div class="nm">fork()</div>
-    <div class="tag">„תעשה עותק שלי”</div>
-    <ul>
-      <li>יוצר תהליך חדש (הבן) שהוא עותק של התהליך שקרא לו (ההורה).</li>
-      <li>הבן מקבל <b>עותק</b> של כל המשתנים. שינוי אצל אחד לא משפיע על השני.</li>
-      <li>הבן ממשיך <b>מאותה נקודה</b>, מיד אחרי ה-<code>fork</code>. הוא לא מתחיל את <code>main</code> מההתחלה.</li>
-      <li>ההבדל היחיד הוא מה ש-<code>fork</code> מחזיר: להורה את ה-<bdi>PID</bdi> של הבן, לבן 0. אם נכשל, מחזיר <bdi dir="ltr">-1</bdi> ואין בן.</li>
-    </ul>
-    <div class="why">המשמעות: אחרי השורה הזאת יש שני תהליכים שמריצים את אותו קוד. רק ערך ההחזרה מאפשר להם לדעת מי מהם מי, ולכן כמעט תמיד בא אחריו <code>if</code>.</div>
-  </div>
-  <div class="call">
-    <div class="nm">exec…()</div>
-    <div class="tag">„תחליף את התוכנית שלי”</div>
-    <ul>
-      <li>מוחק מהתהליך את הקוד והמשתנים, וטוען במקומם תוכנית אחרת (למשל <code>echo</code>).</li>
-      <li><b>לא נוצר תהליך חדש.</b> ה-<bdi>PID</bdi> נשאר, ההורה נשאר, והקבצים הפתוחים נשארים.</li>
-      <li>אם הצליח, הוא לא חוזר לעולם: השורות שאחריו כבר לא קיימות בתהליך.</li>
-      <li>שורה אחרי <code>exec</code> רצה רק אם הוא נכשל (למשל, אין תוכנית בשם הזה).</li>
-    </ul>
-    <div class="why">המשמעות: בעץ, תהליך שעשה <code>exec</code> נשאר באותו מקום, אבל מבחינת הקוד שלכם הוא „יצא מהמשחק”. הוא לא יגיע לשום שורה שאחריו.</div>
-  </div>
-  <div class="call">
-    <div class="nm">wait() / waitpid()</div>
-    <div class="tag">„חכה שהבן יסיים ותן לי את התוצאה”</div>
-    <ul>
-      <li><code>wait</code> עוצר את ההורה עד שאחד הבנים שלו מסתיים, ומחזיר את ה-<bdi>PID</bdi> שלו.</li>
-      <li>אם בן כבר הסתיים קודם, חוזר מיד.</li>
-      <li>אם אין לתהליך בנים בכלל, מחזיר <bdi dir="ltr">-1</bdi> מיד. הוא מחכה רק ל<b>בנים</b> שלו, לא לאחים או לנכדים.</li>
-      <li><code>waitpid(pid, …)</code> מחכה לבן מסוים. עם <code>WNOHANG</code> הוא לא מחכה בכלל: רק בודק.</li>
-    </ul>
-    <div class="why">המשמעות: <code>wait</code> הוא הדרך היחידה לקבוע סדר בין הורה לבן. בלעדיו, הסדר שבו ההדפסות מופיעות נקבע לפי מה שמערכת ההפעלה בחרה להריץ.</div>
-  </div>
-  <div class="call">
-    <div class="nm">exit() · getpid() · getppid()</div>
-    <div class="tag">סיום וזהות</div>
-    <ul>
-      <li><code>exit(n)</code> מסיים את התהליך ומשאיר קוד יציאה (0 אומר הצלחה). <code>return</code> מ-<code>main</code> עושה אותו דבר.</li>
-      <li><code>getpid()</code> מחזיר את ה-<bdi>PID</bdi> של התהליך עצמו.</li>
-      <li><code>getppid()</code> מחזיר את ה-<bdi>PID</bdi> של ההורה.</li>
-    </ul>
-    <div class="why">קוד היציאה הוא בדיוק מה שההורה מקבל ב-<code>wait</code>. בגלל זה קיים מצב „זומבי”, בקופסה למטה.</div>
-  </div>
+<div class="call">
+<div class="nm">fork()</div>
+<div class="tag">„תעשה עותק שלי”</div>
+<ul>
+<li>יוצר תהליך חדש (הבן) שהוא עותק של התהליך שקרא לו (ההורה).</li>
+<li>הבן מקבל <b>עותק</b> של כל המשתנים. שינוי אצל אחד לא משפיע על השני.</li>
+<li>הבן ממשיך <b>מאותה נקודה</b>, מיד אחרי ה-<code>fork</code>. הוא לא מתחיל את <code>main</code> מההתחלה.</li>
+<li>ההבדל היחיד הוא מה ש-<code>fork</code> מחזיר: להורה את ה-<bdi>PID</bdi> של הבן, לבן 0. אם נכשל, מחזיר <bdi dir="ltr">-1</bdi> ואין בן.</li>
+</ul>
+<div class="why">המשמעות: אחרי השורה הזאת יש שני תהליכים שמריצים את אותו קוד. רק ערך ההחזרה מאפשר להם לדעת מי מהם מי, ולכן כמעט תמיד בא אחריו <code>if</code>.</div>
 </div>
-
+<div class="call">
+<div class="nm">exec…()</div>
+<div class="tag">„תחליף את התוכנית שלי”</div>
+<ul>
+<li>מוחק מהתהליך את הקוד והמשתנים, וטוען במקומם תוכנית אחרת (למשל <code>echo</code>).</li>
+<li><b>לא נוצר תהליך חדש.</b> ה-<bdi>PID</bdi> נשאר, ההורה נשאר, והקבצים הפתוחים נשארים.</li>
+<li>אם הצליח, הוא לא חוזר לעולם: השורות שאחריו כבר לא קיימות בתהליך.</li>
+<li>שורה אחרי <code>exec</code> רצה רק אם הוא נכשל (למשל, אין תוכנית בשם הזה).</li>
+</ul>
+<div class="why">המשמעות: בעץ, תהליך שעשה <code>exec</code> נשאר באותו מקום, אבל מבחינת הקוד שלכם הוא „יצא מהמשחק”. הוא לא יגיע לשום שורה שאחריו.</div>
+</div>
+<div class="call">
+<div class="nm">wait() / waitpid()</div>
+<div class="tag">„חכה שהבן יסיים ותן לי את התוצאה”</div>
+<ul>
+<li><code>wait</code> עוצר את ההורה עד שאחד הבנים שלו מסתיים, ומחזיר את ה-<bdi>PID</bdi> שלו.</li>
+<li>אם בן כבר הסתיים קודם, חוזר מיד.</li>
+<li>אם אין לתהליך בנים בכלל, מחזיר <bdi dir="ltr">-1</bdi> מיד. הוא מחכה רק ל<b>בנים</b> שלו, לא לאחים או לנכדים.</li>
+<li><code>waitpid(pid, …)</code> מחכה לבן מסוים. עם <code>WNOHANG</code> הוא לא מחכה בכלל: רק בודק.</li>
+</ul>
+<div class="why">המשמעות: <code>wait</code> הוא הדרך היחידה לקבוע סדר בין הורה לבן. בלעדיו, הסדר שבו ההדפסות מופיעות נקבע לפי מה שמערכת ההפעלה בחרה להריץ.</div>
+</div>
+<div class="call">
+<div class="nm">exit() · getpid() · getppid()</div>
+<div class="tag">סיום וזהות</div>
+<ul>
+<li><code>exit(n)</code> מסיים את התהליך ומשאיר קוד יציאה (0 אומר הצלחה). <code>return</code> מ-<code>main</code> עושה אותו דבר.</li>
+<li><code>getpid()</code> מחזיר את ה-<bdi>PID</bdi> של התהליך עצמו.</li>
+<li><code>getppid()</code> מחזיר את ה-<bdi>PID</bdi> של ההורה.</li>
+</ul>
+<div class="why">קוד היציאה הוא בדיוק מה שההורה מקבל ב-<code>wait</code>. בגלל זה קיים מצב „זומבי”, בקופסה למטה.</div>
+</div>
+</div>
 <div class="twocol">
-  <div class="note" style="margin-top:0">
-    <h3>אז למה לא פקודה אחת?</h3>
-    <p>כי ברגע שבין <code>fork</code> ל-<code>exec</code> הבן עדיין מריץ את <b>הקוד שלכם</b>, והוא יכול להכין את הסביבה לפני שהתוכנית החדשה מתחילה.</p>
-    <p>לדוגמה, <code>ls &gt; out.txt</code>: הבן פותח את <code>out.txt</code>, מחבר אותו במקום המסך (<code>dup2</code>), ורק אז עושה <code>exec</code> ל-<code>ls</code>. בגלל שקבצים פתוחים שורדים את <code>exec</code>, ה-<code>ls</code> כותב לקובץ בלי לדעת על זה בכלל. ככה עובדים גם צינורות (<code>|</code>) וגם <code>cd</code> לתיקייה לפני הרצה.</p>
-    <p style="margin:0">ול-<code>fork</code> יש גם שימוש לבד: שרת שיוצר עותק של עצמו לכל לקוח שמתחבר.</p>
-  </div>
-  <div>
-    <p style="margin-bottom:8px"><b>הלולאה של כל <bdi>shell</bdi>, בפשטות</b> (זה גם הלב של תרגיל 2):</p>
+<div class="note" style="margin-top:0">
+<h3>אז למה לא פקודה אחת?</h3>
+<p>כי ברגע שבין <code>fork</code> ל-<code>exec</code> הבן עדיין מריץ את <b>הקוד שלכם</b>, והוא יכול להכין את הסביבה לפני שהתוכנית החדשה מתחילה.</p>
+<p>לדוגמה, <code>ls &gt; out.txt</code>: הבן פותח את <code>out.txt</code>, מחבר אותו במקום המסך (<code>dup2</code>), ורק אז עושה <code>exec</code> ל-<code>ls</code>. בגלל שקבצים פתוחים שורדים את <code>exec</code>, ה-<code>ls</code> כותב לקובץ בלי לדעת על זה בכלל. ככה עובדים גם צינורות (<code>|</code>) וגם <code>cd</code> לתיקייה לפני הרצה.</p>
+<p style="margin:0">ול-<code>fork</code> יש גם שימוש לבד: שרת שיוצר עותק של עצמו לכל לקוח שמתחבר.</p>
+</div>
+<div>
+<p style="margin-bottom:8px"><b>הלולאה של כל <bdi>shell</bdi>, בפשטות</b> (זה גם הלב של תרגיל 2):</p>
 <pre class="snip"><span class="k">while</span> (<span class="s">1</span>) {
     <span class="f">read_command</span>(args);
     <span class="k">pid_t</span> pid = <span class="f">fork</span>();        <span class="c">// (1)</span>
@@ -577,90 +572,84 @@ tr.act td{background:var(--accent-soft)}
     }
     <span class="f">waitpid</span>(pid, NULL, <span class="s">0</span>);   <span class="c">// (3)</span>
 }</pre>
-    <p style="margin-top:8px;font-size:.95rem;color:var(--muted)">(1) עותק של ה-<bdi>shell</bdi>. (2) הבן הופך לפקודה. (3) ההורה מחכה, ואז חוזר להתחלת הלולאה ומציג פרומפט.</p>
-  </div>
+<p style="margin-top:8px;font-size:.95rem;color:var(--muted)">(1) עותק של ה-<bdi>shell</bdi>. (2) הבן הופך לפקודה. (3) ההורה מחכה, ואז חוזר להתחלת הלולאה ומציג פרומפט.</p>
 </div>
-
+</div>
 <div class="note z">
-  <h3>זומבי ויתום: למה הם בכלל קיימים?</h3>
-  <p>כשתהליך מסתיים, מערכת ההפעלה משחררת את הזיכרון שלו, אבל <b>משאירה רשומה קטנה</b>: ה-<bdi>PID</bdi> וקוד היציאה. היא שומרת אותה כי ההורה עשוי לבקש את התוצאה ב-<code>wait</code>. תהליך שסיים וההורה שלו עוד לא אסף אותו נקרא <b>זומבי</b>: „מת”, אבל עדיין מופיע ברשימת התהליכים. כשההורה קורא ל-<code>wait</code>, הרשומה נמחקת, והבן <b>נאסף</b>.</p>
-  <p>ואם ההורה מסתיים לפני הבן? הבן הופך ל<b>יתום</b>, והתהליך <code>init</code> (<bdi>PID 1</bdi>) מאמץ אותו. <code>init</code> קורא ל-<code>wait</code> כל הזמן, כך שהבן ייאסף כשיסתיים.</p>
-  <p style="margin:0">זומבים בודדים לא מזיקים, אבל הורה שרץ הרבה זמן ולא אוסף אף פעם (כמו <bdi>shell</bdi> שמריץ פקודות ברקע) ממלא את טבלת התהליכים. לכן ב-<bdi>shell</bdi> של תרגיל 2 יש לולאת <code>waitpid(-1, NULL, WNOHANG)</code>.</p>
+<h3>זומבי ויתום: למה הם בכלל קיימים?</h3>
+<p>כשתהליך מסתיים, מערכת ההפעלה משחררת את הזיכרון שלו, אבל <b>משאירה רשומה קטנה</b>: ה-<bdi>PID</bdi> וקוד היציאה. היא שומרת אותה כי ההורה עשוי לבקש את התוצאה ב-<code>wait</code>. תהליך שסיים וההורה שלו עוד לא אסף אותו נקרא <b>זומבי</b>: „מת”, אבל עדיין מופיע ברשימת התהליכים. כשההורה קורא ל-<code>wait</code>, הרשומה נמחקת, והבן <b>נאסף</b>.</p>
+<p>ואם ההורה מסתיים לפני הבן? הבן הופך ל<b>יתום</b>, והתהליך <code>init</code> (<bdi>PID 1</bdi>) מאמץ אותו. <code>init</code> קורא ל-<code>wait</code> כל הזמן, כך שהבן ייאסף כשיסתיים.</p>
+<p style="margin:0">זומבים בודדים לא מזיקים, אבל הורה שרץ הרבה זמן ולא אוסף אף פעם (כמו <bdi>shell</bdi> שמריץ פקודות ברקע) ממלא את טבלת התהליכים. לכן ב-<bdi>shell</bdi> של תרגיל 2 יש לולאת <code>waitpid(-1, NULL, WNOHANG)</code>.</p>
 </div>
-
 <div class="read" style="margin-top:16px">
 <p><b>דימוי שעוזר:</b> אתם באמצע מילוי דף עבודה, ומישהו מצלם אותו. עכשיו יש שני דפים זהים, מולאו עד אותה שורה, ושני אנשים ממשיכים כל אחד מהדף שלו. על כל דף יש פתק אחד שונה: על המקורי כתוב „העותק שלך הוא 101”, ועל העותק כתוב 0. זה <code>fork</code>. ו-<code>exec</code>? אחד מהם זורק את הדף שלו ומתחיל דף עבודה אחר לגמרי, אבל נשאר אותו אדם.</p>
 </div>
-
 <h2 id="lab">המעבדה: לעקוב צעד אחרי צעד</h2>
 <div class="bar">
-  <div class="progs" id="progs" role="group" aria-label="בחירת תוכנית"></div>
-  <label class="toggle" for="guess"><input type="checkbox" id="guess" checked> לשאול אותי לפני צעדים חשובים</label>
+<div aria-label="בחירת תוכנית" class="progs" id="progs" role="group"></div>
+<label class="toggle" for="guess"><input checked="" id="guess" type="checkbox"/> לשאול אותי לפני צעדים חשובים</label>
 </div>
 <p class="blurb" id="blurb"></p>
-
 <div class="bench">
-  <section class="pane a-code" aria-label="הקוד">
-    <div class="ttl">הקוד · התגיות מראות איפה כל תהליך נמצא</div>
-    <div class="code" id="code"></div>
-  </section>
-  <section class="pane a-tree" aria-label="עץ התהליכים">
-    <div class="ttl">עץ התהליכים</div>
-    <div class="treebox" id="tree" dir="ltr"></div>
-    <div class="legend">
-      <span><i style="border-color:var(--run);background:var(--run-bg)"></i>רץ את הקוד שלנו</span>
-      <span><i style="border-color:var(--wait);background:var(--wait-bg)"></i>מחכה ב-wait</span>
-      <span><i style="border-color:var(--exec);background:var(--exec-bg)"></i>הפך לתוכנית אחרת (exec)</span>
-      <span><i style="border-color:var(--zombie);background:var(--zombie-bg);border-style:dashed"></i>זומבי</span>
-      <span><i style="border-color:var(--gone);background:var(--gone-bg)"></i>הסתיים ונאסף</span>
-    </div>
-  </section>
-  <section class="pane a-step" aria-live="polite">
-    <div class="step-head">
-      <span class="who" id="who"></span>
-      <span class="counter" id="counter"></span>
-    </div>
-    <div class="say" id="say"></div>
-    <div id="qbox"></div>
-    <div class="ctrls">
-      <button class="btn" id="reset" type="button">מההתחלה</button>
-      <button class="btn" id="prev" type="button">→ הקודם</button>
-      <button class="btn pri" id="next" type="button">הצעד הבא ←</button>
-    </div>
-  </section>
-  <section class="pane a-table" aria-label="טבלת תהליכים">
-    <div class="ttl">טבלת התהליכים</div>
-    <div class="tablewrap"><table id="tbl"></table></div>
-  </section>
-  <section class="pane a-out" aria-label="פלט">
-    <div class="ttl">מה מודפס למסך</div>
-    <div class="out" id="out"></div>
-  </section>
+<section aria-label="הקוד" class="pane a-code">
+<div class="ttl">הקוד · התגיות מראות איפה כל תהליך נמצא</div>
+<div class="code" id="code"></div>
+</section>
+<section aria-label="עץ התהליכים" class="pane a-tree">
+<div class="ttl">עץ התהליכים</div>
+<div class="treebox" dir="ltr" id="tree"></div>
+<div class="legend">
+<span><i style="border-color:var(--run);background:var(--run-bg)"></i>רץ את הקוד שלנו</span>
+<span><i style="border-color:var(--wait);background:var(--wait-bg)"></i>מחכה ב-wait</span>
+<span><i style="border-color:var(--exec);background:var(--exec-bg)"></i>הפך לתוכנית אחרת (exec)</span>
+<span><i style="border-color:var(--zombie);background:var(--zombie-bg);border-style:dashed"></i>זומבי</span>
+<span><i style="border-color:var(--gone);background:var(--gone-bg)"></i>הסתיים ונאסף</span>
 </div>
-
+</section>
+<section aria-live="polite" class="pane a-step">
+<div class="step-head">
+<span class="who" id="who"></span>
+<span class="counter" id="counter"></span>
+</div>
+<div class="say" id="say"></div>
+<div id="qbox"></div>
+<div class="ctrls">
+<button class="btn" id="reset" type="button">מההתחלה</button>
+<button class="btn" id="prev" type="button">→ הקודם</button>
+<button class="btn pri" id="next" type="button">הצעד הבא ←</button>
+</div>
+</section>
+<section aria-label="טבלת תהליכים" class="pane a-table">
+<div class="ttl">טבלת התהליכים</div>
+<div class="tablewrap"><table id="tbl"></table></div>
+</section>
+<section aria-label="פלט" class="pane a-out">
+<div class="ttl">מה מודפס למסך</div>
+<div class="out" id="out"></div>
+</section>
+</div>
 <h2 id="rules">איך בונים עץ תהליכים על דף</h2>
 <ol class="rules">
-  <li>מתחילים מתהליך אחד, נותנים לו מספר (למשל 100), ועוברים על הקוד שורה אחרי שורה.</li>
-  <li>בכל <code>fork</code> מציירים בן חדש, וכותבים ליד כל אחד מהשניים מה <code>fork</code> החזיר לו: לבן 0, להורה ה-<bdi>PID</bdi> של הבן.</li>
-  <li>הבן ממשיך <b>מאותה נקודה</b> שבה ההורה היה, עם עותק של כל המשתנים, כולל ערכים שחזרו מ-<code>fork</code> קודמים. לכן בן יכול „להיראות כמו הורה” לפי משתנה ישן.</li>
-  <li><code>fork</code> בלי <code>if</code> אחריו מכפיל: כל תהליך שמגיע אליו יוצר בן. <bdi dir="ltr">n</bdi> קריאות ברצף נותנות <bdi dir="ltr">2^n</bdi> תהליכים.</li>
-  <li>
+<li>מתחילים מתהליך אחד, נותנים לו מספר (למשל 100), ועוברים על הקוד שורה אחרי שורה.</li>
+<li>בכל <code>fork</code> מציירים בן חדש, וכותבים ליד כל אחד מהשניים מה <code>fork</code> החזיר לו: לבן 0, להורה ה-<bdi>PID</bdi> של הבן.</li>
+<li>הבן ממשיך <b>מאותה נקודה</b> שבה ההורה היה, עם עותק של כל המשתנים, כולל ערכים שחזרו מ-<code>fork</code> קודמים. לכן בן יכול „להיראות כמו הורה” לפי משתנה ישן.</li>
+<li><code>fork</code> בלי <code>if</code> אחריו מכפיל: כל תהליך שמגיע אליו יוצר בן. <bdi dir="ltr">n</bdi> קריאות ברצף נותנות <bdi dir="ltr">2^n</bdi> תהליכים.</li>
+<li>
     בביטויים עם <code>&amp;&amp;</code> ו-<code>||</code>: אם הצד השמאלי כבר קובע את התוצאה, הצד הימני לא מחושב, וה-<code>fork</code> שבו לא קורה באותו תהליך.
     <div class="tablewrap"><table class="sc">
-      <tr><th>ביטוי</th><th>מתי הצד הימני לא מחושב</th></tr>
-      <tr><td><code>A || B</code></td><td>כש-A אמת (לא 0)</td></tr>
-      <tr><td><code>A &amp;&amp; B</code></td><td>כש-A שקר (0)</td></tr>
-      <tr><td><code>!fork()</code></td><td>אצל הבן הערך 1, אצל ההורה 0</td></tr>
-    </table></div>
-  </li>
-  <li>תהליך שעשה <code>exec</code> בהצלחה: מסמנים שהוא הפך לתוכנית האחרת ומפסיקים לעקוב אחריו בקוד. הוא לא יגיע לשום שורה שאחרי ה-<code>exec</code>.</li>
-  <li><code>wait</code> מחכה רק לבנים של התהליך עצמו. אין בנים? מחזיר <bdi dir="ltr">-1</bdi> מיד וממשיכים.</li>
-  <li>סדר ההדפסות בין תהליכים שונים לא קבוע. הסדר מובטח רק בתוך אותו תהליך, ובין הורה לבן כשיש <code>wait</code> באמצע. כשנשאלים „מה הפלטים האפשריים”, מחפשים את האילוצים האלה.</li>
+<tr><th>ביטוי</th><th>מתי הצד הימני לא מחושב</th></tr>
+<tr><td><code>A || B</code></td><td>כש-A אמת (לא 0)</td></tr>
+<tr><td><code>A &amp;&amp; B</code></td><td>כש-A שקר (0)</td></tr>
+<tr><td><code>!fork()</code></td><td>אצל הבן הערך 1, אצל ההורה 0</td></tr>
+</table></div>
+</li>
+<li>תהליך שעשה <code>exec</code> בהצלחה: מסמנים שהוא הפך לתוכנית האחרת ומפסיקים לעקוב אחריו בקוד. הוא לא יגיע לשום שורה שאחרי ה-<code>exec</code>.</li>
+<li><code>wait</code> מחכה רק לבנים של התהליך עצמו. אין בנים? מחזיר <bdi dir="ltr">-1</bdi> מיד וממשיכים.</li>
+<li>סדר ההדפסות בין תהליכים שונים לא קבוע. הסדר מובטח רק בתוך אותו תהליך, ובין הורה לבן כשיש <code>wait</code> באמצע. כשנשאלים „מה הפלטים האפשריים”, מחפשים את האילוצים האלה.</li>
 </ol>
-
 <p style="color:var(--muted);font-size:.92rem">הנחה בכל התוכניות: הפלט הולך למסך, וכל קריאות המערכת מצליחות (חוץ ממה שכתוב אחרת).</p>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="processes.html"><span class="dir">חזרה לפרק</span><span class="nm">פרק 3 · תהליכים</span></a>
 <a class="next" href="signals.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 5 · זומבים וסיגנלים</span></a>
 </nav>

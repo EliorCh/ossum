@@ -423,24 +423,24 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">סיכום יחידה · פרקים <bdi dir="ltr">8–9</bdi></div>
-  <h1>מה היה לנו: מקביליות</h1>
-  <p class="hook">כל חלקי המקביליות והסנכרון בעמוד אחד: שורה תחתונה לכל חלק, הכללים לשאלות מנעולים, ומילון של כל ההגדרות.</p>
+<div class="ch-num">סיכום יחידה · פרקים <bdi dir="ltr">8–9</bdi></div>
+<h1>מה היה לנו: מקביליות</h1>
+<p class="hook">משפט אחד על כל חלק, הכללים שחייבים לזכור, ומילון של כל המושגים ביחידה.</p>
 </div>
 <h2 id="map">🗺️ מפת היחידה</h2>
 <div class="tbl"><table class="unit"><tr><th>פרק</th><th>השורה התחתונה</th></tr>
-<tr><td><a href="threads.html">8.1 · חוטים</a></td><td>חוט = רגיסטרים, מחסנית ומזהה. כל השאר משותף, ואין הגנה בין חוטים של אותו תהליך.</td></tr>
-<tr><td><a href="pthreads.html">8.2 · יצירה, <bdi dir="ltr">join</bdi> וסיום חוט</a></td><td><bdi dir="ltr">create</bdi> ו-<bdi dir="ltr">join</bdi> עם ערך החזרה. <bdi dir="ltr">return</bdi> מ-<bdi dir="ltr">main</bdi> מסיים את כל החוטים, <bdi dir="ltr">pthread_exit</bdi> רק את הראשי.</td></tr>
-<tr><td><a href="locks.html">8.3 · <bdi dir="ltr">Race condition</bdi> ומנעולים</a></td><td>מנעול חייב מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>. כדי להפיל מנעול מראים ריצה חוקית. פטרסון עובד, אבל רק בקריאה וכתיבה הוא יקר.</td></tr>
-<tr><td><a href="atomic.html">8.4 · פקודות אטומיות ו-<bdi dir="ltr">ticket lock</bdi></a></td><td><bdi dir="ltr">TAS</bdi> ו-<bdi dir="ltr">CAS</bdi> נותנות מנעול נכון אבל לא הוגן. <bdi dir="ltr">ticket lock</bdi> הוגן. <bdi dir="ltr">yield</bdi> ו-<bdi dir="ltr">futex</bdi> חוסכים מעבד בזמן המתנה.</td></tr>
-<tr><td><a href="lockperf.html">8.5 · ביצועים: <bdi dir="ltr">cache, TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi></a></td><td>כתיבה לזיכרון משותף יקרה. <bdi dir="ltr">TTAS</bdi> מחכה בקריאה, ו-<bdi dir="ltr">ALock</bdi> נותן לכל חוט תא משלו.</td></tr>
-<tr><td><a href="sync.html">9.1 · מנעול קוראים-כותבים</a></td><td>כמה קוראים יחד או כותב אחד. הקורא הראשון נועל, האחרון משחרר, והכותבים עלולים לחכות לנצח.</td></tr>
-<tr><td><a href="condvars.html">9.2 · משתני תנאי ויצרן-צרכן</a></td><td><bdi dir="ltr">CV</bdi> קובע סדר: דגל תחת מנעול, <bdi dir="ltr">wait</bdi> בתוך <bdi dir="ltr">while</bdi>, ו-<bdi dir="ltr">CV</bdi> נפרד לכל תנאי.</td></tr>
-<tr><td><a href="semaphores.html">9.3 · סמפורים</a></td><td>ערך שלם עם <bdi dir="ltr">wait</bdi> ו-<bdi dir="ltr">post</bdi>. מאתחלים למספר המשאבים: 1 למנעול, 0 לסדר. ב-<bdi dir="ltr">bounded buffer</bdi> קודם <bdi dir="ltr">empty</bdi>/<bdi dir="ltr">full</bdi> ורק אז <bdi dir="ltr">mutex</bdi>.</td></tr>
-<tr><td><a href="deadlock.html">10 · באגים וקיפאון</a></td><td>רוב הבאגים: <bdi dir="ltr">atomicity</bdi> ו-<bdi dir="ltr">order violation</bdi>. קיפאון דורש ארבעה תנאים, ומספיק לשבור אחד, בדרך כלל בסדר קבוע של מנעולים.</td></tr>
+<tr><td><a href="threads.html">8.1 · חוטים</a></td><td>לכל חוט יש אוגרים ומחסנית משלו. כל השאר משותף, ואין הגנה בין חוטים של אותו תהליך.</td></tr>
+<tr><td><a href="pthreads.html">8.2 · יצירה, <bdi dir="ltr">join</bdi> וסיום חוט</a></td><td><code dir="ltr">return</code> מ-<code dir="ltr">main</code> מסיים את כל החוטים, ו-<code dir="ltr">pthread_exit</code> מסיימת רק את החוט שקרא לה.</td></tr>
+<tr><td><a href="locks.html">8.3 · <bdi dir="ltr">Race condition</bdi> ומנעולים</a></td><td>מנעול חייב למנוע כניסה של שני חוטים יחד, ולאפשר למישהו להיכנס כשהוא פנוי. כדי להראות שהוא שבור, נותנים ריצה חוקית.</td></tr>
+<tr><td><a href="atomic.html">8.4 · פקודות אטומיות ו-<bdi dir="ltr">ticket lock</bdi></a></td><td>עם <bdi dir="ltr">TAS</bdi> ו-<bdi dir="ltr">CAS</bdi> בונים מנעול נכון אבל לא הוגן. <bdi dir="ltr">ticket lock</bdi> הוא גם הוגן.</td></tr>
+<tr><td><a href="lockperf.html">8.5 · ביצועים: <bdi dir="ltr">cache, TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi></a></td><td>כתיבה לזיכרון משותף יקרה. <bdi dir="ltr">TTAS</bdi> מחכה בקריאה, וב-<bdi dir="ltr">ALock</bdi> כל חוט מחכה על תא משלו.</td></tr>
+<tr><td><a href="sync.html">9.1 · מנעול קוראים-כותבים</a></td><td>בפנים יש כמה קוראים או כותב אחד. הקורא הראשון נועל והאחרון משחרר, ולכן כותבים עלולים לחכות לנצח.</td></tr>
+<tr><td><a href="condvars.html">9.2 · משתני תנאי ויצרן-צרכן</a></td><td>משתנה תנאי קובע סדר. צריך איתו דגל ומנעול, ותמיד קוראים ל-<code dir="ltr">wait</code> בתוך <code dir="ltr">while</code>.</td></tr>
+<tr><td><a href="semaphores.html">9.3 · סמפורים</a></td><td>מאתחלים סמפור למספר המשאבים: 1 למנעול ו-0 לסדר. ביצרן-צרכן תופסים את המנעול אחרון.</td></tr>
+<tr><td><a href="deadlock.html">10 · באגים וקיפאון</a></td><td>קיפאון דורש ארבעה תנאים יחד, ומספיק לשבור אחד. הדרך הנפוצה היא לתפוס מנעולים תמיד באותו סדר.</td></tr>
 </table></div>
 <h2 id="rules">מה חייבים לזכור</h2>
-<div class="box summary"><div class="box-title">הכללים של היחידה</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>הכללים של היחידה</span></div><div class="kbox-b"><ul>
 <li>חוט = רגיסטרים, מחסנית ומזהה. כל השאר משותף, ואין הגנה בין חוטים של אותו תהליך.</li>
 <li>מנעול חייב מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>. הוגנות היא רשות.</li>
 <li>כדי להפיל מנעול נותנים ריצה חוקית: שניים בקטע הקריטי, או כולם מחכים לנצח.</li>
@@ -500,7 +500,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="deadlock.html"><bdi dir="ltr">Lock-free</bdi></a></dt><dd>מבנה נתונים מקבילי שבנוי בלי מנעולים, בעזרת פקודות חומרה אטומיות.</dd>
 </dl></div></div>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="condvars.html"><span class="dir">הנושא הקודם</span><span class="nm">9.2 · משתני תנאי ויצרן-צרכן</span></a>
 <a class="next" href="quiz2.html"><span class="dir">הנושא הבא</span><span class="nm">📌 לקראת בוחן 2</span></a>
 </nav>

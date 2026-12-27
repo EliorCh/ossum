@@ -434,19 +434,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 11 · קלט/פלט ודיסקים · תרגול</div>
-  <h1>חישובי דיסק: שטח אחסון, זמן וקצב</h1>
-<p class="hook">שאלת חישוב על דיסק חוזרת כמעט בכל מבחן, ותמיד משתמשים בה באותן שתי נוסחאות: כמה נכנס בדיסק, וכמה זמן לוקחת פעולה. בעמוד הזה הנוסחאות, מחשבון שמראה את הדרך, ושאלות ממבחנים פתורות צעד אחר צעד. המבנה של הדיסק מוסבר ב<a href="disk.html">עמוד 11.2</a>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>זמן מיקום</dt><dd>זמן ה-<bdi dir="ltr">seek</bdi> ועוד ההמתנה לסיבוב. הזמן שעובר עד שהראש מתחיל לקרוא.</dd>
-<dt>קצב העברה מקסימלי</dt><dd>הקצב שבו הדיסק מעביר נתונים אחרי שהראש כבר במקום. נתון של הדיסק.</dd>
-<dt>קצב בפועל (קצב אפקטיבי)</dt><dd>גודל הפעולה חלקי הזמן הכולל שלה, כולל זמן המיקום. תמיד ב-<bdi dir="ltr">MB/s</bdi>, ותמיד נמוך מהקצב המקסימלי.</dd>
-<dt>אזור (<bdi dir="ltr">zone</bdi>)</dt><dd>קבוצת רצועות עם אותו מספר סקטורים לרצועה. באזור חיצוני יש יותר סקטורים.</dd>
-</dl></div></div>
+<div class="chaprow"><div class="ch-num">פרק 11 · קלט/פלט ודיסקים · תרגול</div><p class="src">מבחני עבר</p></div>
+<h1>חישובי דיסק: שטח אחסון, זמן וקצב</h1>
+<p class="hook">כמה נכנס בדיסק וכמה זמן לוקחת פעולה: שתי הנוסחאות של כמעט כל שאלה, עם פתרונות.</p>
+</div><p class="klead">זמן של פעולה בדיסק מורכב מ<strong>זמן המיקום</strong> (<bdi dir="ltr">seek</bdi> ועוד חצי סיבוב) ומזמן ההעברה. <strong>הקצב בפועל</strong> הוא גודל הפעולה חלקי הזמן הכולל, ולכן הוא תמיד נמוך מ<strong>הקצב המקסימלי</strong> של הדיסק. את המבנה של הדיסק מסבירים ב-<a href="disk.html">11.2</a>.</p>
 
 <h2 id="dc-size">שטח אחסון</h2>
-<div class="box formula"><div class="box-title">מהסקטור עד הדיסק</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>מהסקטור עד הדיסק</span></div><div class="kbox-b">
 <span class="fline">track = sector_size · sectors_per_track</span>
 <span class="fline">surface = track · tracks_per_surface</span>
 <span class="fline">disk = surface · platters · 2</span>
@@ -455,9 +449,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">zone = track_in_zone · tracks_in_zone</span>
 <span class="fline">surface = zone_A + zone_B + ...</span>
 </div></div>
-
 <h2 id="dc-time">זמן וקצב</h2>
-<div class="box formula"><div class="box-title">שלושה חלקים לכל פעולה</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>שלושה חלקים לכל פעולה</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>החלק</th><th>איך מחשבים</th><th>דוגמה</th></tr>
 <tr><td><bdi dir="ltr">Seek</bdi></td><td>נתון של הדיסק. בדרך כלל הממוצע. לפעמים נתונים גם המקסימלי והזמן בין רצועות סמוכות.</td><td><bdi dir="ltr">10ms</bdi></td></tr>
@@ -470,11 +463,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">R_actual = size / T_total</span>
 <p>הזמן יוצא לרוב ב-<bdi dir="ltr">ms</bdi> והגודל ב-<bdi dir="ltr">MB</bdi> או <bdi dir="ltr">KB</bdi>, אבל את הקצב בפועל נותנים <strong>תמיד ב-<bdi dir="ltr">MB/s</bdi></strong>. לא לשכוח להפוך מילישניות לשניות.</p>
 </div></div>
-
 <h2 id="dc-tool">מחשבון עם דרך</h2>
 <p>הכניסו נתונים של דיסק ושל פעולה. המחשבון כותב את כל הצעדים, וגם את הגודל המינימלי שמבטיח אחוז מסוים מהקצב המקסימלי. ברירת המחדל: דיסק A מהשאלות של 20SA ו-20SB.</p>
 <div class="dsched" id="dcalc"></div>
-
 <h2 id="dc-types">סוגי השאלות</h2>
 <div class="tbl"><table>
 <tr><th>מה שואלים</th><th>מה עושים</th><th>דוגמה</th></tr>
@@ -484,25 +475,23 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>נתונות שתי מדידות, מה הקצב המקסימלי?</td><td>מחסרים. זמן המיקום מתבטל.</td><td><a href="#dc-e4">24BA שאלה 8.2</a></td></tr>
 <tr><td>נתונים זמנים בפועל, איפה הראש?</td><td>משווים לקצב של כל אזור ולמקסימום האפשרי.</td><td><a href="#dc-e5">23BA שאלה 8.1</a></td></tr>
 </table></div>
-
 <h2 id="dc-ex">שאלות ממבחנים, פתורות</h2>
-<div class="box exercise" id="dc-e1"><div class="box-title">24BA שאלה 8.1 · שטח אחסון</div><div class="box-body">
+<div class="kbox exercise" id="dc-e1"><div class="kbox-h"><span>24BA שאלה 8.1 · שטח אחסון</span></div><div class="kbox-b">
 <p>נתון דיסק: גודל סקטור <bdi dir="ltr">512B</bdi>, גודל בלוק 8 סקטורים. 8 משטחים (4 צלחות דו-צדדיות). שני אזורים, A ו-B, ובכל אזור 200 רצועות. באזור A יש 1024 בלוקים לרצועה, ובאזור B יש 256. <strong>מה שטח האחסון הכולל?</strong></p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>צעד 1:</strong> גודל בלוק.</p><span class="fline">8 · 512 B = 4 KB</span>
 <p><strong>צעד 2:</strong> כל אזור במשטח אחד.</p>
 <span class="fline">A: 200 · 1024 · 4 KB = 819,200 KB = 800 MB</span>
 <span class="fline">B: 200 · 256 · 4 KB = 204,800 KB = 200 MB</span>
 <p><strong>צעד 3:</strong> משטח שלם, ואז 8 משטחים. לא כופלים שוב ב-2, כי נתון מספר המשטחים.</p>
 <span class="fline">surface = 800 + 200 = 1000 MB</span>
-<span class="fline">disk = 8 · 1000 = 8000 MB</span></details></div></div>
-
-<div class="box exercise" id="dc-e2"><div class="box-title">20SA · איזה דיסק עדיף לכל עומס?</div><div class="box-body">
+<span class="fline">disk = 8 · 1000 = 8000 MB</span></div></details></div></div>
+<div class="kbox exercise" id="dc-e2"><div class="kbox-h"><span>20SA · איזה דיסק עדיף לכל עומס?</span></div><div class="kbox-b">
 <div class="tbl"><table><tr><th>דיסק</th><th><bdi dir="ltr">RPM</bdi></th><th><bdi dir="ltr">seek</bdi></th><th>קצב העברה</th></tr>
 <tr><td>A</td><td>7,500</td><td><bdi dir="ltr">10ms</bdi></td><td><bdi dir="ltr">250 MB/s</bdi></td></tr>
 <tr><td>B</td><td>15,000</td><td><bdi dir="ltr">4ms</bdi></td><td><bdi dir="ltr">125 MB/s</bdi></td></tr></table></div>
 <p>עומס אקראי: <bdi dir="ltr">4KB</bdi>. עומס סדרתי: <bdi dir="ltr">100MB</bdi>. <strong>איזה דיסק נעדיף בכל תרחיש?</strong></p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>צעד 1:</strong> זמן מיקום. חצי סיבוב ועוד <bdi dir="ltr">seek</bdi>.</p>
 <span class="fline">A: 60,000 / 7,500 = 8 ms → 10 + 4 = 14 ms</span>
 <span class="fline">B: 60,000 / 15,000 = 4 ms → 4 + 2 = 6 ms</span>
@@ -513,15 +502,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p><strong>צעד 3:</strong> סדרתי, <bdi dir="ltr">100MB</bdi>.</p>
 <span class="fline">A: 14 + 100/250 s = 14 + 400 = 414 ms</span>
 <span class="fline">B: 6 + 100/125 s = 6 + 800 = 806 ms</span>
-<p>A עדיף: ההעברה היא כמעט כל הזמן, וקצב ההעברה קובע.</p></details></div></div>
-
-<div class="box exercise" id="dc-e3"><div class="box-title">20SB · הגודל המינימלי ל-50% מהקצב</div><div class="box-body">
+<p>A עדיף: ההעברה היא כמעט כל הזמן, וקצב ההעברה קובע.</p></div></details></div></div>
+<div class="kbox exercise" id="dc-e3"><div class="kbox-h"><span>20SB · הגודל המינימלי ל-50% מהקצב</span></div><div class="kbox-b">
 <p>אותם שני דיסקים:</p>
 <div class="tbl"><table><tr><th>דיסק</th><th><bdi dir="ltr">RPM</bdi></th><th><bdi dir="ltr">seek</bdi></th><th>קצב העברה</th></tr>
 <tr><td>A</td><td>7,500</td><td><bdi dir="ltr">10ms</bdi></td><td><bdi dir="ltr">250 MB/s</bdi></td></tr>
 <tr><td>B</td><td>15,000</td><td><bdi dir="ltr">4ms</bdi></td><td><bdi dir="ltr">125 MB/s</bdi></td></tr></table></div>
 <p><strong>מה גודל הפעולה המינימלי שמבטיח קצב של 50% מהקצב המקסימלי?</strong> (במבחן שאלו גם על 90%.)</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>נסמן ב-<bdi dir="ltr">X</bdi> את הגודל ב-<bdi dir="ltr">MB</bdi>. זמן המיקום מהשאלה הקודמת: <bdi dir="ltr">14ms</bdi> ל-A ו-<bdi dir="ltr">6ms</bdi> ל-B.</p>
 <p><strong>צעד 1:</strong> כמה זמן לוקח להעביר <bdi dir="ltr">1MB</bdi> בקצב המקסימלי.</p>
 <span class="fline">A: 1000 / 250 = 4 ms</span>
@@ -534,25 +522,23 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p>ובדיקה עם 90%, שבו <bdi dir="ltr">f / (1 − f) = 9</bdi>:</p>
 <span class="fline">A: 9 · 0.014 s · 250 = 31.5 MB</span>
 <span class="fline">B: 9 · 0.006 s · 125 = 6.75 MB</span>
-<p>אלה בדיוק התשובות הרשמיות. במבחן כדאי לכתוב את המשוואה, ולא רק להציב בנוסחה הקצרה.</p></details></div></div>
-
-<div class="box exercise" id="dc-e4"><div class="box-title">24BA שאלה 8.2 · קצב מקסימלי משתי מדידות</div><div class="box-body">
+<p>אלה בדיוק התשובות הרשמיות. במבחן כדאי לכתוב את המשוואה, ולא רק להציב בנוסחה הקצרה.</p></div></details></div></div>
+<div class="kbox exercise" id="dc-e4"><div class="kbox-h"><span>24BA שאלה 8.2 · קצב מקסימלי משתי מדידות</span></div><div class="kbox-b">
 <p>קריאה של <bdi dir="ltr">2MB</bdi> רצופים לוקחת בממוצע <bdi dir="ltr">50ms</bdi>. קריאה של <bdi dir="ltr">1MB</bdi> רצוף לוקחת בממוצע <bdi dir="ltr">40ms</bdi>. <strong>מה קצב ההעברה המקסימלי של הדיסק?</strong></p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>המלכודת: לחלק <bdi dir="ltr">2MB</bdi> ב-<bdi dir="ltr">50ms</bdi>. זה הקצב <strong>בפועל</strong>, כי בזמן הזה יש גם זמן מיקום.</p>
 <p>זמן המיקום הממוצע זהה בשתי הפעולות, ולכן הוא מתבטל בחיסור:</p>
 <span class="fline">50 − 40 = 10 ms for the extra 1 MB</span>
 <span class="fline">R_max = 1 MB / 10 ms = 100 MB/s</span>
-<p>ומה זמן המיקום? <bdi dir="ltr">40 − 10 = 30ms</bdi>.</p></details></div></div>
-
-<div class="box exercise" id="dc-e5"><div class="box-title">23BA שאלה 8.1 · זמנים בפועל</div><div class="box-body">
+<p>ומה זמן המיקום? <bdi dir="ltr">40 − 10 = 30ms</bdi>.</p></div></details></div></div>
+<div class="kbox exercise" id="dc-e5"><div class="kbox-h"><span>23BA שאלה 8.1 · זמנים בפועל</span></div><div class="kbox-b">
 <p>דיסק של <bdi dir="ltr">6,000 RPM</bdi>, גודל סקטור <bdi dir="ltr">1024B</bdi>. ארבעה אזורים, ובכל אחד 50 רצועות:</p>
 <div class="tbl"><table><tr><th>אזור</th><th>A (החיצוני ביותר)</th><th>B</th><th>C</th><th>D (הפנימי ביותר)</th></tr>
 <tr><td>סקטורים לרצועה</td><td>2000</td><td>1500</td><td>1000</td><td>500</td></tr></table></div>
 <div class="tbl"><table><tr><th>זמן <bdi dir="ltr">seek</bdi></th><th>ממוצע</th><th>בין רצועות סמוכות</th><th>מקסימלי</th></tr>
 <tr><td></td><td><bdi dir="ltr">20ms</bdi></td><td><bdi dir="ltr">2ms</bdi></td><td><bdi dir="ltr">40ms</bdi></td></tr></table></div>
 <p>קוראים <bdi dir="ltr">400KB</bdi> שמפוצלים בין שתי רצועות באותו משטח, ובכל רצועה המידע רציף. לפי הסדר: (1) השהיה לא ידועה. (2) העברה של <bdi dir="ltr">300KB</bdi> ב-<bdi dir="ltr">1.5ms</bdi>. (3) השהיה של <bdi dir="ltr">50ms</bdi>. (4) העברה של <bdi dir="ltr">100KB</bdi> הנותרים ברצף. <strong>כמה זמן נמשך שלב 4?</strong></p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p><strong>צעד 1:</strong> זמן סיבוב.</p><span class="fline">60,000 / 6,000 = 10 ms</span>
 <p><strong>צעד 2:</strong> באיזה אזור היינו בשלב 2? משווים את הקצב לקצב של כל אזור (רצועה שלמה בסיבוב אחד).</p>
 <span class="fline">300 KB / 1.5 ms = 200 KB/ms</span>
@@ -566,21 +552,20 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">max seek 40 + full rotation 10 = 50 ms</span>
 <p>כלומר הראש עבר את כל הדיסק, מהקצה החיצוני לפנימי: עברנו לאזור D.</p>
 <p><strong>צעד 4:</strong> קוראים <bdi dir="ltr">100KB</bdi> בקצב של D.</p>
-<span class="fline">100 KB / (50 KB/ms) = 2 ms</span></details></div></div>
-
+<span class="fline">100 KB / (50 KB/ms) = 2 ms</span></div></details></div></div>
 <h2 id="dc-tf">נכון או לא</h2>
 <details class="sol"><summary>24AA: דיסק עם מהירות סיבוב גבוהה יותר יבצע קריאות מבלוק אקראי מהר יותר.</summary><p><strong>לא נכון.</strong> הזמן תלוי גם ב-<bdi dir="ltr">seek</bdi> ובקצב ההעברה. דוגמה נגדית: דיסק של <bdi dir="ltr">15,000 RPM</bdi> עם <bdi dir="ltr">seek</bdi> של <bdi dir="ltr">20ms</bdi> (זמן מיקום <bdi dir="ltr">22ms</bdi>), מול <bdi dir="ltr">7,500 RPM</bdi> עם <bdi dir="ltr">seek</bdi> של <bdi dir="ltr">4ms</bdi> (זמן מיקום <bdi dir="ltr">8ms</bdi>).</p></details>
 <details class="sol"><summary>23SA: יש מקרים שבהם עדיף להשתמש ב-<bdi dir="ltr">RAID-4</bdi> על פני <bdi dir="ltr">RAID-5</bdi>.</summary><p><strong>לא נכון.</strong> לפי הפתרון הרשמי, <bdi dir="ltr">RAID-5</bdi> שווה או טוב יותר בכל מדד. בכתיבה אקראית הוא טוב בהרבה, כי ה-<bdi dir="ltr">parity</bdi> מפוזר, ואין דיסק אחד שהוא צוואר בקבוק. ההסבר ב<a href="raid.html">עמוד 11.3</a>.</p></details>
 <details class="sol"><summary>23SB: בקריאות סדרתיות, הביצועים של <bdi dir="ltr">RAID-5</bdi> (עם כל השדרוגים) זהים לביצועים של <bdi dir="ltr">RAID-0</bdi>.</summary><p><strong>נכון.</strong> כך בפתרון הרשמי: בלוקי ה-<bdi dir="ltr">parity</bdi> מפוזרים, ולכן בקריאה סדרתית כל הדיסקים עובדים.</p></details>
-<div class="box exercise"><div class="box-title">תרגול נוסף</div><div class="box-body"><p>כולן באתר התרגול, עם פתרון מלא:
-<a href="https://eliorch.github.io/osque/#q=22BB-1" target="_blank" rel="noopener">22BB שאלה 1 ↗</a>,
-<a href="https://eliorch.github.io/osque/#q=22BA-5" target="_blank" rel="noopener">22BA שאלה 5 ↗</a>,
-<a href="https://eliorch.github.io/osque/#q=24SC-8" target="_blank" rel="noopener">24SC שאלה 8 ↗</a>,
-<a href="https://eliorch.github.io/osque/#q=22AB-8" target="_blank" rel="noopener">22AB שאלה 8 ↗</a>,
-<a href="https://eliorch.github.io/osque/#q=23AA-8" target="_blank" rel="noopener">23AA שאלות 8.1 ו-8.2 ↗</a>.</p></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל</span></div><div class="kbox-b"><p>כולן באתר התרגול, עם פתרון מלא:
+<a href="https://eliorch.github.io/osque/#q=22BB-1" rel="noopener" target="_blank">22BB שאלה 1 ↗</a>,
+<a href="https://eliorch.github.io/osque/#q=22BA-5" rel="noopener" target="_blank">22BA שאלה 5 ↗</a>,
+<a href="https://eliorch.github.io/osque/#q=24SC-8" rel="noopener" target="_blank">24SC שאלה 8 ↗</a>,
+<a href="https://eliorch.github.io/osque/#q=22AB-8" rel="noopener" target="_blank">22AB שאלה 8 ↗</a>,
+<a href="https://eliorch.github.io/osque/#q=23AA-8" rel="noopener" target="_blank">23AA שאלות 8.1 ו-8.2 ↗</a>.</p></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul><li><strong>שטח אחסון:</strong> מחשבים כל אזור לבד, מחברים, וכופלים במספר המשטחים.</li><li><strong>זמן כולל</strong> הוא <bdi dir="ltr">seek</bdi>, ועוד חצי סיבוב, ועוד הגודל חלקי הקצב המקסימלי.</li><li><strong>בפעולה קטנה</strong> זמן המיקום קובע, <strong>ובפעולה גדולה</strong> קצב ההעברה קובע.</li><li><strong>משתי מדידות</strong> מוצאים את הקצב המקסימלי בחיסור, כי זמן המיקום מתבטל.</li><li><strong>את הקצב</strong> כותבים תמיד ב-<bdi dir="ltr">MB/s</bdi>, ולכן ממירים מילישניות לשניות.</li></ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="disk.html"><span class="dir">הנושא הקודם</span><span class="nm">11.2 · דיסק קשיח</span></a>
 <a class="next" href="raid.html"><span class="dir">הנושא הבא</span><span class="nm">11.3 · RAID</span></a>
 </nav>

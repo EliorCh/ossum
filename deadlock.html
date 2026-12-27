@@ -413,18 +413,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch10" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 10 · באגים וקיפאון</div>
-  <h1>באגים במקביליות וקיפאון</h1>
-  <p class="hook">קוד מרובה חוטים מסובך: הבאגים לא דטרמיניסטיים, ולכן קשה מאוד לדבג אותם, ו„ריצה נכונה אומרת מעט מאוד”. מחלקים אותם לשני סוגים: באגים שנותנים תוצאה שגויה, וקיפאון, שבו חוטים תקועים ומחכים זה לזה. בעמוד הזה: הפילוסופים הסועדים, שני סוגי הבאגים הנפוצים, ארבעת התנאים לקיפאון, ואיך מונעים כל אחד מהם.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>קיפאון (<bdi dir="ltr">deadlock</bdi>)</dt><dd>מצב שבו המערכת לא מתקדמת, למרות שיש משאבים פנויים, כי חוטים מחכים זה לזה.</dd>
-<dt><bdi dir="ltr">Atomicity violation</bdi></dt><dd>קטע קוד שאמור לקרות כיחידה אחת, אבל האטומיות שלו לא נאכפת (או נאכפת לא נכון).</dd>
-<dt><bdi dir="ltr">Order violation</bdi></dt><dd>שתי גישות לזיכרון שאמורות לקרות בסדר מסוים, אבל הסדר לא נאכף ויכול להתהפך.</dd>
-<dt><bdi dir="ltr">Livelock</bdi></dt><dd>חוטים שרצים ומנסים שוב ושוב, בלי קיפאון, אבל אף אחד לא מתקדם.</dd>
-<dt><bdi dir="ltr">Lock-free</bdi></dt><dd>מבנה נתונים מקבילי שבנוי בלי מנעולים, בעזרת פקודות חומרה אטומיות.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 12 ומעבדה 9</summary><p>התוכן בעמוד לפי החלק האחרון של מצגת <bdi dir="ltr">Synchronization</bdi> (הפילוסופים הסועדים, באגים במקביליות וקיפאון). בהרצאה 9 המרצה הבטיח „שיעור שלם על קיפאון”. שאלה ממבחן על קיפאון עם סמפורים: 23AA (צריכה מכמה מחסנים בבת אחת).</p><p>מהרצאה 12 (10.12): ארבעת התנאים, „רק כשכל הארבעה מתקיימים יכול להיות קיפאון”. מספיק לדאוג שאחד מהם לא יתקיים. ממעבדה 9 (18.12): „אל תנסו להריץ עד שיקרה קיפאון, אלא הפוך”: מניחים שכולם חסומים ושואלים מה גרם לזה. ועל 23AA שאלה 7.3: „מי שעושה את הרעיון נכון עושה 90 אחוז מהעסק” (בדרך של <bdi dir="ltr">no preemption</bdi> עם <code>sem_trywait</code>, או עם מנעול <code>master</code>). הכל מרוכז ב<a href="quiz2.html">לקראת בוחן 2</a>.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 10 · באגים וקיפאון</div><p class="src">הרצאה 12 ומעבדה 9 · נלמד ב-10.12 וב-18.12</p></div>
+<h1>קיפאון, ובאגים נוספים במקביליות</h1>
+<p class="hook">מה גורם לחוטים לחכות זה לזה לנצח, ואיך מונעים את זה.</p>
+</div><p class="klead"><strong>קיפאון</strong> (<bdi dir="ltr">deadlock</bdi>) הוא מצב שבו כמה חוטים מחכים זה לזה, ואף אחד לא מתקדם. הוא קורה רק כשמתקיימים <strong>ארבעה תנאים</strong> יחד, ולכן מספיק לשבור אחד מהם. יש גם באגים אחרים, שבהם התוכנית לא נתקעת אבל נותנת תוצאה שגויה.</p>
+
 
 <h2 id="dl-phil">הפילוסופים הסועדים</h2>
 <p>חמישה פילוסופים יושבים סביב שולחן, ובין כל שניים יש מזלג אחד. כל פילוסוף חושב ואוכל, וכדי לאכול הוא צריך את שני המזלגות שלידו, משמאל ומימין. סמפור בינארי לכל מזלג:</p>
@@ -446,18 +439,17 @@ void put_forks(int p) {
         sem_wait(&amp;forks[right(p)]);
     }
 }</code></pre>
-<p>בדקתי בסקריפט על כל השזירות של חמישה פילוסופים: בגרסה הסימטרית יש קיפאון, ואחרי ההיפוך אצל פילוסוף 4 אין.</p>
-
+<p>עכשיו לא יכול להיווצר מעגל שבו כל פילוסוף מחכה לשכן שלו.</p>
 <h2 id="dl-bugs">באגים שהם לא קיפאון</h2>
 <p>רוב הבאגים במקביליות הם לא קיפאון, ושני הסוגים העיקריים:</p>
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">Atomicity violation</bdi> (דוגמה מ-<bdi dir="ltr">MySQL</bdi>)</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">Atomicity violation</bdi> (דוגמה מ-<bdi dir="ltr">MySQL</bdi>)</span></div><div class="kbox-b">
 <pre><code class="language-c">/* thread 1 */                          /* thread 2 */
 if (thd-&gt;proc_info) {                   thd-&gt;proc_info = NULL;
     fputs(thd-&gt;proc_info, ...);
 }</code></pre>
 <p>חוט 1 בודק שהמצביע לא <code>NULL</code>, ונרדם לפני ה-<code>fputs</code>. חוט 2 מאפס אותו, וחוט 1 מעביר <code>NULL</code> ל-<code>fputs</code> וקורס. הבדיקה והשימוש היו אמורים לקרות כיחידה אחת. <strong>התיקון:</strong> מנעול סביב שתי הגישות, באותו מנעול בשני החוטים.</p>
 </div></div>
-<div class="box exercise"><div class="box-title"><bdi dir="ltr">Order violation</bdi> (דוגמה מ-<bdi dir="ltr">Firefox</bdi>)</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">Order violation</bdi> (דוגמה מ-<bdi dir="ltr">Firefox</bdi>)</span></div><div class="kbox-b">
 <pre><code class="language-c">/* thread 1 */                          /* thread 2 */
 mThread = CreateThread(mMain, ...);     void mMain(...) {
                                             mState = mThread-&gt;State;
@@ -470,14 +462,13 @@ sem_post(&amp;semInit);                         sem_wait(&amp;semInit);
                                             mState = mThread-&gt;State;
                                         }</code></pre>
 </div></div>
-
 <h2 id="dl-cond">קיפאון וארבעת התנאים</h2>
 <p>קיפאון יכול לקרות <strong>גם עם מנעולים שמקיימים <bdi dir="ltr">deadlock freedom</bdi>.</strong> המנעול עצמו לא נתקע, אבל אין שום הבטחה כשמשלבים כמה מנעולים. הדוגמה הפשוטה:</p>
 <pre><code class="language-c">/* thread 1 */      /* thread 2 */
 lock(&amp;L1);          lock(&amp;L2);
 lock(&amp;L2);          lock(&amp;L1);</code></pre>
 <p>חוט 1 מחזיק את <code>L1</code> ומחכה ל-<code>L2</code>, וחוט 2 מחזיק את <code>L2</code> ומחכה ל-<code>L1</code>: תלות מעגלית. בפרויקטים גדולים התלויות מורכבות, וכל רכיב מסתיר את המנעולים שלו, ולכן קשה לראות את המעגל.</p>
-<div class="box formula"><div class="box-title">ארבעה תנאים, וכולם חייבים להתקיים</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>ארבעה תנאים, וכולם חייבים להתקיים</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th class="num">#</th><th>תנאי</th><th>מה הוא אומר</th><th>איך מונעים אותו</th></tr>
 <tr><td class="num">1</td><td><strong><bdi dir="ltr">Circular wait</bdi></strong></td><td>יש מעגל בגרף התלויות בין חוטים למשאבים, בכל מספר של חוטים ומנעולים.</td><td>לתפוס מנעולים תמיד באותו סדר קבוע (סדר מלא), למשל לפי הכתובת של משתנה המנעול.</td></tr>
@@ -485,9 +476,8 @@ lock(&amp;L2);          lock(&amp;L1);</code></pre>
 <tr><td class="num">3</td><td><strong><bdi dir="ltr">Hold-and-wait</bdi></strong></td><td>חוט מחזיק משאב ומחכה למשאב אחר.</td><td>לתפוס את כל המנעולים בבת אחת, למשל תחת מנעול-אב (<bdi dir="ltr">master</bdi>).</td></tr>
 <tr><td class="num">4</td><td><strong><bdi dir="ltr">Mutual exclusion</bdi></strong></td><td>חוטים מקבלים שליטה בלעדית על משאבים.</td><td>מבני נתונים <bdi dir="ltr">lock-free</bdi> ו-<bdi dir="ltr">wait-free</bdi>, עם פקודות חומרה.</td></tr>
 </table></div>
-<p>כדי למנוע קיפאון, מספיק למנוע <strong>אחד</strong> מהתנאים.</p>
+<p>כדי למנוע קיפאון, מספיק למנוע <strong>אחד</strong> מהתנאים. כשמחפשים קיפאון בקוד, מניחים שכל החוטים חסומים, ושואלים איך הגיעו לזה.</p>
 </div></div>
-
 <h3>סדר קבוע ומנעול-אב</h3>
 <pre><code class="language-c">/* fixed order: both threads take L1 before L2 */
 /* thread 1 */      /* thread 2 */
@@ -499,8 +489,7 @@ lock(&amp;master);      lock(&amp;master);
 lock(&amp;L1);          lock(&amp;L2);
 lock(&amp;L2);          lock(&amp;L1);
 unlock(&amp;master);    unlock(&amp;master);</code></pre>
-<p>במנעול-אב סדר התפיסה בתוך הקטע לא משנה, כי רק חוט אחד תופס מנעולים בכל רגע. בדקתי את שלוש הגרסאות בסקריפט: בסדר הפוך יש קיפאון, ובסדר קבוע או עם מנעול-אב אין.</p>
-
+<p>במנעול-אב סדר התפיסה בתוך הקטע לא משנה, כי רק חוט אחד תופס מנעולים בכל רגע.</p>
 <h3><bdi dir="ltr">trylock</bdi>, ו-<bdi dir="ltr">livelock</bdi></h3>
 <pre><code class="language-c">/* thread 1 */                          /* thread 2 */
 while (1) {                             while (1) {
@@ -510,8 +499,7 @@ while (1) {                             while (1) {
         sleep(rand() % X);                      sleep(rand() % X);
     } else break;                           } else break;
 }                                       }</code></pre>
-<p><code>trylock</code> חוזרת מיד אם המנעול תפוס, בלי לחכות (בשקף היא מחזירה ערך שונה מ-0 כשהיא נכשלת). בלי ה-<code>sleep</code> יש בעיה חדשה: <strong><bdi dir="ltr">livelock</bdi></strong>. שני החוטים יכולים לתפוס, להיכשל ולשחרר שוב ושוב באותו קצב: הקוד רץ, אין קיפאון, אבל אף אחד לא מתקדם. השהיה אקראית מקטינה את הסיכוי שהם יפריעו זה לזה שוב ושוב.</p>
-
+<p><code dir="ltr">trylock</code> חוזרת מיד אם המנעול תפוס, בלי לחכות (כאן ערך שונה מ-0 אומר שהיא נכשלה). בלי ה-<code dir="ltr">sleep</code> יש בעיה חדשה, <strong><bdi dir="ltr">livelock</bdi></strong>: שני החוטים תופסים, נכשלים ומשחררים שוב ושוב באותו קצב. הקוד רץ, אבל אף אחד לא מתקדם. השהיה אקראית מקטינה את הסיכוי לזה.</p>
 <h3>בלי מנעולים בכלל: הוספה לרשימה עם <bdi dir="ltr">CAS</bdi></h3>
 <pre><code class="language-c">void insert(int value) {
     node_t* n = malloc(sizeof(node_t));
@@ -520,9 +508,8 @@ while (1) {                             while (1) {
         n-&gt;next = head;                                 /* read the current head */
     } while (CompareAndSet(&amp;head, n-&gt;next, n) != n-&gt;next);   /* retry if head changed */
 }</code></pre>
-<p>אם <code>head</code> השתנה בין הקריאה ל-<bdi dir="ltr">CAS</bdi>, ה-<bdi dir="ltr">CAS</bdi> נכשל (מחזיר ערך שונה מ-<code>n-&gt;next</code>), וחוזרים לקרוא. אין מנעול, ולכן אין קיפאון, אבל <bdi dir="ltr">livelock</bdi> עדיין אפשרי. בדקתי בסקריפט שני חוטים שמוסיפים יחד: עם הלולאה שני האיברים תמיד ברשימה, ובלי <bdi dir="ltr">CAS</bdi> (השמה רגילה) איבר אחד יכול להיעלם.</p>
-
-<div class="box summary"><div class="box-title">סיכום הפרק</div><div class="box-body"><ul>
+<p>אם <code dir="ltr">head</code> השתנה בין הקריאה ל-<bdi dir="ltr">CAS</bdi>, ה-<bdi dir="ltr">CAS</bdi> נכשל וחוזרים לקרוא. אין מנעול ולכן אין קיפאון, אבל <bdi dir="ltr">livelock</bdi> עדיין אפשרי. בלי <bdi dir="ltr">CAS</bdi>, אם שני חוטים מוסיפים יחד, איבר אחד יכול להיעלם.</p>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום הפרק</span></div><div class="kbox-b"><ul>
 <li>רוב הבאגים במקביליות הם לא קיפאון: <bdi dir="ltr">atomicity violation</bdi> (מתקנים במנעול) ו-<bdi dir="ltr">order violation</bdi> (מתקנים במשתנה תנאי או בסמפור שמאותחל ל-0).</li>
 <li>קיפאון אפשרי גם כשכל מנעול לבד מקיים <bdi dir="ltr">deadlock freedom</bdi>: הבעיה בשילוב.</li>
 <li>קיפאון דורש ארבעה תנאים יחד: <bdi dir="ltr">circular wait</bdi>, <bdi dir="ltr">no preemption</bdi>, <bdi dir="ltr">hold-and-wait</bdi> ו-<bdi dir="ltr">mutual exclusion</bdi>. מספיק לשבור אחד.</li>
@@ -530,8 +517,7 @@ while (1) {                             while (1) {
 <li><bdi dir="ltr">trylock</bdi> ו-<bdi dir="ltr">lock-free</bdi> מונעים קיפאון, אבל <bdi dir="ltr">livelock</bdi> עדיין אפשרי.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="semaphores.html"><span class="dir">הנושא הקודם</span><span class="nm">9.3 · סמפורים</span></a>
 <a class="next" href="sum-concurrency.html"><span class="dir">הנושא הבא</span><span class="nm">📌 סיכום: מקביליות</span></a>
 </nav>

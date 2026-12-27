@@ -437,20 +437,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">קוד בקרנל · מנהלי התקן (דרייברים)</div>
-  <h1>מנהלי התקן: לכתוב דרייבר משלנו</h1>
-<p class="hook">בעמוד <a href="kmod.html">מודול גרעין</a> טענו קוד לתוך הקרנל. כאן משתמשים בזה כדי לכתוב דרייבר: קוד שגורם להתקן להיראות כמו קובץ, כך שתוכנית רגילה תוכל לעשות עליו <code>open</code>, <code>read</code> ו-<code>write</code>. כל הקוד והפלטים בעמוד הם מהרצה על <bdi dir="ltr">Ubuntu 22.04</bdi> עם קרנל <bdi dir="ltr">5.15</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מנהל התקן (<bdi dir="ltr">device driver</bdi>)</dt><dd>קוד ייעודי לרכיב חומרה, שיושב בין הקרנל לרכיב. כלפי הקרנל יש לו ממשק קבוע, וכלפי הרכיב ממשק ספציפי.</dd>
-<dt>קובץ התקן (<bdi dir="ltr">device file</bdi>)</dt><dd>קובץ וירטואלי שמייצג התקן. אין לו תוכן בכונן. הוא רק הממשק אל הדרייבר.</dd>
-<dt><bdi dir="ltr">major</bdi></dt><dd>המספר שמזהה את הדרייבר.</dd>
-<dt><bdi dir="ltr">minor</bdi></dt><dd>המספר שמזהה את ההתקן, מבין ההתקנים של אותו דרייבר.</dd>
-<dt><bdi dir="ltr">ioctl</bdi></dt><dd>פעולה כללית לפקודות מיוחדות של החומרה, שאינן קריאה או כתיבה.</dd>
-</dl></div></div>
+<div class="chaprow"><div class="ch-num">קוד בקרנל · מנהלי התקן (דרייברים)</div><p class="src">מצגת קוד בקרנל</p></div>
+<h1>מנהל התקן: כותבים אחד משלנו</h1>
+<p class="hook">איך גורמים להתקן להיראות כמו קובץ, כך שכל תוכנית תוכל לקרוא ממנו.</p>
+</div><p class="klead"><strong>מנהל התקן</strong> (<bdi dir="ltr">driver</bdi>) הוא קוד בקרנל שמתרגם בין הקרנל לרכיב חומרה. ב-<bdi dir="ltr">Linux</bdi> כל התקן מיוצג על ידי <strong>קובץ</strong> בתיקייה <code dir="ltr">/dev</code>, וכשתוכנית קוראת ממנו הקרנל מפעיל את הפונקציה של המנהל. כותבים אותו כ<a href="kmod.html">מודול גרעין</a>.</p>
 
 <h2 id="dr-what">מה זה דרייבר</h2>
-<div class="box theory"><div class="box-title">שכבה בין הקרנל לחומרה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שכבה בין הקרנל לחומרה</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>שכבה</th><th>הממשק שלה</th></tr>
 <tr><td><strong>קרנל</strong></td><td>מדבר עם כל הדרייברים באותו <strong>ממשק קבוע</strong>.</td></tr>
@@ -459,9 +452,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>דרייבר נטען באחת משתי דרכים: <strong>סטטית</strong>, כשהוא מובנה במערכת ההפעלה, או <strong>דינמית</strong>, עם מודול גרעין. אנחנו נכתוב מודול.</p>
 </div></div>
-
 <h2 id="dr-file">כל דבר הוא קובץ</h2>
-<div class="box theory"><div class="box-title">קובץ התקן</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>קובץ התקן</span></div><div class="kbox-b">
 <p>בלינוקס כל רכיב מיוצג על ידי קובץ וירטואלי: מקלדת, עכבר, זיכרון וירטואלי ועוד. הקבצים נמצאים ב-<code>/dev</code>, ורכיב בשם <code>udev</code> מנהל אותם.</p>
 <p>מה קורה כשתוכנית ניגשת לקובץ התקן:</p>
 <ol><li>התוכנית קוראת ל-<code>read</code> על הקובץ, כמו על כל קובץ אחר.</li><li>הקרנל רואה שזה קובץ התקן, ומפעיל את פונקציית ה-<code>read</code> של הדרייבר.</li><li>הדרייבר שולח פקודות לרכיב, ומחזיר את התוצאה.</li></ol>
@@ -473,9 +465,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><bdi dir="ltr">Network device</bdi></td><td>תקשורת עם אחרים</td><td><code>register_netdev</code></td></tr>
 </table></div>
 <p>כאן נממש <bdi dir="ltr">character device</bdi>.</p>
-
 <h2 id="dr-steps">שלושת השלבים</h2>
-<div class="box formula"><div class="box-title">1 · הגדרת הדרייבר (במודול)</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>1 · הגדרת הדרייבר (במודול)</span></div><div class="kbox-b">
 <pre><code class="language-c">int register_chrdev(unsigned int major,            /* driver id */
                     const char *name,
                     struct file_operations *ops);  /* pointers to our functions */
@@ -488,7 +479,7 @@ int unregister_chrdev(unsigned int major, const char *name);</code></pre>
 </ul>
 <p>המספרים התפוסים מופיעים בקובץ <code>/proc/devices</code>.</p>
 </div></div>
-<div class="box formula"><div class="box-title">2 · יצירת קובץ ההתקן</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>2 · יצירת קובץ ההתקן</span></div><div class="kbox-b">
 <p>בשורת הפקודה (<code>c</code> אומר <bdi dir="ltr">character</bdi>):</p>
 <span class="fline">mknod &lt;path&gt; &lt;type&gt; &lt;major&gt; &lt;minor&gt;</span>
 <span class="fline">sudo mknod /dev/zerodev c 237 0</span>
@@ -497,8 +488,7 @@ int unregister_chrdev(unsigned int major, const char *name);</code></pre>
 
 mknod("/dev/zerodev", S_IFCHR | 0666, makedev(major, minor));</code></pre>
 </div></div>
-<div class="box formula"><div class="box-title">3 · שימוש</div><div class="box-body"><p>תוכנית משתמש רגילה, שניגשת לקובץ ההתקן כמו לכל קובץ אחר: <code>open</code>, <code>read</code>, <code>close</code>.</p></div></div>
-
+<div class="kbox formula"><div class="kbox-h"><span>3 · שימוש</span></div><div class="kbox-b"><p>תוכנית משתמש רגילה, שניגשת לקובץ ההתקן כמו לכל קובץ אחר: <code>open</code>, <code>read</code>, <code>close</code>.</p></div></div>
 <h2 id="dr-ops">הפעולות על ההתקן</h2>
 <p>המבנה <code>struct file_operations</code> מחזיק מצביע לכל פעולה. ממלאים רק את מה שההתקן תומך בו.</p>
 <div class="tbl"><table>
@@ -511,12 +501,11 @@ mknod("/dev/zerodev", S_IFCHR | 0666, makedev(major, minor));</code></pre>
 <tr><td><code>flush</code></td><td>אובייקט הקובץ</td><td>לא קורה כלום</td></tr>
 <tr><td><code>ioctl</code></td><td>אובייקט הקובץ, מזהה פקודה, ופרמטר חופשי</td><td>אין פקודות מיוחדות</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">שלוש נקודות שקל לפספס</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>שלוש נקודות שקל לפספס</span></div><div class="kbox-b"><ul>
 <li><strong>את ההיסט מעדכנים ידנית.</strong> הפרמטר האחרון של <code>read</code> ו-<code>write</code> הוא מצביע למקום שממנו הפעולה מתחילה. אם לא מגדילים אותו, הקריאה הבאה תתחיל שוב מאותו מקום.</li>
 <li><strong>החוצץ הוא מצביע של המשתמש.</strong> לא ניגשים אליו ישירות, אלא עם <code>put_user</code> ו-<code>get_user</code>.</li>
 <li><strong><code>private_data</code>:</strong> שדה באובייקט ה-<code>file</code> לנתונים משלנו. כל <code>open</code> יוצר אובייקט חדש, ולכן הערך פרטי לכל פתיחה. זו בדיוק שאלה 3 מ-25BB.</li>
 </ul></div></div>
-
 <h2 id="dr-zero">דוגמה 1: התקן שמחזיר רק 0</h2>
 <p>התקן לקריאה בלבד: כל בית שקוראים ממנו הוא 0. התקן כזה כבר קיים, <code>/dev/zero</code>. <strong>לא להתבלבל</strong> עם <code>/dev/null</code>, שמחזיר תמיד <bdi dir="ltr">EOF</bdi> (אף בית).</p>
 <pre><code class="language-c">#include &lt;linux/module.h&gt;
@@ -567,9 +556,8 @@ $ head -c 4 /dev/zerodev | od -An -tu1
 $ sudo sh -c 'echo x &gt; /dev/zerodev'
 sh: write error: Invalid argument        # no .write in ops</code></pre>
 <p>שימו לב: ה-<code>open</code> הצליח למרות שלא מימשנו אותו, וה-<code>write</code> נכשל כי לא מימשנו אותו. בדיוק כמו בטבלה.</p>
-
 <h2 id="dr-ioctl">פעולות מיוחדות: ioctl</h2>
-<div class="box theory"><div class="box-title">כשקריאה וכתיבה לא מספיקות</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>כשקריאה וכתיבה לא מספיקות</span></div><div class="kbox-b">
 <p>איך אומרים להתקן „תחליף מהירות” או „תאפס”? עם <code>ioctl</code>. לכל פקודה יש מזהה שמוסכם מראש על הדרייבר ועל התוכנית, ופרמטר חופשי אחד (שקול ל-<code>void*</code>: אפשר להעביר בו מספר או מצביע).</p>
 <pre><code class="language-c">/* in the driver: a field of struct file_operations */
 long (*unlocked_ioctl)(struct file*, unsigned int cmd_id, unsigned long arg);
@@ -579,7 +567,6 @@ int ioctl(int fd, int op, ...);</code></pre>
 <p>השדה במבנה נקרא <code>unlocked_ioctl</code>. בקרנלים ישנים הוא נקרא <code>ioctl</code>, עם אותם פרמטרים.</p>
 <p>שני הצדדים צריכים אותם מספרים, ולכן שמים אותם ב<strong>קובץ <bdi dir="ltr">H</bdi> משותף</strong>, עם מספר „קסם” קבוע כלשהו שמבדיל את הפקודות שלנו מפקודות של דרייברים אחרים.</p>
 </div></div>
-
 <h2 id="dr-const">דוגמה 2: התקן שמחזיר ערך קבוע</h2>
 <p>כל בית שקוראים הוא אותו ערך, והערך נקבע בפקודת <code>ioctl</code>. שומרים אותו ב-<code>private_data</code>, כך שלכל פתיחה יש ערך משלה. עם משתנה גלובלי, כל מי שפתח את ההתקן היה רואה את אותו ערך.</p>
 <h3>הקובץ המשותף: constdev.h</h3>
@@ -684,23 +671,22 @@ ioctl 12345: Inappropriate ioctl for device</code></pre>
 <li>ה-<code>write</code> נכשל כבר לפני הדרייבר, כי פתחנו עם <code>O_RDONLY</code>.</li>
 <li>פקודה לא מוכרת מחזירה <code>-ENOTTY</code>, והמשתמש רואה <bdi dir="ltr">Inappropriate ioctl for device</bdi>.</li>
 </ul>
-
 <h2 id="dr-caesar">תרגיל: התקן עם צופן קיסר</h2>
-<div class="box exercise"><div class="box-title">צרו מנהל התקן ש:</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>צרו מנהל התקן ש:</span></div><div class="kbox-b">
 <ul>
 <li>מחזיק מערך של נתונים, בגודל ראשוני כלשהו. אפשר לשנות את הגודל בפקודת <code>ioctl</code>;</li>
 <li>קריאה וכתיבה פועלות על המערך. שימו לב לעדכן את ההיסט ולהתייחס אליו;</li>
 <li>מצפין את הנתונים בקריאה ומפענח בכתיבה: הוספת ערך לכל בית (צופן קיסר);</li>
 <li>הערך, כלומר המפתח, נקבע בפקודת <code>ioctl</code> נוספת.</li>
 </ul>
-<details class="sol"><summary>רמז: על מה לחשוב לפני שכותבים</summary>
+<details class="sol"><summary>רמז: על מה לחשוב לפני שכותבים</summary><div class="ans">
 <ul>
 <li><strong>גלובלי או פרטי?</strong> המערך, הגודל והמפתח שייכים להתקן עצמו ולכן גלובליים. ומה שמשותף לכמה תהליכים צריך מנעול.</li>
 <li><strong>קריאה בסוף המערך</strong> מחזירה 0, כלומר <bdi dir="ltr">EOF</bdi>. אם נשארו פחות בתים ממה שביקשו, מחזירים רק את מה שיש.</li>
 <li><strong>הקטנת המערך:</strong> ההיסט של קובץ פתוח יכול להיות עכשיו אחרי הסוף. לכן בודקים את ההיסט בכל פעולה.</li>
 <li><strong>שינוי גודל:</strong> מקצים מערך חדש, מעתיקים, ומשחררים את הישן. וב-<code>cleanup_module</code> משחררים את האחרון.</li>
-</ul></details>
-<details class="sol"><summary>פתרון: caesar.h</summary><pre><code class="language-c">#ifndef CAESAR_H
+</ul></div></details>
+<details class="sol"><summary>פתרון: caesar.h</summary><div class="ans"><pre><code class="language-c">#ifndef CAESAR_H
 #define CAESAR_H
 #include &lt;linux/ioctl.h&gt;
 
@@ -709,8 +695,8 @@ ioctl 12345: Inappropriate ioctl for device</code></pre>
 #define SET_SIZE  _IOW(MAGIC, 1, unsigned long)
 #define SET_KEY   _IOW(MAGIC, 2, unsigned long)
 #define MAX_SIZE  (1UL &lt;&lt; 20)
-#endif</code></pre></details>
-<details class="sol"><summary>פתרון: caesar.c</summary><pre><code class="language-c">#include &lt;linux/module.h&gt;
+#endif</code></pre></div></details>
+<details class="sol"><summary>פתרון: caesar.c</summary><div class="ans"><pre><code class="language-c">#include &lt;linux/module.h&gt;
 #include &lt;linux/kernel.h&gt;
 #include &lt;linux/fs.h&gt;
 #include &lt;linux/slab.h&gt;       /* kzalloc, kfree */
@@ -823,11 +809,10 @@ void cleanup_module(void)
     unregister_chrdev(major, DEV_NAME);
     kfree(data);
 }</code></pre>
-<p>הרצה לדוגמה: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></details>
+<p>הרצה לדוגמה: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></div></details>
 </div></div>
-
 <h2 id="dr-exam">שאלות ממבחנים</h2>
-<div class="box exercise"><div class="box-title">25BB שאלה 3</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>25BB שאלה 3</span></div><div class="kbox-b">
 <p>רוצים לפתח מנהל התקן שבו נשמר ערך פרטי לכל גישה להתקן, שלא משותף עם שאר הגישות לאותו התקן. מה הדרך הנכונה ביותר?</p>
 <ol style="list-style:hebrew">
 <li>להגדיר פרמטר למודול, כך שאפשר יהיה להתקין אותו עם ערך שונה לפי הצורך.</li>
@@ -835,8 +820,8 @@ void cleanup_module(void)
 <li>ארגומנט הקובץ (<code>struct file</code>) מאפשר לשמור ערך פרטי לכל גישה.</li>
 <li>ארגומנט ההיסט בקריאה ובכתיבה מאפשר לשמור ערך פרטי.</li>
 <li>כל התשובות האחרות אינן נכונות.</li></ol>
-<details class="sol"><summary>פתרון</summary><p><strong>ארגומנט הקובץ.</strong> זה השדה <code>private_data</code>. פרמטר של מודול משותף לכל ההתקנים, ו-<bdi dir="ltr">minor</bdi> משותף לכל מי שפתח את אותו התקן. ההיסט הוא המיקום בקובץ, ולא מקום לנתונים שלנו.</p></details></div></div>
-<div class="box exercise"><div class="box-title">25BA שאלה 3</div><div class="box-body">
+<details class="sol"><summary>פתרון</summary><div class="ans"><p><strong>ארגומנט הקובץ.</strong> זה השדה <code>private_data</code>. פרמטר של מודול משותף לכל ההתקנים, ו-<bdi dir="ltr">minor</bdi> משותף לכל מי שפתח את אותו התקן. ההיסט הוא המיקום בקובץ, ולא מקום לנתונים שלנו.</p></div></details></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>25BA שאלה 3</span></div><div class="kbox-b">
 <p>איזו מהטענות הבאות נכונה לגבי מודול גרעין?</p>
 <ol style="list-style:hebrew">
 <li>המודול רץ עם מרחב זיכרון משלו, נפרד מה-<bdi dir="ltr">kernel space</bdi>.</li>
@@ -844,16 +829,16 @@ void cleanup_module(void)
 <li>אפשר לבצע קריאות מערכת כרגיל, כי הן רצות ב-<bdi dir="ltr">kernel mode</bdi>.</li>
 <li>אחרי שנטען, אי אפשר להסיר מודול בלי להפעיל מחדש את המערכת.</li>
 <li>כל התשובות האחרות אינן נכונות.</li></ol>
-<details class="sol"><summary>פתרון</summary><p><strong>כל התשובות האחרות אינן נכונות.</strong> המודול רץ במרחב של הקרנל, ניגש לזיכרון המשתמש רק עם <code>get_user</code> ו-<code>put_user</code>, לא מבצע קריאות מערכת כי הוא כבר בקרנל, ומוסר בחופשיות עם <code>rmmod</code>.</p></details></div></div>
-<div class="box summary"><div class="box-title">סיכום</div><div class="box-body"><ul>
+<details class="sol"><summary>פתרון</summary><div class="ans"><p><strong>כל התשובות האחרות אינן נכונות.</strong> המודול רץ במרחב של הקרנל, ניגש לזיכרון המשתמש רק עם <code>get_user</code> ו-<code>put_user</code>, לא מבצע קריאות מערכת כי הוא כבר בקרנל, ומוסר בחופשיות עם <code>rmmod</code>.</p></div></details></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום</span></div><div class="kbox-b"><ul>
 <li>דרייבר: ממשק קבוע כלפי הקרנל, ממשק ספציפי כלפי הרכיב. קובץ התקן: הדרך של תוכנית משתמש להגיע אליו.</li>
 <li>שלושה שלבים: <code>register_chrdev</code> במודול, <code>mknod</code>, ושימוש רגיל בקובץ. <bdi dir="ltr">major</bdi> מזהה דרייבר, <bdi dir="ltr">minor</bdi> מזהה התקן.</li>
 <li><code>open</code> ו-<code>release</code> בלי מימוש מצליחות. <code>read</code> ו-<code>write</code> בלי מימוש לא נתמכות.</li>
 <li>ערך פרטי לכל פתיחה: <code>private_data</code>. פקודות מיוחדות: <code>ioctl</code>, עם קובץ <bdi dir="ltr">H</bdi> משותף.</li>
 </ul></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul><li><strong>שלושה שלבים:</strong> רישום המנהל עם <code dir="ltr">register_chrdev</code>, יצירת קובץ עם <code dir="ltr">mknod</code>, ושימוש בו מתוכנית רגילה.</li><li><strong><bdi dir="ltr">major</bdi></strong> מזהה את המנהל, ו-<strong><bdi dir="ltr">minor</bdi></strong> מזהה את ההתקן.</li><li><strong>ב-<code dir="ltr">file_operations</code></strong> ממלאים רק את הפעולות שההתקן תומך בהן.</li><li><strong><code dir="ltr">private_data</code></strong> שומר ערך נפרד לכל פתיחה של הקובץ.</li><li><strong><code dir="ltr">ioctl</code></strong> מיועדת לפקודות שהן לא קריאה או כתיבה.</li></ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="kmod.html"><span class="dir">הנושא הקודם</span><span class="nm">🔧 מודול גרעין</span></a>
 <a class="next" href="codes.html"><span class="dir">הנושא הבא</span><span class="nm">העשרה · מעבדת קוד</span></a>
 </nav>

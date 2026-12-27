@@ -433,46 +433,37 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 1 מתוך 3</div>
-  <h1>התקני קלט/פלט</h1>
-<p class="hook">כאן מתחיל החלק השלישי של הקורס: <strong>אחסון קבוע</strong> (<bdi dir="ltr">persistence</bdi>), כלומר מידע שנשאר גם אחרי כיבוי. לפני שמדברים על דיסקים ומערכות קבצים, צריך להבין איך מערכת ההפעלה מדברת עם התקן בכלל: איך היא נותנת לו פקודה, איך היא יודעת שהוא סיים, ואיך הנתונים עוברים.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Polling</bdi></dt><dd>המעבד בודק שוב ושוב את רגיסטר הסטטוס של ההתקן, עד שההתקן מוכן.</dd>
-<dt>פסיקה (<bdi dir="ltr">interrupt</bdi>)</dt><dd>ההתקן מודיע למעבד שסיים. המעבד קופץ לקוד של מערכת ההפעלה שמטפל בפסיקה.</dd>
-<dt><bdi dir="ltr">PIO</bdi></dt><dd><bdi dir="ltr">Programmed I/O</bdi>: המעבד עצמו מעתיק את הנתונים להתקן או ממנו.</dd>
-<dt><bdi dir="ltr">DMA</bdi></dt><dd><bdi dir="ltr">Direct Memory Access</bdi>: רכיב חומרה נפרד מעתיק נתונים בין הזיכרון להתקן, בלי המעבד.</dd>
-<dt><bdi dir="ltr">Memory-mapped I/O</bdi></dt><dd>הרגיסטרים של ההתקן נראים כמו כתובות בזיכרון, ומדברים איתם בפקודות <bdi dir="ltr">load</bdi> ו-<bdi dir="ltr">store</bdi> רגילות.</dd>
-<dt>מנהל התקן (<bdi dir="ltr">device driver</bdi>)</dt><dd>קוד בקרנל שמכיר את הפרטים של התקן מסוים, ומסתיר אותם משאר מערכת ההפעלה.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת I/O Devices</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">I/O Devices</bdi> (שקפים 1–17) ולפי הרצאה 13 (17.12): „אנחנו מתחילים את הנושא החדש, <bdi dir="ltr">persistence</bdi>”. המרצה הסביר את הפסיקה דרך תהליך A שכותב לדיסק: במקום לבדוק שוב ושוב, A עובר ל-<bdi dir="ltr">blocked</bdi>, תהליך אחר רץ, והדיסק מודיע בפסיקה כשסיים. את <bdi dir="ltr">memory-mapped I/O</bdi> הוא קישר לזיכרון וירטואלי: דף יכול להיות ממופה גם להתקן, ובהמשך נראה את זה עם קבצים. מושגים שכבר הכרנו חוזרים כאן בהקשר חדש: פסיקות (פרק 3), <bdi dir="ltr">livelock</bdi> ומנעול היברידי (פרקים 8 ו-10). שאלות ממבחנים על <bdi dir="ltr">DMA</bdi> יש באתר התרגול.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 1 מתוך 3</div><p class="src">הרצאה 13 · נלמד ב-17.12</p></div>
+<h1>התקני קלט/פלט: <bdi dir="ltr">polling</bdi>, פסיקות ו-<bdi dir="ltr">DMA</bdi></h1>
+<p class="hook">איך מערכת ההפעלה נותנת פקודה להתקן, ואיך היא יודעת שהוא סיים.</p>
+</div><p class="klead"><strong>התקן</strong> כמו דיסק או מקלדת איטי מאוד לעומת המעבד. מערכת ההפעלה יכולה לבדוק שוב ושוב אם הוא סיים (<strong><bdi dir="ltr">polling</bdi></strong>), או לתת לו להודיע בעצמו ב<strong>פסיקה</strong>. את העתקת הנתונים אפשר להעביר לרכיב נפרד, <strong><bdi dir="ltr">DMA</bdi></strong>, כדי שהמעבד יהיה פנוי.</p>
+
 
 <h2 id="io-arch">מבנה המערכת</h2>
 <figure>
-<svg viewBox="0 0 560 230" width="560" role="img" aria-label="מעבד וזיכרון על memory bus, כרטיס גרפי על bus כללי, ודיסקים על bus היקפי">
-  <g font-size="13" text-anchor="middle">
-    <rect x="150" y="10" width="110" height="36" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="205" y="33" class="mono">CPU</text>
-    <rect x="300" y="10" width="110" height="36" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="355" y="33" class="mono">RAM</text>
-    <line x1="205" y1="46" x2="205" y2="70" stroke="var(--muted)" stroke-width="2"/><line x1="355" y1="46" x2="355" y2="70" stroke="var(--muted)" stroke-width="2"/>
-    <rect x="60" y="70" width="440" height="14" rx="3" fill="var(--sunk)" stroke="var(--ink)"/><text x="530" y="81" font-size="11" text-anchor="end" fill="var(--muted)"></text>
-    <text x="280" y="102" font-size="12" fill="var(--muted)">Memory Bus · הכי מהיר והכי קצר</text>
-    <line x1="280" y1="84" x2="280" y2="116" stroke="var(--muted)" stroke-width="2"/>
-    <rect x="60" y="116" width="440" height="14" rx="3" fill="var(--sunk)" stroke="var(--theory)"/>
-    <text x="280" y="148" font-size="12" fill="var(--muted)">General I/O Bus (PCI) · כרטיס גרפי</text>
-    <rect x="420" y="86" width="80" height="26" rx="4" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="460" y="104" font-size="12">Graphics</text>
-    <line x1="280" y1="130" x2="280" y2="162" stroke="var(--muted)" stroke-width="2"/>
-    <rect x="60" y="162" width="440" height="14" rx="3" fill="var(--sunk)" stroke="var(--example)"/>
-    <text x="280" y="194" font-size="12" fill="var(--muted)">Peripheral I/O Bus (SCSI, SATA, USB) · איטי, אבל מחבר הרבה התקנים</text>
-    <rect x="80" y="200" width="70" height="24" rx="4" fill="var(--example-bg)" stroke="var(--example)"/><text x="115" y="217" font-size="12">Disk</text>
-    <rect x="170" y="200" width="70" height="24" rx="4" fill="var(--example-bg)" stroke="var(--example)"/><text x="205" y="217" font-size="12">USB</text>
-    <line x1="115" y1="176" x2="115" y2="200" stroke="var(--muted)"/><line x1="205" y1="176" x2="205" y2="200" stroke="var(--muted)"/>
-  </g>
+<svg aria-label="מעבד וזיכרון על memory bus, כרטיס גרפי על bus כללי, ודיסקים על bus היקפי" role="img" viewbox="0 0 560 230" width="560">
+<g font-size="13" text-anchor="middle">
+<rect fill="var(--theory-bg)" height="36" rx="5" stroke="var(--theory)" width="110" x="150" y="10"></rect><text class="mono" x="205" y="33">CPU</text>
+<rect fill="var(--theory-bg)" height="36" rx="5" stroke="var(--theory)" width="110" x="300" y="10"></rect><text class="mono" x="355" y="33">RAM</text>
+<line stroke="var(--muted)" stroke-width="2" x1="205" x2="205" y1="46" y2="70"></line><line stroke="var(--muted)" stroke-width="2" x1="355" x2="355" y1="46" y2="70"></line>
+<rect fill="var(--sunk)" height="14" rx="3" stroke="var(--ink)" width="440" x="60" y="70"></rect><text fill="var(--muted)" font-size="11" text-anchor="end" x="530" y="81"></text>
+<text fill="var(--muted)" font-size="12" x="280" y="102">Memory Bus · הכי מהיר והכי קצר</text>
+<line stroke="var(--muted)" stroke-width="2" x1="280" x2="280" y1="84" y2="116"></line>
+<rect fill="var(--sunk)" height="14" rx="3" stroke="var(--theory)" width="440" x="60" y="116"></rect>
+<text fill="var(--muted)" font-size="12" x="280" y="148">General I/O Bus (PCI) · כרטיס גרפי</text>
+<rect fill="var(--exercise-bg)" height="26" rx="4" stroke="var(--exercise)" width="80" x="420" y="86"></rect><text font-size="12" x="460" y="104">Graphics</text>
+<line stroke="var(--muted)" stroke-width="2" x1="280" x2="280" y1="130" y2="162"></line>
+<rect fill="var(--sunk)" height="14" rx="3" stroke="var(--example)" width="440" x="60" y="162"></rect>
+<text fill="var(--muted)" font-size="12" x="280" y="194">Peripheral I/O Bus (SCSI, SATA, USB) · איטי, אבל מחבר הרבה התקנים</text>
+<rect fill="var(--example-bg)" height="24" rx="4" stroke="var(--example)" width="70" x="80" y="200"></rect><text font-size="12" x="115" y="217">Disk</text>
+<rect fill="var(--example-bg)" height="24" rx="4" stroke="var(--example)" width="70" x="170" y="200"></rect><text font-size="12" x="205" y="217">USB</text>
+<line stroke="var(--muted)" x1="115" x2="115" y1="176" y2="200"></line><line stroke="var(--muted)" x1="205" x2="205" y1="176" y2="200"></line>
+</g>
 </svg>
 <figcaption>היררכיה של <bdi dir="ltr">bus</bdi>-ים: מה שצריך להיות מהיר יושב קרוב למעבד. <bdi dir="ltr">bus</bdi> מהיר חייב להיות קצר ויקר, ולכן התקנים איטיים יושבים רחוק יותר.</figcaption>
 </figure>
-
 <h2 id="io-proto">הפרוטוקול: <bdi dir="ltr">polling</bdi> ופסיקות</h2>
-<div class="box theory"><div class="box-title">ההתקן הקנוני: ממשק ומבנה פנימי</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>ההתקן הקנוני: ממשק ומבנה פנימי</span></div><div class="kbox-b">
 <p>לכל התקן שני חלקים. <strong>הממשק</strong> (<bdi dir="ltr">hardware interface</bdi>) הוא מה שמערכת ההפעלה רואה ושולטת דרכו. <strong>המבנה הפנימי</strong> הוא המימוש של ההתקן עצמו: מיקרו-בקר, זיכרון, שבבים, ומערכת ההפעלה לא רואה אותו. הממשק הוא שלושה רגיסטרים:</p>
 <div class="tbl"><table>
 <tr><th>רגיסטר</th><th>מה יש בו</th></tr>
@@ -486,22 +477,19 @@ write data to DATA;           /* 2. PIO: the CPU copies the data itself */
 write command to COMMAND;     /* 3. the device starts working */
 while (STATUS == BUSY) ;      /* 4. polling: wait until it is done */</code></pre>
 </div></div>
-
-<div class="box warn"><div class="box-title"><bdi dir="ltr">Polling</bdi> מבזבז את המעבד</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span><bdi dir="ltr">Polling</bdi> מבזבז את המעבד</span></div><div class="kbox-b">
 <p>בזמן ש-A מחכה לדיסק, המעבד רק בודק את הסטטוס שוב ושוב. אפשר היה להריץ בינתיים תהליך אחר. הפתרון: <strong>פסיקות</strong>. התהליך שביקש קלט/פלט הולך לישון, המעבד מריץ תהליך אחר, וכשההתקן מסיים הוא שולח פסיקת חומרה, והמעבד קופץ לקוד של מערכת ההפעלה שמטפל בה.</p>
-<p>בשרטוט במצגת יש שני צירי זמן, של המעבד ושל הדיסק. תהליך A מבקש קלט/פלט, ו-B הוא תהליך אחר שמוכן לרוץ.</p>
+<p>נניח שתהליך <bdi dir="ltr">A</bdi> מבקש קלט/פלט, ו-<bdi dir="ltr">B</bdi> הוא תהליך אחר שמוכן לרוץ.</p>
 <p>עם <bdi dir="ltr">polling</bdi>, ‏A מחזיק את המעבד גם בזמן ההמתנה לדיסק. עם פסיקות, B רץ בזמן ההמתנה, והמעבד והדיסק עובדים <strong>בחפיפה</strong> (<bdi dir="ltr">overlap</bdi>).</p>
 </div></div>
-
-<div class="box theory"><div class="box-title">פסיקות הן לא תמיד הפתרון הטוב</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>פסיקות הן לא תמיד הפתרון הטוב</span></div><div class="kbox-b"><ul>
 <li><strong>התקן מהיר:</strong> אם ההתקן מסיים כמעט מיד, <bdi dir="ltr">polling</bdi> עדיף. החלפת הקשר הלוך וחזור יקרה יותר מההמתנה.</li>
 <li><strong>הצפה של פסיקות:</strong> הטיפול בפסיקות מאט את המערכת. אם מגיעות פסיקות בלי הפסקה (למשל מכרטיס רשת), המערכת עלולה להגיע ל-<bdi dir="ltr">livelock</bdi>: היא רק מטפלת בפסיקות, ושום תהליך לא מתקדם.</li>
 <li><strong>הפתרון ההיברידי</strong> (<bdi dir="ltr">two-phased</bdi>): עושים <bdi dir="ltr">polling</bdi> זמן קצר, ואם ההתקן עוד לא סיים, עוברים לפסיקות. זה אותו רעיון כמו המנעול ההיברידי מפרק 8: קודם מסתחררים קצת, ורק אז הולכים לישון.</li>
 </ul></div></div>
-
 <h2 id="io-dma"><bdi dir="ltr">DMA</bdi>: לשחרר את המעבד גם מההעתקה</h2>
 <p>גם עם פסיקות, ב-<bdi dir="ltr">PIO</bdi> המעבד עצמו מעתיק את כל הנתונים לרגיסטר ה-<bdi dir="ltr">DATA</bdi>. כשמעבירים כמות גדולה, המעבד עסוק בעבודה טריוויאלית.</p>
-<div class="box formula"><div class="box-title"><bdi dir="ltr">Direct Memory Access</bdi></div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span><bdi dir="ltr">Direct Memory Access</bdi></span></div><div class="kbox-b">
 <p><strong>בקר <bdi dir="ltr">DMA</bdi></strong> הוא התקן בפני עצמו, שמעתיק נתונים בין הזיכרון להתקן. מערכת ההפעלה רק „מתכנתת” אותו, כלומר אומרת לו שלושה דברים:</p>
 <ol><li>איפה הנתונים נמצאים בזיכרון.</li><li>כמה נתונים להעתיק.</li><li>לאיזה התקן לשלוח, או מאיזה התקן לקרוא.</li></ol>
 <p>המעבד ממשיך להריץ תהליכים אחרים בזמן ההעתקה. כשה-<bdi dir="ltr">DMA</bdi> מסיים, הוא שולח פסיקה.</p>
@@ -512,23 +500,20 @@ while (STATUS == BUSY) ;      /* 4. polling: wait until it is done */</code></pr
 <tr><td>פסיקות + <bdi dir="ltr">DMA</bdi></td><td>אף אחד: פסיקה מודיעה</td><td>בקר ה-<bdi dir="ltr">DMA</bdi></td></tr>
 </table></div>
 </div></div>
-
 <h2 id="io-talk">איך המעבד מדבר עם ההתקן</h2>
 <div class="tbl"><table>
 <tr><th>שיטה</th><th>איך זה עובד</th></tr>
 <tr><td><strong>פקודות <bdi dir="ltr">I/O</bdi> מיוחדות</strong></td><td>מערכת ההפעלה שולחת נתונים לרגיסטר של התקן מסוים בפקודות ייעודיות, למשל <code>in</code> ו-<code>out</code> ב-<bdi dir="ltr">x86</bdi>. אלה פקודות מוגנות (<bdi dir="ltr">privileged</bdi>), ולכן רק מערכת ההפעלה יכולה לדבר ישירות עם התקנים.</td></tr>
 <tr><td><strong><bdi dir="ltr">Memory-mapped I/O</bdi></strong></td><td>הרגיסטרים של ההתקן זמינים כאילו היו כתובות בזיכרון. מערכת ההפעלה מבצעת <bdi dir="ltr">load</bdi> או <bdi dir="ltr">store</bdi> לכתובת, והחומרה מפנה את הגישה להתקן במקום לזיכרון הראשי.</td></tr>
 </table></div>
-
 <h2 id="io-driver">מנהלי התקנים</h2>
-<div class="box theory"><div class="box-title">הפשטה: מערכת ההפעלה לא מכירה כל התקן</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>הפשטה: מערכת ההפעלה לא מכירה כל התקן</span></div><div class="kbox-b">
 <p>לכל התקן ממשק אחר. כדי שמערכת ההפעלה תישאר כללית, הקוד שמכיר את הפרטים של התקן מסוים יושב ב<strong>מנהל התקן</strong> (<bdi dir="ltr">device driver</bdi>). מערכת הקבצים, למשל, מבקשת „קרא בלוק 7”, ולא יודעת אם מתחת יש דיסק <bdi dir="ltr">SATA</bdi> או <bdi dir="ltr">USB</bdi>.</p>
 <ul>
 <li>יותר מ-70% מהקוד של <bdi dir="ltr">Linux</bdi> הוא מנהלי התקנים.</li>
 <li>מנהלי התקנים הם הגורם העיקרי לקריסות של הקרנל: הרבה קוד, שנכתב בידי הרבה יצרנים, ורץ עם הרשאות מלאות.</li>
 </ul></div></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>להתקן יש ממשק של שלושה רגיסטרים: <bdi dir="ltr">status</bdi>, <bdi dir="ltr">command</bdi> ו-<bdi dir="ltr">data</bdi>.</li>
 <li><bdi dir="ltr">Polling</bdi> מבזבז את המעבד. פסיקות מאפשרות לתהליך אחר לרוץ בזמן ההמתנה, אבל הן יקרות, ועם התקן מהיר או הצפה של פסיקות עדיף <bdi dir="ltr">polling</bdi>. היברידי: קודם <bdi dir="ltr">polling</bdi> קצר, ואז פסיקות.</li>
 <li><bdi dir="ltr">DMA</bdi> משחרר את המעבד גם מהעתקת הנתונים: המעבד רק אומר איפה, כמה ולאן.</li>
@@ -536,8 +521,7 @@ while (STATUS == BUSY) ;      /* 4. polling: wait until it is done */</code></pr
 <li>מנהלי התקנים מסתירים את ההבדלים בין התקנים. הם רוב הקוד של הקרנל, ורוב הקריסות שלו.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="quiz2.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 לקראת בוחן 2</span></a>
 <a class="next" href="disk.html"><span class="dir">הנושא הבא</span><span class="nm">11.2 · דיסק קשיח</span></a>
 </nav>

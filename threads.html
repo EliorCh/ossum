@@ -424,51 +424,39 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 8 · מקביליות · חלק 1 מתוך 5</div>
-  <h1>חוטים: מה משותף ומה לא</h1>
-  <p class="hook">חוט הוא מה שמריץ קוד בתוך תהליך. בעמוד הזה: למה צריך כמה חוטים, מה ההבדל בין תהליך לחוט, ומה כל חוט מקבל לעצמו לעומת מה שמשותף לכולם.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מקביליות</dt><dd>ביצוע של כמה חלקי עבודה בו-זמנית, על כמה ליבות, כדי לסיים מהר יותר.</dd>
-<dt>תהליך</dt><dd>המיכל שבתוכו רצים חוטים: מרחב כתובות, קבצים פתוחים ו-<bdi dir="ltr">PID</bdi>. לכל תהליך יש לפחות חוט אחד.</dd>
-<dt>חוט (<bdi dir="ltr">thread</bdi>)</dt><dd>מה שמריץ קוד בתוך תהליך. לכל חוט רגיסטרים (כולל <bdi dir="ltr">PC</bdi> ו-<bdi dir="ltr">SP</bdi>), מחסנית ומזהה משלו. כל השאר משותף לכל החוטים של התהליך.</dd>
-<dt><bdi dir="ltr">TCB</bdi></dt><dd>המבנה שבו הקרנל שומר את המידע על חוט. רשימת ה-<bdi dir="ltr">TCB</bdi>-ים של תהליך נמצאת ב-<bdi dir="ltr">PCB</bdi> שלו.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 8 ומעבדה 8 · בוחן 2</summary><p>בוחן 2 על מקביליות יהיה ביום חמישי, 24.12, בשיעור, באותו פורמט כמו בוחן 1: 5 שאלות אמריקאיות בחצי שעה. החומר: פרקים 8, 9 ו-10, „מחוטים ועד אובייקטי סנכרון”. הכל מרוכז ב<a href="quiz2.html">עמוד „לקראת בוחן 2”</a>. יש <a href="https://eliorch.github.io/osque/#quiz2" target="_blank" rel="noopener">סימולציית בוחן 2 באתר התרגול ↗</a>.</p><p>המרצה אמר במפורש לזכור את השאלה על גישה למחסנית של חוט אחר (<a href="#th-mem">חוטים וזיכרון</a>), ושהציור של מרחב הכתובות עונה על „כמעט כל שאלה עקרונית” על חוטים.</p></details>
-
+<div class="chaprow"><div class="ch-num">פרק 8 · מקביליות · חלק 1 מתוך 5</div><p class="src">הרצאה 8 ומעבדה 8</p></div>
+<h1>חוטים: מה משותף ומה לא</h1>
+<p class="hook">מה כל חוט מקבל לעצמו, ומה משותף לכל החוטים של אותו תהליך?</p>
+</div><p class="klead"><strong>חוט</strong> (<bdi dir="ltr">thread</bdi>) הוא מה שמריץ קוד בתוך תהליך. ה<strong>תהליך</strong> הוא המיכל: זיכרון, קבצים פתוחים ומזהה. לכל חוט יש אוגרים ומחסנית משלו, וכל השאר משותף. לכן חוטים מתאימים ל<strong>מקביליות</strong>: כמה חלקי עבודה שרצים יחד על כמה ליבות.</p>
 
 
 <h2 id="th-why">למה מקביליות</h2>
-<div class="box theory"><div class="box-title">הנסיעה החינמית נגמרה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>למה צריך לכתוב קוד מקבילי?</span></div><div class="kbox-b">
 <ul>
 <li><strong>חוק מור:</strong> מספר הטרנזיסטורים בשבב מוכפל בערך כל שנתיים. עד בערך 2005 זה הפך גם לליבה מהירה יותר, וכל תוכנית רצה מהר יותר בלי שינוי.</li>
 <li><strong>מאז בערך 2005:</strong> המהירות של ליבה אחת כמעט לא עולה, כי השבב מתחמם מדי. את הטרנזיסטורים הנוספים מנצלים לעוד ליבות.</li>
-<li><strong>המשמעות:</strong> קוד רגיל רץ על ליבה אחת, וליבות נוספות לא עוזרות לו. כדי לנצל אותן, המתכנת צריך לכתוב קוד מקבילי. המרצה: לא צריך לזכור את השמות (<bdi dir="ltr">Dennard</bdi> וכו').</li>
+<li><strong>המשמעות:</strong> קוד רגיל רץ על ליבה אחת, וליבות נוספות לא עוזרות לו. כדי לנצל אותן צריך לכתוב קוד מקבילי.</li>
 </ul>
 </div></div>
-
-<div class="box theory"><div class="box-title">שני סוגי תועלת</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שני סוגי תועלת</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>סוג</th><th>מה הוא נותן</th><th>דוגמה</th></tr>
 <tr><td><strong><bdi dir="ltr">Parallelism</bdi></strong></td><td>מפצלים עבודה אחת לחלקים שרצים בו-זמנית על כמה ליבות, ומסיימים מהר יותר.</td><td>בדיקה של מיליון מספרים אם הם ראשוניים, בעשרה חלקים.</td></tr>
 <tr><td><strong><bdi dir="ltr">Overlap</bdi></strong> (חפיפה)</td><td>לא מחכים: חוט אחד מחכה לדיסק או מחשב, ובינתיים חוט אחר מגיב למשתמש. עוזר גם עם מעבד אחד.</td><td>עורך טקסט ששומר קובץ ובאותו זמן ממשיך לקבל הקלדה.</td></tr>
 </table></div>
 </div></div>
-
-<div class="box example"><div class="box-title">דוגמה: בדיקת ראשוניים בעשרה תהליכים</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה: בדיקת ראשוניים בעשרה תהליכים</span></div><div class="kbox-b">
 <p>בדיקה של מיליון מספרים בלולאה אחת לקחה 33 שניות. פיצול לעשרה תהליכים (<code>fork</code> לכל 100,000 מספרים) הוריד את הזמן לבערך 6 שניות, ולא ל-3.3:</p>
 <span class="fline">ideal = 33 / 10 = 3.3 s</span>
 <span class="fline">measured ≈ 6 s → speedup ≈ 33 / 6 ≈ 5.5</span>
 <p>הסיבות: התקורה של יצירת תהליכים, ומספר הליבות במחשב. אין טעם לפצל ליותר חלקים ממספר הליבות.</p>
 </div></div>
-
-<div class="box warn"><div class="box-title">למה תהליכים הם כלי כבד לעבודה מקבילית</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>למה תהליכים הם כלי כבד לעבודה מקבילית</span></div><div class="kbox-b"><ul>
 <li><strong>כבדים:</strong> לכל תהליך טבלת דפים משלו, <bdi dir="ltr">copy-on-write</bdi> ב-<code>fork</code>, ו-<bdi dir="ltr">context switch</bdi> ביניהם מחליף מרחב זיכרון ומרוקן את ה-<bdi dir="ltr">TLB</bdi>.</li>
 <li><strong>קשה להחזיר תוצאות:</strong> משתנה גלובלי לא משותף בין תהליכים (כל אחד מקבל עותק), ולכן צריך <bdi dir="ltr">pipe</bdi> או מנגנון אחר כדי להעביר תוצאה לאב.</li>
 </ul><p>חוטים פותרים את שתי הבעיות: הם רצים בתוך אותו תהליך, ורואים את אותו זיכרון.</p></div></div>
-
 <h2 id="th-what">תהליך מול חוט</h2>
-<div class="box theory"><div class="box-title">תהליך הוא מיכל, חוט הוא מי שרץ</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>תהליך הוא מיכל, חוט הוא מי שרץ</span></div><div class="kbox-b">
 <p><strong>תהליך לא מריץ קוד.</strong> תהליך הוא מיכל (<bdi dir="ltr">container</bdi>): מרחב כתובות, קבצים פתוחים, <bdi dir="ltr">PID</bdi>. מי שמריץ קוד הוא <strong>חוט</strong> (<bdi dir="ltr">thread</bdi>).</p>
 <ul>
 <li><strong>לכל חוט משלו:</strong> הקשר (רגיסטרים, כולל <bdi dir="ltr">PC</bdi> ו-<bdi dir="ltr">SP</bdi>), מזהה, ומחסנית.</li>
@@ -477,52 +465,47 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>לכל תהליך יש לפחות חוט אחד.</strong> החוט הראשי (<bdi dir="ltr">main thread</bdi>) נוצר יחד עם התהליך ומריץ את <code>main</code>. „לא יכול להיות תהליך בלי חוטים.”</li>
 </ul>
 </div></div>
-
 <div class="tbl"><table>
 <tr><th></th><th>שייך לכל חוט בנפרד</th><th>משותף לכל החוטים בתהליך</th></tr>
 <tr><td><strong>זיכרון</strong></td><td>המחסנית (משתנים מקומיים, פרמטרים, כתובות חזרה)</td><td>הקוד, משתנים גלובליים וסטטיים, ה-<bdi dir="ltr">heap</bdi> (<code>malloc</code>)</td></tr>
 <tr><td><strong>מעבד</strong></td><td>רגיסטרים, <bdi dir="ltr">PC</bdi>, <bdi dir="ltr">SP</bdi></td><td>טבלת הדפים (ולכן גם ה-<bdi dir="ltr">TLB</bdi> נשאר רלוונטי)</td></tr>
 <tr><td><strong>מערכת ההפעלה</strong></td><td>מזהה חוט, מצב (רץ, מוכן, חסום)</td><td><bdi dir="ltr">PID</bdi>, קבצים פתוחים, סיגנלים</td></tr>
 </table></div>
-
-<div class="box theory"><div class="box-title">המתזמן בוחר חוט, לא תהליך</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>המתזמן בוחר חוט, לא תהליך</span></div><div class="kbox-b">
 <p>למרות השם „תזמון תהליכים”, מה שבאמת נבחר לרוץ על המעבד הוא חוט. החלפה בין שני חוטים <strong>של אותו תהליך</strong> זולה יותר מהחלפה בין תהליכים: לא מחליפים טבלת דפים, וה-<bdi dir="ltr">TLB</bdi> נשאר תקף.</p>
 </div></div>
-
-<div class="box warn"><div class="box-title">מזהה חוט מול <bdi dir="ltr">PID</bdi></div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>מזהה חוט מול <bdi dir="ltr">PID</bdi></span></div><div class="kbox-b"><ul>
 <li><strong><bdi dir="ltr">PID</bdi>:</strong> מספר, וייחודי בכל המערכת.</li>
 <li><strong>מזהה חוט:</strong> ייחודי רק בתוך התהליך. בשני תהליכים שונים יכולים להיות חוטים עם אותו מזהה. הוא גם לא בהכרח מספר: <code>pthread_t</code> הוא טיפוס אטום, ואי אפשר להדפיס אותו בצורה מוגדרת.</li>
 </ul></div></div>
-
 <h2 id="th-mem">חוטים וזיכרון: מחסנית לכל חוט, אבל זיכרון אחד</h2>
 <figure>
-<svg viewBox="0 0 620 330" width="620" role="img" aria-label="מרחב הכתובות של תהליך עם שלושה חוטים">
-  <g font-size="13" text-anchor="middle">
-    <rect x="200" y="10" width="220" height="300" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
-    <rect x="200" y="10" width="220" height="38" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="310" y="34" class="mono">code</text>
-    <rect x="200" y="48" width="220" height="34" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="310" y="70" class="mono">globals</text>
-    <rect x="200" y="82" width="220" height="44" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="310" y="108" class="mono">heap ↓</text>
-    <rect x="200" y="186" width="220" height="38" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="210" class="mono">stack T2</text>
-    <rect x="200" y="226" width="220" height="38" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="250" class="mono">stack T1</text>
-    <rect x="200" y="266" width="220" height="44" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="292" class="mono">stack main ↑</text>
-    <text x="520" y="70" fill="var(--theory)" font-weight="700">משותף</text>
-    <text x="520" y="88" fill="var(--theory)">לכל החוטים</text>
-    <path d="M440 20 L460 20 L460 126 L440 126" fill="none" stroke="var(--theory)" stroke-width="1.5"/>
-    <text x="520" y="242" fill="var(--exercise)" font-weight="700">מחסנית לכל חוט</text>
-    <text x="520" y="260" fill="var(--exercise)">אבל באותו מרחב</text>
-    <path d="M440 190 L460 190 L460 306 L440 306" fill="none" stroke="var(--exercise)" stroke-width="1.5"/>
-    <text x="100" y="160" fill="var(--muted)">מרחב כתובות אחד</text>
-    <text x="100" y="178" fill="var(--muted)">טבלת דפים אחת</text>
-  </g>
+<svg aria-label="מרחב הכתובות של תהליך עם שלושה חוטים" role="img" viewbox="0 0 620 330" width="620">
+<g font-size="13" text-anchor="middle">
+<rect fill="var(--surface)" height="300" rx="6" stroke="var(--line)" stroke-width="1.5" width="220" x="200" y="10"></rect>
+<rect fill="var(--theory-bg)" height="38" stroke="var(--theory)" width="220" x="200" y="10"></rect><text class="mono" x="310" y="34">code</text>
+<rect fill="var(--theory-bg)" height="34" stroke="var(--theory)" width="220" x="200" y="48"></rect><text class="mono" x="310" y="70">globals</text>
+<rect fill="var(--theory-bg)" height="44" stroke="var(--theory)" width="220" x="200" y="82"></rect><text class="mono" x="310" y="108">heap ↓</text>
+<rect fill="var(--exercise-bg)" height="38" stroke="var(--exercise)" width="220" x="200" y="186"></rect><text class="mono" x="310" y="210">stack T2</text>
+<rect fill="var(--exercise-bg)" height="38" stroke="var(--exercise)" width="220" x="200" y="226"></rect><text class="mono" x="310" y="250">stack T1</text>
+<rect fill="var(--exercise-bg)" height="44" stroke="var(--exercise)" width="220" x="200" y="266"></rect><text class="mono" x="310" y="292">stack main ↑</text>
+<text fill="var(--theory)" font-weight="700" x="520" y="70">משותף</text>
+<text fill="var(--theory)" x="520" y="88">לכל החוטים</text>
+<path d="M440 20 L460 20 L460 126 L440 126" fill="none" stroke="var(--theory)" stroke-width="1.5"></path>
+<text fill="var(--exercise)" font-weight="700" x="520" y="242">מחסנית לכל חוט</text>
+<text fill="var(--exercise)" x="520" y="260">אבל באותו מרחב</text>
+<path d="M440 190 L460 190 L460 306 L440 306" fill="none" stroke="var(--exercise)" stroke-width="1.5"></path>
+<text fill="var(--muted)" x="100" y="160">מרחב כתובות אחד</text>
+<text fill="var(--muted)" x="100" y="178">טבלת דפים אחת</text>
+</g>
 </svg>
 <figcaption>תהליך עם שלושה חוטים. לכל חוט מחסנית משלו, אבל כל המחסניות נמצאות באותו מרחב כתובות.</figcaption>
 </figure>
-<div class="box warn"><div class="box-title">🎯 למבחן: חוט יכול לגשת למחסנית של חוט אחר</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>למבחן: חוט יכול לגשת למחסנית של חוט אחר</span></div><div class="kbox-b">
 <p>חוט יכול לקרוא ולשנות משתנה מקומי במחסנית של חוט אחר, אם הוא יודע את הכתובת שלו. ההפרדה בזיכרון היא רק בין תהליכים (טבלת דפים לכל תהליך). בין חוטים של אותו תהליך אין שום הגנה, ולכן חוט יכול גם לשבש מחסנית של חוט אחר.</p>
-<p>המרצה אמר שהציור למעלה עונה על „כמעט כל שאלה עקרונית” על חוטים: מה משותף ומה לא, ומי יכול לגשת למה.</p>
+<p>הציור למעלה עונה על כמעט כל שאלה עקרונית על חוטים: מה משותף, מה לא, ומי יכול לגשת למה.</p>
 </div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל · מה מדפיסה התוכנית?</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל · מה מדפיסה התוכנית?</span></div><div class="kbox-b">
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;pthread.h&gt;
 
@@ -540,23 +523,20 @@ int main() {
     printf("%d\n", x);
     return 0;
 }</code></pre>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>התוכנית מדפיסה 42. <code>x</code> הוא משתנה מקומי במחסנית של החוט הראשי, אבל החוט <code>worker</code> קיבל את הכתובת שלו, ושתי המחסניות נמצאות באותו מרחב כתובות. לכן הכתיבה דרך <code>p</code> משנה את <code>x</code> עצמו.</p>
 <p>ה-<code>join</code> כאן הכרחי: בלעדיו <code>main</code> יכול להדפיס לפני שהחוט כתב, ו-<code>x</code> חייב להישאר חי כל זמן שהחוט משתמש בכתובת שלו.</p>
 <p>אם במקום חוט היה כאן <code>fork</code>, הבן היה משנה עותק משלו, וההורה היה מדפיס 7. נבדק בהרצה.</p>
-</details></div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+</div></details></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>מקביליות נותנת <bdi dir="ltr">speedup</bdi> (פיצול עבודה לליבות) או חפיפה (חוט אחד מחכה, אחר ממשיך).</li>
 <li>תהליכים כבדים לעבודה מקבילית: טבלת דפים לכל אחד, והחזרת תוצאות דורשת צינור. חוטים חולקים זיכרון ופותרים את שתי הבעיות.</li>
 <li><strong>של החוט:</strong> רגיסטרים, <bdi dir="ltr">PC</bdi>, מחסנית ומזהה. <strong>משותף:</strong> קוד, משתנים גלובליים, <bdi dir="ltr">heap</bdi>, קבצים ו-<bdi dir="ltr">PID</bdi>.</li>
 <li>המתזמן בוחר חוט, לא תהליך. החלפה בין חוטים של אותו תהליך זולה יותר, כי טבלת הדפים לא מתחלפת.</li>
 <li>אין הגנת זיכרון בין חוטים של אותו תהליך: חוט שיודע כתובת של משתנה מקומי של חוט אחר יכול לקרוא ולשנות אותו.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="sum-vmem.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 סיכום: זיכרון וירטואלי</span></a>
 <a class="next" href="pthreads.html"><span class="dir">הנושא הבא</span><span class="nm">8.2 · יצירה, join וסיום חוט</span></a>
 </nav>

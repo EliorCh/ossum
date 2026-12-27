@@ -392,9 +392,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch1" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">סיכום כללי</div>
-  <h1>כל הקורס: נוסחאות ומילון מונחים</h1>
-  <p class="hook">כל הקורס בעמוד אחד: היחידות, כל הנוסחאות לפי סדר הפרקים, ומילון אלפביתי של כל המונחים. כל מונח מקשר לפרק שבו הוא מוסבר.</p>
+<div class="ch-num">סיכום כללי</div>
+<h1>כל הקורס: נוסחאות ומילון מונחים</h1>
+<p class="hook">כל הנוסחאות לפי סדר הפרקים, ומילון של כל המונחים. כל מונח מקשר לעמוד שמסביר אותו.</p>
 </div>
 <h2 id="units">🗺️ היחידות</h2>
 <div class="tbl"><table class="unit"><tr><th>יחידה</th><th>פרקים</th></tr>
@@ -405,7 +405,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h2 id="formulas">📐 כל הנוסחאות</h2>
 <div class="box def"><div class="box-title">לפי סדר הפרקים</div><div class="box-body"><h3>4 · תזמון</h3><p style="margin:8px 0 0">שני המדדים:</p><span class="fline mathl">T_turnaround = T_completion − T_arrival</span><span class="fline mathl">T_response = T_first_run − T_arrival</span>
 <h3>7.2 · <bdi dir="ltr">Paging</bdi> ותרגום כתובת</h3><p style="margin:8px 0 0">התרגום:</p><span class="fline mathl">VPN = VA / page size</span><span class="fline mathl">offset = VA mod page size</span><span class="fline mathl">PA = PFN × page size + offset</span>
-<h3>7.4 · חישובי גדלים</h3><p style="margin:8px 0 0">טבלה לינארית:</p><span class="fline mathl">VPN bits = VA bits − offset bits</span><span class="fline mathl">linear table size = 2^(VPN bits) × PTE size</span><p style="margin:8px 0 0">טבלה היררכית:</p><span class="fline mathl">levels = ⌈ VPN bits / log₂ k ⌉</span>
+<h3>7.4 · טבלה לינארית: חישובי גדלים</h3><p style="margin:8px 0 0">טבלה לינארית:</p><span class="fline mathl">VPN bits = VA bits − offset bits</span><span class="fline mathl">linear table size = 2^(VPN bits) × PTE size</span><p style="margin:8px 0 0">טבלה היררכית:</p><span class="fline mathl">levels = ⌈ VPN bits / log₂ k ⌉</span>
 <h3>7.7 · מדיניות החלפת דפים</h3><p style="margin:8px 0 0">שיעור פגיעה:</p><span class="fline mathl">hit rate = hits / accesses</span></div></div>
 <h2 id="glossary">📚 מילון מונחים</h2>
 <div class="box def"><div class="box-title">139 מונחים, לפי סדר האלף-בית</div><div class="box-body"><dl class="defs">
@@ -416,7 +416,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="paging.html">דף (<bdi dir="ltr">page</bdi>)</a></dt><dd>חתיכה בגודל קבוע של מרחב הכתובות הווירטואלי.</dd>
 <dt><a href="scripts.html">החלפת פקודה</a></dt><dd><bdi dir="ltr">$(command)</bdi> מריץ את הפקודה ושם את הפלט שלה במקום.</dd>
 <dt><a href="atomic.html">הסתחררות (<bdi dir="ltr">spinning</bdi>)</a></dt><dd>המתנה בלולאת <code>while</code> שבודקת את המנעול שוב ושוב, ושורפת זמן מעבד.</dd>
-<dt><a href="scripts.html">הפניה</a></dt><dd>חיבור של ערוץ סטנדרטי לקובץ במקום לטרמינל, למשל <bdi dir="ltr">> out.txt</bdi>.</dd>
+<dt><a href="scripts.html">הפניה</a></dt><dd>חיבור של ערוץ סטנדרטי לקובץ במקום לטרמינל, למשל <bdi dir="ltr">&gt; out.txt</bdi>.</dd>
 <dt><a href="sync.html">הרעבת כותבים</a></dt><dd>כותב שמחכה לנצח, כי כל עוד יש קורא בפנים, קוראים חדשים ממשיכים להיכנס.</dd>
 <dt><a href="scripts.html">הרשאות</a></dt><dd>מי מותר לקרוא, לכתוב ולהריץ כל קובץ. משנים עם <bdi dir="ltr">chmod</bdi>.</dd>
 <dt><a href="intro.html">וירטואליזציה</a></dt><dd>יצירת אשליה: מעבד אחד נראה כמו הרבה מעבדים, וזיכרון אחד נראה כמו מרחב כתובות פרטי לכל תוכנית.</dd>
@@ -461,7 +461,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="deadlock.html">קיפאון (<bdi dir="ltr">deadlock</bdi>)</a></dt><dd>מצב שבו המערכת לא מתקדמת, למרות שיש משאבים פנויים, כי חוטים מחכים זה לזה.</dd>
 <dt><a href="intro.html">קריאת מערכת</a></dt><dd>הדרך המבוקרת של תוכנית לבקש מהקרנל פעולה רגישה, כמו פתיחת קובץ. היא מתבצעת דרך <bdi dir="ltr">trap</bdi>.</dd>
 <dt><a href="intro.html">קרנל</a></dt><dd>החלק המרכזי של מערכת ההפעלה, שתמיד נמצא בזיכרון. הוא לא תוכנית שרצה, אלא קוד שמופעל בתגובה לאירועים.</dd>
-<dt><a href="background.html">רקע</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
+<dt><a href="background.html">רקע</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&amp;</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
 <dt><a href="replace.html">שיעור פגיעה</a></dt><dd>מספר הפגיעות חלקי מספר הגישות.</dd>
 <dt><a href="scripts.html">שרשור (<bdi dir="ltr">pipe</bdi>)</a></dt><dd><bdi dir="ltr">cmd1 | cmd2</bdi>: הפלט של הפקודה הראשונה הוא הקלט של השנייה.</dd>
 <dt><a href="processes.html">תהליך</a></dt><dd>תוכנית רצה. תוכנית היא קוד ונתונים על הדיסק, ותהליך הוא מופע דינמי שלה בזיכרון.</dd>
@@ -528,7 +528,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="semaphores.html"><bdi dir="ltr">sem_wait</bdi> (<bdi dir="ltr">P</bdi>, <bdi dir="ltr">down</bdi>)</a></dt><dd>מחכה עד שהערך חיובי, ואז מקטינה אותו ב-1.</dd>
 <dt><a href="signals.html"><bdi dir="ltr">setbuf(stdout, NULL)</bdi></a></dt><dd>מבטל את הבאפר, כך שכל הדפסה יוצאת מיד.</dd>
 <dt><a href="workenv.html"><bdi dir="ltr">Shell</bdi></a></dt><dd>התוכנית שרצה בתוך הטרמינל, קוראת את הפקודות ומריצה אותן. בקורס: <bdi dir="ltr">bash</bdi>.</dd>
-<dt><a href="shell.html"><bdi dir="ltr">Short-circuit</bdi></a></dt><dd><bdi dir="ltr">&&</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>
+<dt><a href="shell.html"><bdi dir="ltr">Short-circuit</bdi></a></dt><dd><bdi dir="ltr">&amp;&amp;</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>
 <dt><a href="condvars.html"><bdi dir="ltr">signal(cv)</bdi></a></dt><dd>מעירה חוט אחד שמחכה בתור. אם אין אף אחד, הסיגנל הולך לאיבוד.</dd>
 <dt><a href="shell.html"><bdi dir="ltr">strtok</bdi></a></dt><dd>מפצלת מחרוזת למילים על ידי כתיבת <bdi dir="ltr">\0</bdi> בתוך המחרוזת עצמה, במקום כל מפריד.</dd>
 <dt><a href="swap.html"><bdi dir="ltr">Swap daemon</bdi></a></dt><dd>תהליך רקע שמפנה דפים כשמספר המסגרות הפנויות יורד מתחת לסף.</dd>
@@ -550,7 +550,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="background.html"><bdi dir="ltr">WNOHANG</bdi></a></dt><dd>דגל ל-<bdi dir="ltr">waitpid</bdi>: אם יש ילד שכבר הסתיים, אוספים אותו. אם אין, חוזרים מיד במקום לחכות.</dd>
 </dl></div></div>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="sum-concurrency.html"><span class="dir">הנושא הקודם</span><span class="nm">📌 סיכום: מקביליות</span></a>
 <a class="next" href="workenv.html"><span class="dir">הנושא הבא</span><span class="nm">פרק 2 · סביבת העבודה</span></a>
 </nav>
@@ -858,7 +858,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];

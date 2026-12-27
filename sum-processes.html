@@ -392,28 +392,28 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch1" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">סיכום יחידה · פרקים <bdi dir="ltr">1–6</bdi></div>
-  <h1>מה היה לנו: תהליכים</h1>
-  <p class="hook">כל פרקי התהליכים בעמוד אחד: שורה תחתונה לכל פרק, הכללים שחייבים לזכור, ומילון של כל ההגדרות.</p>
+<div class="ch-num">סיכום יחידה · פרקים <bdi dir="ltr">1–6</bdi></div>
+<h1>מה היה לנו: תהליכים</h1>
+<p class="hook">משפט אחד על כל חלק, הכללים שחייבים לזכור, ומילון של כל המושגים ביחידה.</p>
 </div>
 <h2 id="map">🗺️ מפת היחידה</h2>
 <div class="tbl"><table class="unit"><tr><th>פרק</th><th>השורה התחתונה</th></tr>
-<tr><td><a href="intro.html">1 · מבוא</a></td><td>מערכת הפעלה מפשטת חומרה ומנהלת משאבים. שלושה נושאים: וירטואליזציה, מקביליות, אחסון. הקרנל רץ רק בתגובה לאירועים.</td></tr>
-<tr><td><a href="workenv.html">2.1 · <bdi dir="ltr">VM</bdi>, טרמינל ופקודות</a></td><td>עובדים רק ב-<bdi dir="ltr">VM</bdi>. ה-<bdi dir="ltr">shell</bdi> מריץ פקודות בתיקיית העבודה. קבצים: סקריפט, לוגיקה: <bdi dir="ltr">C</bdi>.</td></tr>
-<tr><td><a href="scripts.html">2.2 · סקריפטים, הפניות והרשאות</a></td><td>"$1" במרכאות, נתיבים יחסיים לתיקיית העבודה, && לפי קוד יציאה, ושלושה ערוצים סטנדרטיים.</td></tr>
-<tr><td><a href="submit.html">2.3 · בדיקה והגשה</a></td><td><bdi dir="ltr">diff</bdi> מול הפתרון לדוגמה, קומפילציה עם -<bdi dir="ltr">Wall</bdi>, ואריזה בלי תיקייה עוטפת.</td></tr>
-<tr><td><a href="processes.html">3.1 · תהליך ו-<bdi dir="ltr">context switch</bdi></a></td><td>תהליך = תוכנית רצה עם <bdi dir="ltr">PCB</bdi>. מערכת ההפעלה מחזירה לעצמה שליטה דרך פסיקת שעון, ומחליפה תהליכים ב-<bdi dir="ltr">context switch</bdi>.</td></tr>
-<tr><td><a href="fork.html">3.2 · <bdi dir="ltr">fork, wait</bdi> ו-<bdi dir="ltr">exec</bdi></a></td><td><bdi dir="ltr">fork</bdi> משכפל (0 לילד, <bdi dir="ltr">PID</bdi> להורה), <bdi dir="ltr">wait</bdi> מחכה לילד, <bdi dir="ltr">exec</bdi> מחליף תוכנית ולא חוזר.</td></tr>
-<tr><td><a href="shell.html">3.3 · קריאות מערכת ו-<bdi dir="ltr">shell</bdi></a></td><td><bdi dir="ltr">man 2</bdi> מול <bdi dir="ltr">man 3, fork</bdi> בתוך && עוצר מוקדם, ו-<bdi dir="ltr">shell</bdi> הוא לולאת קריאה-פיצול-<bdi dir="ltr">fork-exec</bdi>.</td></tr>
-<tr><td><a href="scheduling.html">4 · תזמון</a></td><td>מודדים <bdi dir="ltr">turnaround</bdi> ו-<bdi dir="ltr">response</bdi>. <bdi dir="ltr">SJF/SRTF</bdi> טובים לסיום, <bdi dir="ltr">RR</bdi> לתגובה, ו-<bdi dir="ltr">MLFQ</bdi> משיג את שניהם בלי לדעת אורכים.</td></tr>
-<tr><td><a href="signals.html">5.1 · ספירת תהליכים ופלטים</a></td><td>עץ <bdi dir="ltr">fork</bdi> עם ערכי החזרה, <bdi dir="ltr">wait</bdi> מחכה לילד כלשהו, ובאפר לפני <bdi dir="ltr">fork</bdi> מודפס פעמיים.</td></tr>
-<tr><td><a href="zombies.html">5.2 · יתומים, זומבים וסיגנלים</a></td><td>זומבי = הסתיים ולא נאסף, יתום = ההורה נעלם. סיגנלים הם הודעות, ו-<bdi dir="ltr">SIGCHLD</bdi> עוזר לאסוף זומבים.</td></tr>
-<tr><td><a href="background.html">5.3 · חזית, רקע ואיסוף זומבים</a></td><td><bdi dir="ltr">wait</bdi>(<bdi dir="ltr">NULL</bdi>) עלול לתפוס ילד מהרקע. <bdi dir="ltr">WNOHANG</bdi> אוסף בלי לחסום, ו-<bdi dir="ltr">EINTR</bdi> אומר שסיגנל קטע קריאה.</td></tr>
-<tr><td><a href="redir.html">6.1 · <bdi dir="ltr">exec</bdi> וקבצים</a></td><td><bdi dir="ltr">exec</bdi> שומר <bdi dir="ltr">PID</bdi> וקבצים פתוחים, ודורס את הזיכרון. <bdi dir="ltr">open</bdi> מחזיר את ה-<bdi dir="ltr">FD</bdi> הפנוי הנמוך ביותר.</td></tr>
-<tr><td><a href="pipes.html">6.2 · <bdi dir="ltr">dup2</bdi> ו-<bdi dir="ltr">pipe</bdi></a></td><td>הפניה = <bdi dir="ltr">dup2</bdi> לפני <bdi dir="ltr">exec</bdi>. <bdi dir="ltr">pipe</bdi> מחבר <bdi dir="ltr">FD 1</bdi> של אחד ל-<bdi dir="ltr">FD 0</bdi> של השני, וחייבים לסגור צדדים לא בשימוש.</td></tr>
+<tr><td><a href="intro.html">1 · מבוא</a></td><td>מערכת ההפעלה מפשטת את החומרה ומחלקת אותה בין התוכניות. הקרנל רץ רק כשקורה אירוע.</td></tr>
+<tr><td><a href="workenv.html">2.1 · <bdi dir="ltr">VM</bdi>, טרמינל ופקודות</a></td><td>עובדים רק במכונה הווירטואלית. ה-<bdi dir="ltr">shell</bdi> מריץ כל פקודה בתיקיית העבודה.</td></tr>
+<tr><td><a href="scripts.html">2.2 · סקריפטים, הפניות והרשאות</a></td><td>כותבים <code dir="ltr">"$1"</code> במרכאות, ובודקים הצלחה לפי קוד היציאה. לכל תוכנית יש שלושה ערוצים סטנדרטיים.</td></tr>
+<tr><td><a href="submit.html">2.3 · בדיקה והגשה</a></td><td>משווים את הפלט לפתרון לדוגמה עם <code dir="ltr">diff</code>, מקמפלים עם <code dir="ltr">-Wall</code> ואורזים לפי ההנחיות.</td></tr>
+<tr><td><a href="processes.html">3.1 · תהליך ו-<bdi dir="ltr">context switch</bdi></a></td><td>תהליך הוא תוכנית רצה עם רשומת <bdi dir="ltr">PCB</bdi>. פסיקת שעון מחזירה את השליטה לקרנל, והוא יכול להחליף תהליך.</td></tr>
+<tr><td><a href="fork.html">3.2 · <bdi dir="ltr">fork, wait</bdi> ו-<bdi dir="ltr">exec</bdi></a></td><td><code dir="ltr">fork</code> משכפלת תהליך, <code dir="ltr">wait</code> מחכה לילד, ו-<code dir="ltr">exec</code> מחליפה תוכנית ולא חוזרת.</td></tr>
+<tr><td><a href="shell.html">3.3 · קריאות מערכת ו-<bdi dir="ltr">shell</bdi></a></td><td><bdi dir="ltr">shell</bdi> הוא לולאה: קורא שורה, מפצל אותה ומריץ עם <code dir="ltr">fork</code> ו-<code dir="ltr">exec</code>. בתוך <code dir="ltr">&amp;&amp;</code> ה-<code dir="ltr">fork</code> השני לא תמיד רץ.</td></tr>
+<tr><td><a href="scheduling.html">4 · תזמון</a></td><td><bdi dir="ltr">SJF</bdi> ו-<bdi dir="ltr">SRTF</bdi> טובים לזמן סיום, ו-<bdi dir="ltr">RR</bdi> טוב לזמן תגובה. <bdi dir="ltr">MLFQ</bdi> משלב ביניהם בלי לדעת מראש כמה זמן כל עבודה תרוץ.</td></tr>
+<tr><td><a href="signals.html">5.1 · ספירת תהליכים ופלטים</a></td><td>מציירים עץ ועוקבים אחרי ערכי ההחזרה. טקסט שנשאר בבאפר לפני <code dir="ltr">fork</code> מודפס פעמיים.</td></tr>
+<tr><td><a href="zombies.html">5.2 · יתומים, זומבים וסיגנלים</a></td><td>זומבי הסתיים ולא נאסף, ויתום הוא תהליך חי בלי הורה. <bdi dir="ltr">SIGCHLD</bdi> מודיע להורה שילד הסתיים.</td></tr>
+<tr><td><a href="background.html">5.3 · חזית, רקע ואיסוף זומבים</a></td><td><code dir="ltr">waitpid</code> עם <code dir="ltr">WNOHANG</code> אוספת ילדים בלי לחכות. סיגנל יכול לקטוע קריאה חוסמת.</td></tr>
+<tr><td><a href="redir.html">6.1 · <bdi dir="ltr">exec</bdi> וקבצים</a></td><td><code dir="ltr">exec</code> דורסת את הזיכרון ושומרת את הקבצים הפתוחים. <code dir="ltr">open</code> מחזירה את המספר הפנוי הנמוך ביותר.</td></tr>
+<tr><td><a href="pipes.html">6.2 · <bdi dir="ltr">dup2</bdi> ו-<bdi dir="ltr">pipe</bdi></a></td><td>הפניה היא <code dir="ltr">dup2</code> לפני <code dir="ltr">exec</code>. בצינור סוגרים כל צד שלא משתמשים בו.</td></tr>
 </table></div>
 <h2 id="rules">מה חייבים לזכור</h2>
-<div class="box summary"><div class="box-title">הכללים של היחידה</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>הכללים של היחידה</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">fork</bdi> מחזיר 0 לילד ו-<bdi dir="ltr">PID</bdi> להורה. אין הבטחה מי ירוץ קודם, ו-<bdi dir="ltr">wait</bdi> מחכה לילד כלשהו.</li>
 <li><bdi dir="ltr">exec</bdi> שהצליח לא חוזר. הוא שומר <bdi dir="ltr">PID</bdi> וקבצים פתוחים, ודורס את כל הזיכרון.</li>
 <li>ילד שהסתיים ולא נאסף הוא זומבי. כל ילד נאסף עם <bdi dir="ltr">wait</bdi> או <bdi dir="ltr">waitpid</bdi>.</li>
@@ -438,7 +438,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="scripts.html">ארגומנט</a></dt><dd>מילה שמועברת לסקריפט בשורת הפקודה. בתוך הסקריפט: <bdi dir="ltr">$1</bdi>, <bdi dir="ltr">$2</bdi> וכן הלאה, ו-<bdi dir="ltr">$#</bdi> הוא המספר שלהם.</dd>
 <dt><a href="scripts.html">החלפת פקודה</a></dt><dd><bdi dir="ltr">$(command)</bdi> מריץ את הפקודה ושם את הפלט שלה במקום.</dd>
 <dt><a href="scripts.html">קוד יציאה</a></dt><dd>המספר שכל פקודה מחזירה: 0 אם הצליחה, וכל מספר אחר אם נכשלה.</dd>
-<dt><a href="scripts.html">הפניה</a></dt><dd>חיבור של ערוץ סטנדרטי לקובץ במקום לטרמינל, למשל <bdi dir="ltr">> out.txt</bdi>.</dd>
+<dt><a href="scripts.html">הפניה</a></dt><dd>חיבור של ערוץ סטנדרטי לקובץ במקום לטרמינל, למשל <bdi dir="ltr">&gt; out.txt</bdi>.</dd>
 <dt><a href="scripts.html">שרשור (<bdi dir="ltr">pipe</bdi>)</a></dt><dd><bdi dir="ltr">cmd1 | cmd2</bdi>: הפלט של הפקודה הראשונה הוא הקלט של השנייה.</dd>
 <dt><a href="scripts.html">הרשאות</a></dt><dd>מי מותר לקרוא, לכתוב ולהריץ כל קובץ. משנים עם <bdi dir="ltr">chmod</bdi>.</dd>
 <dt><a href="submit.html">פתרון לדוגמה</a></dt><dd>קובץ ריצה מקומפל שמצורף לתרגיל, ושהפלט שלו הוא הפלט הנכון.</dd>
@@ -455,7 +455,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="fork.html">תהליך ילד</a></dt><dd>התהליך שנוצר ב-<bdi dir="ltr">fork</bdi>. יש לו עותק משלו של הזיכרון של ההורה.</dd>
 <dt><a href="fork.html">סטטוס יציאה</a></dt><dd>המידע על אופן הסיום של הילד, ש-<bdi dir="ltr">wait</bdi> יכולה למלא. קוראים אותו עם מאקרו כמו <bdi dir="ltr">WEXITSTATUS</bdi>.</dd>
 <dt><a href="shell.html">פונקציית ספרייה</a></dt><dd>פונקציה שרצה בתוך התוכנית (<bdi dir="ltr">man 3</bdi>), ולפעמים קוראת בעצמה לקריאת מערכת.</dd>
-<dt><a href="shell.html"><bdi dir="ltr">Short-circuit</bdi></a></dt><dd><bdi dir="ltr">&&</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>
+<dt><a href="shell.html"><bdi dir="ltr">Short-circuit</bdi></a></dt><dd><bdi dir="ltr">&amp;&amp;</bdi> ו-<bdi dir="ltr">||</bdi> מחשבים משמאל לימין ועוצרים ברגע שהתוצאה ידועה, ולכן ה-<bdi dir="ltr">fork</bdi> השני לא תמיד רץ.</dd>
 <dt><a href="shell.html"><bdi dir="ltr">strtok</bdi></a></dt><dd>מפצלת מחרוזת למילים על ידי כתיבת <bdi dir="ltr">\0</bdi> בתוך המחרוזת עצמה, במקום כל מפריד.</dd>
 <dt><a href="scheduling.html"><bdi dir="ltr">Turnaround time</bdi></a></dt><dd>הזמן מהגעת העבודה ועד שהיא מסתיימת.</dd>
 <dt><a href="scheduling.html"><bdi dir="ltr">Response time</bdi></a></dt><dd>הזמן מהגעת העבודה ועד הפעם הראשונה שהיא מקבלת מעבד.</dd>
@@ -471,7 +471,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="zombies.html"><bdi dir="ltr">Handler</bdi></a></dt><dd>פונקציה שהתהליך רושם, ושרצה כשמגיע אליו סיגנל מסוים.</dd>
 <dt><a href="zombies.html"><bdi dir="ltr">kill</bdi></a></dt><dd>שולחת סיגנל לתהליך. השם מבלבל: היא לא בהכרח הורגת.</dd>
 <dt><a href="background.html">חזית</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> מחכה לו לפני שהוא מקבל את הפקודה הבאה.</dd>
-<dt><a href="background.html">רקע</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
+<dt><a href="background.html">רקע</a></dt><dd>תהליך שה-<bdi dir="ltr">shell</bdi> לא מחכה לו (<bdi dir="ltr">&amp;</bdi>). ה-<bdi dir="ltr">shell</bdi> חייב לאסוף אותו מתישהו.</dd>
 <dt><a href="background.html"><bdi dir="ltr">WNOHANG</bdi></a></dt><dd>דגל ל-<bdi dir="ltr">waitpid</bdi>: אם יש ילד שכבר הסתיים, אוספים אותו. אם אין, חוזרים מיד במקום לחכות.</dd>
 <dt><a href="background.html"><bdi dir="ltr">EINTR</bdi></a></dt><dd>ערך <bdi dir="ltr">errno</bdi> שאומר שקריאה חוסמת נקטעה בגלל סיגנל. זו לא שגיאה אמיתית.</dd>
 <dt><a href="redir.html"><bdi dir="ltr">exec</bdi></a></dt><dd>טוענת לתהליך הנוכחי תוכנית אחרת: קוד, נתונים, ערימה ומחסנית חדשים. ה-<bdi dir="ltr">PID</bdi> נשאר.</dd>
@@ -485,7 +485,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <dt><a href="pipes.html"><bdi dir="ltr">EOF</bdi></a></dt><dd>סוף הקלט. בצינור הוא מגיע רק כשכל הצדדים הכותבים סגורים.</dd>
 </dl></div></div>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="pipes.html"><span class="dir">הנושא הקודם</span><span class="nm">6.2 · dup2 ו-pipe</span></a>
 <a class="next" href="vmem.html"><span class="dir">הנושא הבא</span><span class="nm">7.1 · למה זיכרון וירטואלי, ו-segmentation</span></a>
 </nav>
@@ -793,7 +793,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];

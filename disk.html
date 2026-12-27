@@ -433,28 +433,19 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 2 מתוך 3</div>
-  <h1>הדיסק הקשיח: מבנה, זמן גישה ותזמון</h1>
-<p class="hook">הדיסק הקשיח הוא צורת האחסון הקבוע העיקרית, ומערכות הקבצים בנויות סביב ההתנהגות שלו. בעמוד הזה: מה הממשק של הדיסק, איך הוא בנוי, איך מחשבים כמה זמן לוקחת גישה, ובאיזה סדר כדאי לשרת בקשות.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>סקטור</dt><dd>יחידת הכתיבה של הדיסק, 512 בתים. הסקטורים ממוספרים מ-0 עד <bdi dir="ltr">n − 1</bdi>.</dd>
-<dt><bdi dir="ltr">Track</bdi> (רצועה)</dt><dd>טבעת אחת על משטח, שמחולקת לסקטורים.</dd>
-<dt><bdi dir="ltr">Cylinder</bdi> (גליל)</dt><dd>כל הרצועות באותו מרחק מהציר, על כל המשטחים.</dd>
-<dt><bdi dir="ltr">Seek</bdi></dt><dd>הזזת הזרוע לרצועה הנכונה.</dd>
-<dt>השהיית סיבוב</dt><dd>ההמתנה עד שהסקטור המבוקש מסתובב אל מתחת לראש.</dd>
-<dt><bdi dir="ltr">Torn write</bdi></dt><dd>כתיבה גדולה שרק חלק ממנה הושלם, למשל בגלל הפסקת חשמל.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת I/O Devices והרצאה 13</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">I/O Devices</bdi> (שקפים 18–42). הרצאה 13 (17.12) הגיעה עד חישובי הזמן והקצב, וממשיכה משם בשבוע הבא. הדגשים של המרצה בתיבה „איך המרצה מחשב” בהמשך. החישובים, עם שאלות ממבחנים פתורות ומחשבון, מרוכזים בעמוד <a href="diskcalc.html">חישובי דיסק</a>.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 2 מתוך 3</div><p class="src">הרצאה 13 · נלמד ב-17.12</p></div>
+<h1>הדיסק הקשיח: מבנה, זמן גישה ותזמון</h1>
+<p class="hook">למה קריאה של נתונים מפוזרים איטית פי מאות מקריאה ברצף?</p>
+</div><p class="klead"><strong>דיסק קשיח</strong> הוא מערך של <strong>סקטורים</strong> של 512 בתים, על משטחים שמסתובבים. כדי לקרוא סקטור מזיזים את הראש לרצועה הנכונה (<strong><bdi dir="ltr">seek</bdi></strong>), מחכים שהסקטור יגיע אליו (<strong>סיבוב</strong>), ורק אז מעבירים נתונים. שני השלבים הראשונים לוקחים כמעט את כל הזמן.</p>
+
 
 <h2 id="dk-iface">הממשק: מערך של סקטורים</h2>
-<div class="box theory"><div class="box-title">מה מערכת ההפעלה רואה</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>מה מערכת ההפעלה רואה</span></div><div class="kbox-b"><ul>
 <li><strong>סקטורים של 512 בתים,</strong> ממוספרים מ-0 עד <bdi dir="ltr">n − 1</bdi>: זה מרחב הכתובות של הדיסק. אפשר לקרוא ולכתוב כל אחד מהם.</li>
 <li><strong>פעולות על כמה סקטורים</strong> אפשריות. הרבה מערכות קבצים קוראות וכותבות <bdi dir="ltr">4KB</bdi> בכל פעם.</li>
 <li><strong>ההבטחה היחידה:</strong> כתיבה של בלוק אחד אטומית. היא מסתיימת כולה, או לא קורית בכלל. כתיבה גדולה יותר יכולה להיקטע באמצע (<bdi dir="ltr">torn write</bdi>).</li>
 <li><strong>הנחה נפוצה:</strong> גישה רציפה (סקטורים עוקבים) היא הכי מהירה. בהמשך נראה למה.</li>
 </ul></div></div>
-
 <h2 id="dk-geo">המבנה הפיזי</h2>
 <div class="tbl"><table>
 <tr><th>חלק</th><th>מה הוא</th></tr>
@@ -465,9 +456,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>ראש קריאה/כתיבה</strong></td><td>ראש אחד לכל משטח, כולם על זרוע אחת. רק אחד פעיל בכל רגע.</td></tr>
 </table></div>
 <p class="muted-note">איך הראש יודע איפה הוא? התקליטים לא מיושרים בדיוק והרצועות לא מעגליות לגמרי. לכן כל כמה סקטורים (3–5) נשמר מידע מיקום (<bdi dir="ltr">servo burst</bdi>). כשהראש עובר עליו, הוא יודע איפה הוא ומתקן את עצמו.</p>
-
 <h2 id="dk-time">זמן גישה: <bdi dir="ltr">seek</bdi>, סיבוב והעברה</h2>
-<div class="box formula"><div class="box-title">הנוסחה</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>הנוסחה</span></div><div class="kbox-b">
 <p>כדי לקרוא סקטור: מזיזים את הזרוע לרצועה הנכונה, מחכים שהסקטור יגיע אל מתחת לראש, ומעבירים את הנתונים.</p>
 <span class="fline">T_I/O = T_seek + T_rotation + T_transfer</span>
 <span class="fline">R_I/O = Size_transfer / T_I/O</span>
@@ -483,21 +473,19 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <p>וההעברה של 512 בתים, ב-100 <bdi dir="ltr">MB/s</bdi>:</p>
 <span class="fline">512 B · (1 s / 100 MB) = 5 µs</span>
 </div></div>
-
-<div class="box warn"><div class="box-title">איך המרצה מחשב (הרצאה 13)</div><div class="box-body"><ul>
-<li><strong>זמן או מהירות?</strong> „הצעד הראשון וכנראה החשוב ביותר.” קצב (<bdi dir="ltr">MB/s</bdi>) הוא כמות חלקי זמן, כמו קמ״ש. אם מחפשים זמן, הופכים אותו: זמן חלקי כמות.</li>
-<li><strong>המרת יחידות: „תמיד מכפילים ב-1”.</strong> כופלים בשברים ששווים 1, כמו 1000ms חלקי 1s, או 1MB חלקי 1024KB, עד שהיחידות שלא רוצים מצטמצמות.</li>
-<li><strong>בבחינה יש מחשבון,</strong> אבל אם השאלה היא רק „מה המהירות”, שבר שלא חושב עד הסוף הוא „תשובה לגיטימית. לא מבחן בחשבון.”</li>
-<li><strong>רק ראש אחד פעיל בכל רגע,</strong> „משהו חשוב מאוד שתמיד מתבלבלים עליו”, וכל הראשים זזים יחד על אותו מוט.</li>
-<li><strong>סקטור מול בלוק:</strong> הדיסק עובד בסקטורים (לרוב 512 בתים). מערכת ההפעלה מקבצת אותם לבלוק של 4K, באותו גודל כמו דף ומסגרת. „כל פעם שכתבתם ביט אחד לקובץ, בפועל כתבתם 4K.”</li>
+<div class="kbox warn"><div class="kbox-h"><span>איך מחשבים בלי לטעות</span></div><div class="kbox-b"><ul>
+<li><strong>קודם בודקים: זמן או קצב?</strong> קצב (<bdi dir="ltr">MB/s</bdi>) הוא כמות חלקי זמן, כמו קמ"ש. אם מחפשים זמן, מחלקים את הכמות בקצב.</li>
+<li><strong>ממירים יחידות בעזרת שברים ששווים 1,</strong> כמו <span class="ltr" style="white-space:nowrap">1000ms</span> חלקי <span class="ltr" style="white-space:nowrap">1s</span>, או <span class="ltr" style="white-space:nowrap">1MB</span> חלקי <span class="ltr" style="white-space:nowrap">1024KB</span>, עד שהיחידות שלא רוצים מצטמצמות.</li>
+<li><strong>במבחן יש מחשבון,</strong> אבל גם שבר שלא חושב עד הסוף מתקבל.</li>
+<li><strong>רק ראש אחד פעיל בכל רגע,</strong> וכל הראשים זזים יחד על אותה זרוע.</li>
+<li><strong>סקטור ובלוק הם לא אותו דבר.</strong> הדיסק עובד בסקטורים, לרוב של 512 בתים. מערכת ההפעלה מקבצת אותם לבלוק של <span class="ltr" style="white-space:nowrap">4KB</span>, ולכן גם שינוי של בית אחד כותב <span class="ltr" style="white-space:nowrap">4KB</span>.</li>
 </ul>
-<p>הדוגמה מההרצאה: גישה אקראית לוקחת בין 8 ל-14 מילישניות. נניח 10ms, וקראנו סקטור אחד של 512 בתים. הקצב בפועל:</p>
+<p>לדוגמה, גישה אקראית לוקחת <span class="ltr" style="white-space:nowrap">10ms</span>, וקראנו סקטור אחד של 512 בתים. הקצב בפועל:</p>
 <span class="fline">R = 512 B / 10 ms</span>
 <span class="fline">R = (512 · 1000) / (10 · 1024 · 1024) MB/s ≈ 0.049 MB/s</span>
-<p>פחות מ-1 <bdi dir="ltr">MB/s</bdi>, מול 100 <bdi dir="ltr">MB/s</bdi> „על הנייר”. כמו רכבת שנוסעת 200 קמ״ש, אבל עוצרת בכל תחנה.</p>
+<p>פחות מ-<span class="ltr" style="white-space:nowrap">1 MB/s</span>, בזמן שהדיסק מסוגל ל-<span class="ltr" style="white-space:nowrap">100 MB/s</span>. זה כמו רכבת שנוסעת 200 קמ"ש, אבל עוצרת בכל תחנה.</p>
 </div></div>
-
-<div class="box example"><div class="box-title">הדוגמה מהמצגת: גישה אקראית מול רציפה</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>גישה אקראית לעומת רציפה</span></div><div class="kbox-b">
 <p>שני דיסקים. עומס <strong>אקראי:</strong> קריאות של <bdi dir="ltr">4KB</bdi> ממקומות אקראיים. עומס <strong>רציף:</strong> קריאה של <bdi dir="ltr">100MB</bdi> מסקטורים עוקבים, כלומר <bdi dir="ltr">seek</bdi> וסיבוב פעם אחת בלבד.</p>
 <div class="tbl"><table>
 <tr><th></th><th class="num"><bdi dir="ltr">Cheetah</bdi></th><th class="num"><bdi dir="ltr">Barracuda</bdi></th></tr>
@@ -516,12 +504,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">60,000 ms / 15,000 = 4 ms per rotation → 2 ms average</span>
 <span class="fline">T_I/O = 4 + 2 + 0.03 ≈ 6 ms</span>
 <span class="fline">R_I/O = 4 KB / 6 ms ≈ 0.66 MB/s</span>
-<p>בעומס אקראי, ה-<bdi dir="ltr">seek</bdi> והסיבוב הם כמעט כל הזמן, וההעברה עצמה זניחה. הקצב יוצא פי 190 עד 340 נמוך מהקצב הרציף. <strong>המסקנה מהמצגת: להשתמש בדיסק ברצף!</strong> (המספרים מעוגלים כמו במצגת. בסקריפט יצא, למשל, 32.8µs ו-0.68 <bdi dir="ltr">MB/s</bdi> ל-<bdi dir="ltr">Cheetah</bdi>.)</p>
+<p>בעומס אקראי, ה-<bdi dir="ltr">seek</bdi> והסיבוב הם כמעט כל הזמן, וההעברה עצמה זניחה. הקצב יוצא פי 190 עד 340 נמוך מהקצב הרציף. <strong>לכן כדאי להשתמש בדיסק ברצף.</strong> המספרים בטבלה מעוגלים.</p>
 </div></div>
-
-<div class="box exercise"><div class="box-title">תרגיל · דיסק של 10,000 <bdi dir="ltr">RPM</bdi></div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל · דיסק של 10,000 <bdi dir="ltr">RPM</bdi></span></div><div class="kbox-b">
 <p>דיסק מסתובב ב-10,000 <bdi dir="ltr">RPM</bdi>. זמן ה-<bdi dir="ltr">seek</bdi> הממוצע 5ms, וקצב ההעברה 50 <bdi dir="ltr">MB/s</bdi> (‏1 <bdi dir="ltr">MB</bdi> = ‏10⁶ בתים). (א) כמה זמן לוקחת קריאה של <bdi dir="ltr">8KB</bdi> ממקום אקראי, ומה הקצב? (ב) כמה זמן לוקחת קריאה רציפה של <bdi dir="ltr">10MB</bdi>?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>סיבוב:</p>
 <span class="fline">60,000 ms / 10,000 = 6 ms → average 3 ms</span>
 <p>(א) העברה של 8192 בתים:</p>
@@ -530,9 +517,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">R = 8192 B / 8.164 ms ≈ 1.0 MB/s</span>
 <p>(ב) <bdi dir="ltr">seek</bdi> וסיבוב פעם אחת, ואז העברה רציפה:</p>
 <span class="fline">T = 5 + 3 + 10 / 50 s = 5 + 3 + 200 = 208 ms</span>
-<p>הקצב הרציף, בערך 48 <bdi dir="ltr">MB/s</bdi>, גבוה פי 48 בערך מהאקראי. כל המספרים נבדקו בסקריפט.</p>
-</details></div></div>
-
+<p>הקצב הרציף הוא בערך <span class="ltr" style="white-space:nowrap">48 MB/s</span>, פי 48 בערך מהאקראי.</p>
+</div></details></div></div>
 <h2 id="dk-better">שיפורים: <bdi dir="ltr">track skew</bdi>, אזורים ו-<bdi dir="ltr">cache</bdi></h2>
 <div class="tbl"><table>
 <tr><th>שיפור</th><th>הבעיה</th><th>הפתרון</th></tr>
@@ -540,36 +526,32 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td><strong>אזורים</strong> (<bdi dir="ltr">multi-zoned</bdi>)</td><td>לרצועות החיצוניות יש יותר מקום מלפנימיות.</td><td>מחלקים את הדיסק לאזורים. ככל שהאזור רחוק יותר מהמרכז, יש בו יותר סקטורים לרצועה.</td></tr>
 <tr><td><strong><bdi dir="ltr">Cache</bdi></strong> בדיסק</td><td>תגובה מהירה לבקשות.</td><td><bdi dir="ltr">Read-ahead</bdi> (<bdi dir="ltr">track buffer</bdi>): קוראים את כל הרצועה בזמן ההמתנה לסיבוב. גם מערכת ההפעלה שומרת נתונים ב-<bdi dir="ltr">cache</bdi>.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">כתיבה: <bdi dir="ltr">write-through</bdi> מול <bdi dir="ltr">write-back</bdi></div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>כתיבה: <bdi dir="ltr">write-through</bdi> מול <bdi dir="ltr">write-back</bdi></span></div><div class="kbox-b"><ul>
 <li><strong><bdi dir="ltr">Write-through</bdi>:</strong> הדיסק מאשר את הכתיבה רק כשהנתונים באמת נכתבו על המשטח.</li>
 <li><strong><bdi dir="ltr">Write-back</bdi>:</strong> הדיסק מאשר כשהנתונים ב-<bdi dir="ltr">cache</bdi>. מהיר יותר, אבל מסוכן: סדר הכתיבות לדיסק לא מובטח, ובהפסקת חשמל הנתונים הולכים לאיבוד. זו בדיוק הבעיה שפרק 12 מטפל בה (<bdi dir="ltr">crash consistency</bdi>).</li>
 </ul></div></div>
-
 <h2 id="dk-sched">תזמון דיסק</h2>
 <p>יש תור של בקשות. באיזה סדר לשרת אותן? בניגוד לתזמון תהליכים, כאן אפשר להעריך מראש כמה זמן כל בקשה תיקח (לפי ה-<bdi dir="ltr">seek</bdi> והסיבוב), ולכן אפשר לבחור בצורה חמדנית את הבקשה הקצרה ביותר.</p>
 <div class="tbl"><table>
 <tr><th>אלגוריתם</th><th>מה הוא עושה</th><th>הבעיה</th></tr>
-<tr><td><strong><bdi dir="ltr">FCFS</bdi></strong></td><td>לפי סדר ההגעה.</td><td>מתעלם מהמיקום. בדוגמה מהמצגת (10ms לכל בקשה אקראית): הסדר 300001, 700001, 300002, 700002, 300003, 700003 לוקח בערך 60ms, ואותן בקשות ממוינות לוקחות בערך 20ms.</td></tr>
+<tr><td><strong><bdi dir="ltr">FCFS</bdi></strong></td><td>לפי סדר ההגעה.</td><td>מתעלם מהמיקום. לדוגמה, אם כל בקשה אקראית לוקחת <span class="ltr" style="white-space:nowrap">10ms</span>, הסדר <span class="ltr" style="white-space:nowrap">300001, 700001, 300002, 700002, 300003, 700003</span> לוקח בערך <span class="ltr" style="white-space:nowrap">60ms</span>. אותן בקשות ממוינות לוקחות בערך <span class="ltr" style="white-space:nowrap">20ms</span>.</td></tr>
 <tr><td><strong><bdi dir="ltr">SPTF</bdi></strong></td><td>הבקשה עם זמן המיקום (<bdi dir="ltr">seek</bdi> וסיבוב) הקצר ביותר.</td><td>קשה לממש במערכת ההפעלה, כי היא לא מכירה את הגיאומטריה, ולכן עושים את זה בתוך הדיסק: מערכת ההפעלה שולחת לו כמה בקשות טובות. בקשות רחוקות יכולות להיות מורעבות.</td></tr>
 <tr><td><strong><bdi dir="ltr">SSTF</bdi></strong></td><td>הבקשה ברצועה הקרובה ביותר. מערכת ההפעלה רואה רק מערך בלוקים, ולכן בפועל: הבלוק הקרוב ביותר (<bdi dir="ltr">NBF</bdi>).</td><td>מתעלם מהסיבוב, וגם <strong>הרעבה:</strong> זרם קבוע של בקשות לרצועות פנימיות, והשאר לא מקבלות שירות לעולם.</td></tr>
 <tr><td><strong><bdi dir="ltr">SCAN</bdi></strong> (מעלית)</td><td>עוברים על הרצועות לפי הסדר, הלוך וחזור. בקשה לרצועה שכבר עברנו מחכה למעבר הבא.</td><td>מעדיף את הרצועות האמצעיות, שעוברים עליהן פעמיים בכל סיבוב.</td></tr>
 <tr><td><strong><bdi dir="ltr">F-SCAN</bdi></strong></td><td>מקפיאים את התור בזמן מעבר. בקשות חדשות מחכות למעבר הבא.</td><td>מונע הרעבה של בקשות רחוקות.</td></tr>
 <tr><td><strong><bdi dir="ltr">C-SCAN</bdi></strong></td><td>עוברים רק בכיוון אחד, מבחוץ פנימה, ואז קופצים חזרה לרצועה החיצונית.</td><td>הוגן יותר מ-<bdi dir="ltr">SCAN</bdi>, אבל כל משפחת <bdi dir="ltr">SCAN</bdi> עדיין מתעלמת מהסיבוב.</td></tr>
 </table></div>
-
 <h3>מחשבון: באיזה סדר הראש עובר?</h3>
 <p>הכניסו את מיקום הראש ואת רשימת הרצועות המבוקשות, ובחרו אלגוריתם. המחשבון מראה את סדר השירות ואת מספר הרצועות שהזרוע עוברת (ככל שפחות, פחות <bdi dir="ltr">seek</bdi>). ב-<bdi dir="ltr">SCAN</bdi> ו-<bdi dir="ltr">C-SCAN</bdi> הראש מתחיל בכיוון הרצועות הגבוהות.</p>
 <div class="dsched" id="dsched"></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>הדיסק הוא מערך של סקטורים של 512 בתים. רק כתיבה של בלוק אחד אטומית.</li>
 <li>זמן גישה: <bdi dir="ltr">seek</bdi> ועוד חצי סיבוב בממוצע ועוד העברה. בגישה אקראית ההעברה זניחה, ולכן הקצב נמוך פי מאות מגישה רציפה.</li>
 <li><bdi dir="ltr">Track skew</bdi>, אזורים ו-<bdi dir="ltr">cache</bdi> משפרים ביצועים. <bdi dir="ltr">Write-back</bdi> מהיר, אבל לא מבטיח סדר ועלול לאבד נתונים.</li>
 <li>תזמון: <bdi dir="ltr">FCFS</bdi> מתעלם מהמיקום. <bdi dir="ltr">SSTF</bdi> ו-<bdi dir="ltr">SPTF</bdi> חמדניים ועלולים להרעיב. <bdi dir="ltr">SCAN</bdi> וגרסאותיו מונעים הרעבה, אבל מתעלמים מהסיבוב.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="io.html"><span class="dir">הנושא הקודם</span><span class="nm">11.1 · התקני קלט/פלט</span></a>
 <a class="next" href="diskcalc.html"><span class="dir">הנושא הבא</span><span class="nm">🧮 חישובי דיסק</span></a>
 </nav>

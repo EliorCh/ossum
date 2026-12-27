@@ -433,23 +433,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 12 · מערכות קבצים · חלק 1 מתוך 3</div>
-  <h1>קבצים, inode ותיקיות</h1>
-<p class="hook">מה זה קובץ, איך מערכת ההפעלה מוצאת אותו לפי שם, ולמה <code>open</code> מחזיר מספר. הפרק בנוי כמו במצגת: כל ניסיון לתכנן את ה-API נתקל בבעיה, והתיקון שלה מוביל לממשק שאנחנו מכירים (<code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>).</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>קובץ</dt><dd>מערך של בתים קבועים (<bdi dir="ltr">persistent</bdi>), שאפשר לקרוא ולכתוב.</dd>
-<dt>מערכת קבצים</dt><dd>אוסף של קבצים, וגם החלק של מערכת ההפעלה שמנהל אותם.</dd>
-<dt><bdi dir="ltr">inode</bdi></dt><dd>מבנה בקרנל ששומר את המטא-דאטה של קובץ או תיקייה: סוג, בעלים, הרשאות, גודל, מיקום בלוקי הנתונים, זמנים ומספר הקישורים.</dd>
-<dt>תיקייה</dt><dd>קובץ מסוג מיוחד, שהתוכן שלו הוא טבלה של שם ומספר <bdi dir="ltr">inode</bdi>.</dd>
-<dt><bdi dir="ltr">File descriptor</bdi></dt><dd>אובייקט שנוצר ב-<code>open</code>. מחזיק מצביע ל-<bdi dir="ltr">inode</bdi> וגם את ה-<bdi dir="ltr">offset</bdi> הנוכחי.</dd>
-<dt><bdi dir="ltr">Hard link</bdi></dt><dd>שם (נתיב) של קובץ. לאותו <bdi dir="ltr">inode</bdi> יכולים להיות כמה שמות.</dd>
-<dt><bdi dir="ltr">Symbolic link</bdi></dt><dd>קובץ מיוחד שהתוכן שלו הוא נתיב לקובץ אחר, כמו קיצור דרך ב-<bdi dir="ltr">Windows</bdi>.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת File Systems</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">File Systems</bdi> (שקפים 1–18), בלי תמלול של ההרצאה. טבלת ה-<bdi dir="ltr">file descriptors</bdi>, <code>dup</code> ו-<code>dup2</code> כבר הופיעו ב<a href="pipes.html">פרק 6</a>, וכאן רואים מה יש מתחתם.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 12 · מערכות קבצים · חלק 1 מתוך 3</div><p class="src">מצגת מערכות קבצים</p></div>
+<h1>קבצים, תיקיות ו-<bdi dir="ltr">inode</bdi></h1>
+<p class="hook">איך מערכת ההפעלה מוצאת קובץ לפי השם שלו, ולמה <code dir="ltr">open</code> מחזירה מספר.</p>
+</div><p class="klead">לכל קובץ יש <strong><bdi dir="ltr">inode</bdi></strong>: רשומה עם הגודל, ההרשאות ומיקום הנתונים, אבל בלי השם. השם נמצא ב<strong>תיקייה</strong>, שהיא בעצמה קובץ שממפה שמות למספרי <bdi dir="ltr">inode</bdi>. <code dir="ltr">open</code> עוברת על הנתיב פעם אחת, ומחזירה <strong><bdi dir="ltr">file descriptor</bdi></strong> שאיתו קוראים וכותבים.</p>
+
 
 <h2 id="fs-inode">קובץ ו-<bdi dir="ltr">inode</bdi></h2>
-<div class="box theory"><div class="box-title">מה יש ב-<bdi dir="ltr">inode</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>מה יש ב-<bdi dir="ltr">inode</bdi></span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>שדה</th><th>מה הוא</th></tr>
 <tr><td>סוג</td><td>קובץ או תיקייה (או קישור סימבולי).</td></tr>
@@ -466,7 +457,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>ה-<bdi dir="ltr">inode</bdi>-ים שמורים ב<strong>טבלת ה-<bdi dir="ltr">inode</bdi>-ים</strong>, והמספר הוא האינדקס בטבלה.</li>
 <li>רואים את המספרים עם <code>ls -i</code>.</li>
 </ul></div></div>
-
 <h2 id="fs-api">ה-API: שלושה ניסיונות</h2>
 <div class="tbl"><table>
 <tr><th>ניסיון</th><th>הממשק</th><th>הבעיה</th></tr>
@@ -474,12 +464,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>2</td><td><code>read(char* path, void* buf, off_t offset, size_t nbyte)</code> ו-<code>write</code> באותה צורה</td><td>יש שמות ונתיבים, אבל כל קריאה עוברת מחדש על כל הנתיב, וזה יקר.</td></tr>
 <tr><td>3</td><td><code>int open(char* path, int flag, mode_t mode)</code>, ואז <code>read(int fd, ...)</code>, <code>write(int fd, ...)</code>, <code>close(int fd)</code></td><td>עוברים על הנתיב <strong>פעם אחת</strong>, ב-<code>open</code>. יש שמות, היררכיה, ו-<bdi dir="ltr">offset</bdi> מוגדר היטב לכל פתיחה.</td></tr>
 </table></div>
-
 <h2 id="fs-path">שמות, תיקיות ונתיבים</h2>
-<div class="box theory"><div class="box-title">תיקייה היא קובץ של שם ומספר</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>תיקייה היא קובץ של שם ומספר</span></div><div class="kbox-b">
 <p>מערכת הקבצים עדיין עובדת עם מספרי <bdi dir="ltr">inode</bdi>, אבל שומרת מיפוי משם למספר. בהתחלה בקובץ אחד קבוע, בדרך כלל <bdi dir="ltr">inode</bdi> 2. כדי לאפשר אותו שם בכמה מקומות (<code>/usr/myuser/file.txt</code> ו-<code>/tmp/file.txt</code>), לכל תיקייה יש מיפוי משלה, וצריך שרק הנתיב המלא יהיה ייחודי. השורש (<code>/</code>) נמצא במקום ידוע: בדרך כלל <bdi dir="ltr">inode</bdi> 2.</p>
 </div></div>
-<div class="box example"><div class="box-title">הדוגמה מהמצגת: קריאת <bdi dir="ltr">/etc/bashrc</bdi></div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>דוגמה: קריאת <code dir="ltr">/etc/bashrc</code></span></div><div class="kbox-b">
 <p>בטבלת ה-<bdi dir="ltr">inode</bdi>-ים: ‏<bdi dir="ltr">inode</bdi> 2 הוא השורש (תיקייה), ובו הרשומות <code>etc → 0</code> ו-<code>usr → 5</code>. ‏<bdi dir="ltr">inode</bdi> 0 הוא התיקייה <code>etc</code>, ובה הרשומה <code>bashrc → 3</code>.</p>
 <div class="tbl"><table>
 <tr><th class="num">#</th><th>קריאה</th><th>למה</th></tr>
@@ -492,29 +481,26 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p><strong>6 קריאות.</strong> הכלל: לכל רכיב בנתיב (כולל השורש) קוראים את ה-<bdi dir="ltr">inode</bdi> שלו ואת התוכן שלו. נתיב ארוך עולה הרבה קריאות, ולכן לא רוצים לעשות את זה בכל <code>read</code>.</p>
 </div></div>
-
 <h2 id="fs-fd"><bdi dir="ltr">File descriptors</bdi></h2>
-<div class="box formula"><div class="box-title">עוברים על הנתיב פעם אחת</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>עוברים על הנתיב פעם אחת</span></div><div class="kbox-b">
 <p><code>open("file.txt")</code> עושה ארבעה דברים:</p>
 <ol><li>מוצא את ה-<bdi dir="ltr">inode</bdi> (המעבר היקר על הנתיב).</li><li>יוצר <bdi dir="ltr">file descriptor</bdi>: אובייקט עם מצביע ל-<bdi dir="ltr">inode</bdi> ועם <bdi dir="ltr">offset</bdi>.</li><li>מעדכן את טבלת ה-<bdi dir="ltr">fd</bdi>-ים של התהליך.</li><li>מחזיר את האינדקס בטבלה. זה ה-<bdi dir="ltr">fd</bdi>.</li></ol>
-<p>לכל תהליך טבלה משלו, ו-0, 1 ו-2 הם <bdi dir="ltr">stdin</bdi>, <bdi dir="ltr">stdout</bdi> ו-<bdi dir="ltr">stderr</bdi>. הדוגמה מהמצגת:</p>
+<p>לכל תהליך טבלה משלו, ו-0, 1 ו-2 הם <bdi dir="ltr">stdin</bdi>, <bdi dir="ltr">stdout</bdi> ו-<bdi dir="ltr">stderr</bdi>. למשל:</p>
 <pre><code class="language-c">int fd1 = open("file.txt");   /* returns 3: a new descriptor, offset 0 */
 read(fd1, buf, 12);           /* the offset of fd1 is now 12 */
 int fd2 = open("file.txt");   /* returns 4: ANOTHER descriptor, offset 0 */
 int fd3 = dup(fd2);           /* returns 5: points to the SAME descriptor as fd2 */</code></pre>
 <p>אחרי הקוד הזה יש שני אובייקטי <bdi dir="ltr">descriptor</bdi>, ושניהם מצביעים לאותו <bdi dir="ltr">inode</bdi>. לאחד <bdi dir="ltr">offset</bdi> 12 (של <bdi dir="ltr">fd</bdi> 3), ולשני <bdi dir="ltr">offset</bdi> 0, והוא משותף ל-<bdi dir="ltr">fd</bdi> 4 ול-<bdi dir="ltr">fd</bdi> 5. קריאה דרך <bdi dir="ltr">fd</bdi> 5 תקדם גם את ה-<bdi dir="ltr">offset</bdi> של <bdi dir="ltr">fd</bdi> 4, אבל לא של <bdi dir="ltr">fd</bdi> 3.</p>
 </div></div>
-
 <h2 id="fs-links"><bdi dir="ltr">Hard links</bdi> ו-<bdi dir="ltr">symbolic links</bdi></h2>
 <div class="tbl"><table>
 <tr><th></th><th><bdi dir="ltr">Hard link</bdi></th><th><bdi dir="ltr">Symbolic link</bdi></th></tr>
 <tr><td>מה זה</td><td>עוד שם (רשומה בתיקייה) לאותו מספר <bdi dir="ltr">inode</bdi>. כל נתיב לקובץ הוא <bdi dir="ltr">hard link</bdi>.</td><td>קובץ נפרד, עם <bdi dir="ltr">inode</bdi> משלו מסוג <code>link</code>, שהתוכן שלו הוא נתיב.</td></tr>
-<tr><td>דוגמה מהמצגת</td><td><code>dir1/file1.txt</code>, <code>dir1/file3.txt</code> ו-<code>dir2/file6.txt</code> הם כולם <bdi dir="ltr">inode</bdi> 4200.</td><td><code>dir1/file4.txt</code> הוא <bdi dir="ltr">inode</bdi> 306, והתוכן שלו הוא <code>/dir1/file3.txt</code>.</td></tr>
+<tr><td>דוגמה</td><td><code>dir1/file1.txt</code>, <code>dir1/file3.txt</code> ו-<code>dir2/file6.txt</code> הם כולם <bdi dir="ltr">inode</bdi> 4200.</td><td><code>dir1/file4.txt</code> הוא <bdi dir="ltr">inode</bdi> 306, והתוכן שלו הוא <code>/dir1/file3.txt</code>.</td></tr>
 <tr><td>מונה הקישורים</td><td>ה-<bdi dir="ltr">inode</bdi> סופר כמה שמות יש לו.</td><td>לא משנה את המונה של היעד.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">אין קריאת מערכת שמוחקת קובץ!</div><div class="box-body"><p>מה שנקרא „מחיקה” מוחק <strong>שם:</strong> רשומה בתיקייה. ה-<bdi dir="ltr">inode</bdi> מוריד את מונה הקישורים, והקובץ עצמו משתחרר (<bdi dir="ltr">garbage collected</bdi>) רק כשאין יותר אף הפניה אליו. לכן אם ל-<bdi dir="ltr">inode</bdi> 4200 יש שלושה שמות, מחיקה של אחד מהם לא מוחקת את התוכן.</p></div></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>אין קריאת מערכת שמוחקת קובץ!</span></div><div class="kbox-b"><p>מה שנקרא „מחיקה” מוחק <strong>שם:</strong> רשומה בתיקייה. ה-<bdi dir="ltr">inode</bdi> מוריד את מונה הקישורים, והקובץ עצמו משתחרר (<bdi dir="ltr">garbage collected</bdi>) רק כשאין יותר אף הפניה אליו. לכן אם ל-<bdi dir="ltr">inode</bdi> 4200 יש שלושה שמות, מחיקה של אחד מהם לא מוחקת את התוכן.</p></div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>קובץ = <bdi dir="ltr">inode</bdi> (מטא-דאטה ומיקום הבלוקים) ותוכן. השם לא ב-<bdi dir="ltr">inode</bdi>, אלא בתיקייה.</li>
 <li>תיקייה היא קובץ של שם ומספר <bdi dir="ltr">inode</bdi>. השורש הוא בדרך כלל <bdi dir="ltr">inode</bdi> 2.</li>
 <li>מעבר על נתיב: לכל רכיב קוראים <bdi dir="ltr">inode</bdi> ותוכן. ב-<code>/etc/bashrc</code>: ‏6 קריאות.</li>
@@ -522,8 +508,7 @@ int fd3 = dup(fd2);           /* returns 5: points to the SAME descriptor as fd2
 <li><bdi dir="ltr">Hard link</bdi> הוא עוד שם לאותו <bdi dir="ltr">inode</bdi>, ו-<bdi dir="ltr">symbolic link</bdi> הוא קובץ שמכיל נתיב. קובץ נמחק רק כשאין לו יותר שמות.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="raid.html"><span class="dir">הנושא הקודם</span><span class="nm">11.3 · RAID</span></a>
 <a class="next" href="vsfs.html"><span class="dir">הנושא הבא</span><span class="nm">12.2 · VSFS: מבנה והקצאה</span></a>
 </nav>

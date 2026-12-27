@@ -373,22 +373,22 @@ pre.term .cm{color:#8b98a8;font-weight:400}
 <main>
 <section class="chapter" id="lab" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">Code Lab</div>
-  <h1>מעבדת קוד</h1>
-  <p class="hook">כל התוכניות והפקודות של הקורס במקום אחד: מה המטרה של כל אחת, הקוד המלא, מה רואים כשמריצים אותה, ומה קורה שם בפועל.</p>
+<div class="ch-num">מעבדת קוד</div>
+<h1>מעבדת קוד</h1>
+<p class="hook">כל התוכניות והפקודות של הקורס: מה המטרה של כל אחת, הקוד המלא, הפלט, ומה קרה שם.</p>
 </div>
-<p class="lab-intro">כל פלט בעמוד הזה הוא פלט אמיתי. הרצתי את כל הדוגמאות כמשתמש <code>vagrant</code> על <bdi dir="ltr">Ubuntu</bdi> עם <bdi dir="ltr">gcc</bdi>, כמו ב-<bdi dir="ltr">VM</bdi> של הקורס. מה שישתנה אצלכם: מספרי ה-<bdi dir="ltr">PID</bdi>, התאריכים, ולפעמים הסדר של שורות מתהליכים שרצים במקביל. דוגמאות שמסומנות <span class="lab-tag course">מהקורס</span> מופיעות כמו שהן בחומרי הקורס.</p>
+<p class="lab-intro">כל הפלטים הם מהרצה אמיתית על <bdi dir="ltr">Ubuntu</bdi> עם <bdi dir="ltr">gcc</bdi>, כמו במכונה הווירטואלית של הקורס. מה שישתנה אצלכם: מספרי ה-<bdi dir="ltr">PID</bdi>, התאריכים, ולפעמים הסדר של שורות מתהליכים שרצים במקביל. דוגמאות שמסומנות <span class="lab-tag course">מהקורס</span> מופיעות כמו שהן בחומרי הקורס.</p>
 <p>הדרך המומלצת: לקרוא את המטרה, לנחש מה יודפס, ורק אז להסתכל על הטרמינל.</p>
 <div class="lab-bar" role="search">
-<input type="search" id="lab-q" placeholder="חיפוש: fork, pipe, זומבי, chmod…" aria-label="חיפוש בדוגמאות">
-<button type="button" class="chip" data-g="term" aria-pressed="false">טרמינל</button><button type="button" class="chip" data-g="intro" aria-pressed="false">פרק 1</button><button type="button" class="chip" data-g="proc" aria-pressed="false">פרק 3</button><button type="button" class="chip" data-g="shell" aria-pressed="false">קלט</button><button type="button" class="chip" data-g="sig" aria-pressed="false">פרק 5</button><button type="button" class="chip" data-g="files" aria-pressed="false">פרק 6</button>
+<input aria-label="חיפוש בדוגמאות" id="lab-q" placeholder="חיפוש: fork, pipe, זומבי, chmod…" type="search"/>
+<button aria-pressed="false" class="chip" data-g="term" type="button">טרמינל</button><button aria-pressed="false" class="chip" data-g="intro" type="button">פרק 1</button><button aria-pressed="false" class="chip" data-g="proc" type="button">פרק 3</button><button aria-pressed="false" class="chip" data-g="shell" type="button">קלט</button><button aria-pressed="false" class="chip" data-g="sig" type="button">פרק 5</button><button aria-pressed="false" class="chip" data-g="files" type="button">פרק 6</button>
 <span class="lab-count" id="lab-count"></span>
 </div>
 <p class="lab-empty" id="lab-empty">אין דוגמה שמתאימה לחיפוש.</p>
 <div class="lab-group" data-group="term">
 <h2 id="g-term">טרמינל: פקודות שצריך להכיר</h2>
 <p>כל פקודה כאן היא תוכנית שה-<bdi dir="ltr">shell</bdi> מריץ בשבילכם. כדאי להריץ אותן ב-<bdi dir="ltr">VM</bdi> תוך כדי קריאה.</p>
-<article class="lab" id="lab-t-nav" data-group="term">
+<article class="lab" data-group="term" id="lab-t-nav">
 <header class="lab-h"><h3>התמצאות: איפה אני ומה יש כאן</h3><span class="lab-tags"><a class="lab-tag" href="workenv.html#shell">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לדעת בכל רגע באיזו תיקייה אתם עומדים ומה יש בה. כל פקודה רצה ביחס לתיקייה הנוכחית.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">pwd</span>
@@ -410,7 +410,7 @@ drwxrwxr-x 2 vagrant vagrant 4096 Nov 12 23:44 sub
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>pwd</code> מדפיס את הנתיב המלא של התיקייה הנוכחית <bdi dir="ltr">(print working directory)</bdi>.</li><li><code>mkdir -p demo/sub</code> יוצר את <code>demo</code> ובתוכה <code>sub</code> בפקודה אחת. בלי <code>-p</code>, <code>mkdir</code> נכשל אם תיקיית האב לא קיימת.</li><li><code>ls -la</code>: <code>-l</code> פורמט ארוך (הרשאות, בעלים, גודל, תאריך) ו-<code>-a</code> מציג גם קבצים שמתחילים בנקודה. כך רואים את <code>.</code> (התיקייה עצמה) ו-<code>..</code> (תיקיית האב).</li><li>התו הראשון בכל שורה הוא הסוג: <code>d</code> תיקייה, <code>-</code> קובץ רגיל.</li><li><code>cd ..</code> עולה רמה אחת. <code>cd</code> לבד חוזר לתיקיית הבית <code>~</code>.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>.</code> = כאן, <code>..</code> = למעלה, <code>~</code> = הבית. נתיב שלא מתחיל ב-<code>/</code> הוא יחסי לתיקייה הנוכחית.</div>
 </article>
-<article class="lab" id="lab-t-files" data-group="term">
+<article class="lab" data-group="term" id="lab-t-files">
 <header class="lab-h"><h3>קבצים: יצירה, כתיבה, העתקה, מחיקה</h3><span class="lab-tags"><a class="lab-tag" href="workenv.html#cmds">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> הפעולות הבסיסיות על קבצים, ומה ההבדל בין <code>&gt;</code> ל-<code>&gt;&gt;</code>.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">echo "first line" &gt; notes.txt</span>
@@ -435,7 +435,7 @@ notes.txt</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>&gt;</code> מפנה את הפלט לקובץ ו<strong>דורס</strong> אותו. <code>&gt;&gt;</code> <strong>מוסיף</strong> לסופו.</li><li>ה-<code>echo "oops" &gt; notes.txt</code> מחק את שתי השורות הקודמות. אין "בטוח?" ואין סל מחזור.</li><li><code>mv</code> משמש גם להעברה וגם לשינוי שם: באותה תיקייה זה פשוט שינוי שם.</li><li><code>touch</code> יוצר קובץ ריק (גודל 0 ב-<code>ls -l</code>).</li><li><code>rm</code> מוחק מיד. לתיקייה: <code>rm -r</code>, ובזהירות.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>&gt;</code> דורס, <code>&gt;&gt;</code> מוסיף. גם <code>rm</code> וגם <code>&gt;</code> לא שואלים לפני שהם מוחקים.</div>
 </article>
-<article class="lab" id="lab-t-perm" data-group="term">
+<article class="lab" data-group="term" id="lab-t-perm">
 <header class="lab-h"><h3>הרשאות: למה <bdi dir="ltr">./script.sh</bdi> לא רץ</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#perm">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להבין את מחרוזת ההרשאות ב-<code>ls -l</code>, ולמה צריך <code>chmod +x</code> לפני שמריצים סקריפט.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">hello.sh</bdi></div><pre><code class="language-bash">#!/bin/bash
@@ -458,7 +458,7 @@ hello from ./hello.sh
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>קובץ חדש נוצר בלי הרשאת הרצה (<code>x</code>), ולכן ההרצה נכשלת ב-<code>Permission denied</code>.</li><li><code>rw-rw-r--</code> מתחלק לשלוש שלשות: בעלים <bdi dir="ltr">(u)</bdi>, קבוצה <bdi dir="ltr">(g)</bdi>, אחרים <bdi dir="ltr">(o)</bdi>. בכל שלשה: קריאה, כתיבה, הרצה.</li><li><code>chmod u+x</code> מוסיף הרצה רק לבעלים, ומשאיר את השאר כמו שהם.</li><li>בצורה המספרית כל שלשה היא סכום: <bdi dir="ltr">r=4, w=2, x=1</bdi>. לכן <code>750</code> = <code>rwxr-x---</code> ו-<code>700</code> = <code>rwx------</code>.</li><li>הצורה המספרית <strong>קובעת</strong> את כל ההרשאות מחדש; הצורה עם <code>+</code>/<code>-</code> <strong>משנה</strong> רק את מה שכתוב.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>Permission denied</code> בהרצה של קובץ שלכם = חסר <code>x</code>. התיקון: <code>chmod u+x</code>.</div>
 </article>
-<article class="lab" id="lab-t-gcc" data-group="term">
+<article class="lab" data-group="term" id="lab-t-gcc">
 <header class="lab-h"><h3>קומפילציה: <bdi dir="ltr">-Wall</bdi>, אזהרות וקוד יציאה</h3><span class="lab-tags"><a class="lab-tag" href="workenv.html#cmds">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לקמפל בדיוק כמו הבודק, לקרוא אזהרה, ולראות את הערך שהתוכנית מחזירה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">warn.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -488,7 +488,7 @@ x = 32766
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>בלי <code>-Wall</code> הקומפילציה עברה <strong>בשקט</strong>, למרות שיש בקוד שתי בעיות.</li><li>עם <code>-Wall</code>: <code>unused variable</code> – משתנה שהוגדר ולא בשימוש, ו-<code>is used uninitialized</code> – משתנה שקוראים לפני שנתנו לו ערך. השני הוא באג אמיתי: הערך המודפס הוא מה שהיה במקרה בזיכרון.</li><li>אזהרה לא עוצרת את הקומפילציה: קובץ הריצה נוצר ורץ. אבל בתרגילי הקורס כל אזהרה מורידה נקודות.</li><li>הערך ש-<code>main</code> מחזיר הוא קוד היציאה, ו-<code>$?</code> מציג אותו מיד אחרי ההרצה: 3.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> מקמפלים תמיד עם <code>-Wall</code>, ומתקנים כל אזהרה. היא כמעט תמיד מצביעה על באג.</div>
 </article>
-<article class="lab" id="lab-t-args" data-group="term">
+<article class="lab" data-group="term" id="lab-t-args">
 <header class="lab-h"><h3>ארגומנטים: מה התוכנית באמת מקבלת</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות איך ה-<bdi dir="ltr">shell</bdi> מפרק שורת פקודה ל-<code>argv</code> – כולל מרכאות ו-<code>$</code>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">args.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -521,8 +521,8 @@ argv[1] = [args.c]</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>argv[0]</code> הוא שם התוכנית כפי שהורצה, ולכן <code>argc</code> תמיד גדול ב-1 ממספר הארגומנטים.</li><li>רווחים מרובים בין מילים לא נכנסים לתוכנית: ה-<bdi dir="ltr">shell</bdi> מפצל לפי רווחים לפני שהוא מריץ.</li><li>בתוך מרכאות כפולות הרווחים נשמרים, והכל ארגומנט אחד.</li><li><code>$HOME</code> מוחלף בערך <strong>לפני</strong> שהתוכנית רצה; בתוך מרכאות בודדות לא. גם <code>*.c</code> מוחלף ברשימת הקבצים לפני ההרצה – התוכנית מקבלת <code>args.c</code>, לא כוכבית.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> התוכנית לא רואה את שורת הפקודה. היא רואה רק את <code>argv</code> שה-<bdi dir="ltr">shell</bdi> כבר פירק, החליף והוריד ממנו מרכאות.</div>
 </article>
-<article class="lab" id="lab-t-redir" data-group="term">
-<header class="lab-h"><h3>הפניות: ‎&<bdi dir="ltr">lt</bdi>;‎, ‎&<bdi dir="ltr">gt</bdi>;‎ ו-‎2&<bdi dir="ltr">gt</bdi>;‎</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
+<article class="lab" data-group="term" id="lab-t-redir">
+<header class="lab-h"><h3>הפניות: ‎&amp;<bdi dir="ltr">lt</bdi>;‎, ‎&amp;<bdi dir="ltr">gt</bdi>;‎ ו-‎2&amp;<bdi dir="ltr">gt</bdi>;‎</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לשלוח פלט לקובץ, לקרוא קלט מקובץ, ולהפריד הודעות שגיאה מפלט רגיל.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">names.txt</bdi></div><pre><code class="nohighlight">dana
 omer
@@ -545,7 +545,7 @@ ls: cannot access 'nosuchfile': No such file or directory</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>&lt; names.txt</code> מחבר את הקובץ ל-<code>stdin</code> של <code>wc</code>. לכן <code>wc</code> מדפיס רק מספר, בלי שם קובץ – הוא לא יודע מאיפה הגיע הקלט.</li><li><code>&gt; sorted.txt</code> מחבר את <code>stdout</code> לקובץ. על המסך לא מודפס כלום.</li><li><code>ls</code> עם קובץ שקיים ואחד שלא: שתי שורות על המסך, אבל הן הגיעו משני ערוצים שונים – <code>stdout</code> <bdi dir="ltr">(1)</bdi> ו-<code>stderr</code> <bdi dir="ltr">(2)</bdi>.</li><li><code>2&gt; err.txt</code> מפנה רק את ערוץ 2. ההפרדה מראה בדיוק מה הלך לאן.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>&lt;</code> = <bdi dir="ltr">stdin</bdi>, <code>&gt;</code> = <bdi dir="ltr">stdout</bdi>, <code>2&gt;</code> = <bdi dir="ltr">stderr</bdi>. <code>perror</code> כותבת לערוץ 2, ולכן הודעות שגיאה לא נכנסות לקובץ פלט רגיל.</div>
 </article>
-<article class="lab" id="lab-t-pipe" data-group="term">
+<article class="lab" data-group="term" id="lab-t-pipe">
 <header class="lab-h"><h3>צינורות: לחבר פקודות</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לבנות מפקודות קטנות כלי שעונה על שאלה, כשהפלט של אחת הוא הקלט של הבאה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">log.txt</bdi></div><pre><code class="nohighlight">GET /home 200
@@ -570,8 +570,8 @@ POST /login 200</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>|</code> מחבר את <code>stdout</code> של הפקודה משמאל ל-<code>stdin</code> של הפקודה מימין. שתיהן רצות <strong>במקביל</strong>, כשני תהליכים.</li><li><code>grep</code> מסנן שורות שמכילות מחרוזת; <code>-c</code> סופר אותן במקום להדפיס.</li><li><code>cut -d" " -f3</code> לוקח את השדה השלישי (מופרד ברווח), <code>sort</code> ממיין, ו-<code>uniq -c</code> סופר שורות זהות <strong>צמודות</strong> – לכן חייבים <code>sort</code> לפניו.</li><li><code>head -3 | tail -1</code> = השורה השלישית בדיוק.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> כל פקודה עושה דבר אחד, והצינור מחבר ביניהן. ב-<bdi dir="ltr">C</bdi> זה <code>pipe</code> + <code>dup2</code> + <code>fork</code> (פרק 6).</div>
 </article>
-<article class="lab" id="lab-t-ps" data-group="term">
-<header class="lab-h"><h3>תהליכים: ‎&<bdi dir="ltr">amp</bdi>;‎, ‎<bdi dir="ltr">ps</bdi>‎ ו-‎<bdi dir="ltr">kill</bdi>‎</h3><span class="lab-tags"><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
+<article class="lab" data-group="term" id="lab-t-ps">
+<header class="lab-h"><h3>תהליכים: ‎&amp;<bdi dir="ltr">amp</bdi>;‎, ‎<bdi dir="ltr">ps</bdi>‎ ו-‎<bdi dir="ltr">kill</bdi>‎</h3><span class="lab-tags"><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להריץ תהליך ברקע, לראות אותו ברשימת התהליכים, ולעצור אותו עם סיגנל.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">sleep 300 &amp;</span>
 [1] 1039
@@ -588,7 +588,7 @@ POST /login 200</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>&amp;</code> מריץ את <code>sleep</code> ברקע: ה-<bdi dir="ltr">shell</bdi> מדפיס את מספר העבודה ואת ה-<bdi dir="ltr">PID</bdi>, ומחזיר את ה-<bdi dir="ltr">prompt</bdi> מיד.</li><li>ב-<code>ps</code>: ה-<bdi dir="ltr">PPID</bdi> של <code>sleep</code> הוא ה-<bdi dir="ltr">PID</bdi> של <code>bash</code> – ה-<bdi dir="ltr">shell</bdi> הוא ההורה שעשה לו <code>fork</code>.</li><li>עמודת <bdi dir="ltr">STAT</bdi>: <code>S</code> = ישן (חסום, מחכה), <code>R</code> = רץ. <code>ps</code> עצמו רץ ברגע הצילום.</li><li><code>kill PID</code> שולח <bdi dir="ltr">SIGTERM</bdi> כברירת מחדל. <code>sleep</code> לא תופס אותו, ולכן מסתיים, ונעלם מהרשימה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> כל פקודה שמריצים היא תהליך שה-<bdi dir="ltr">shell</bdi> יצר. <code>kill</code> הוא שליחת סיגנל, לא בהכרח הריגה.</div>
 </article>
-<article class="lab" id="lab-t-env" data-group="term">
+<article class="lab" data-group="term" id="lab-t-env">
 <header class="lab-h"><h3>משתני סביבה: מה עובר לתהליך ילד</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#scripts">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להבין למה משתנה שהגדרתם לא נראה בתוכנית שהרצתם, ומה <code>export</code> עושה.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">echo "$USER lives in $HOME"</span>
@@ -606,8 +606,8 @@ one-time: [red]</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>$USER</code> ו-<code>$HOME</code> מוגדרים כבר בכניסה, וכל תוכנית מקבלת אותם.</li><li><code>COLOR=blue</code> (בלי רווחים סביב ה-<code>=</code>) יוצר משתנה <strong>של ה-<bdi dir="ltr">shell</bdi> בלבד</strong>.</li><li><code>bash -c</code> מריץ <bdi dir="ltr">shell</bdi> חדש – תהליך ילד. הוא לא רואה את <code>COLOR</code>, כי משתנה רגיל לא עובר ב-<code>fork</code>/<code>exec</code>.</li><li>אחרי <code>export</code> המשתנה הוא חלק מהסביבה, וכל ילד מקבל עותק.</li><li><code>VAR=value command</code> מגדיר את המשתנה רק להרצה הזו.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> ילד מקבל <strong>עותק</strong> של הסביבה בזמן היצירה. שינוי אצל הילד לא חוזר להורה – כמו כל זיכרון אחרי <code>fork</code>.</div>
 </article>
-<article class="lab" id="lab-t-exit" data-group="term">
-<header class="lab-h"><h3>קוד יציאה, ‎&<bdi dir="ltr">amp</bdi>;&<bdi dir="ltr">amp</bdi>;‎ ו-‎;‎</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#scripts">פרק 2 ↗</a></span></header>
+<article class="lab" data-group="term" id="lab-t-exit">
+<header class="lab-h"><h3>קוד יציאה, ‎&amp;<bdi dir="ltr">amp</bdi>;&amp;<bdi dir="ltr">amp</bdi>;‎ ו-‎;‎</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#scripts">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לשרשר פקודות כך שהבאה תרוץ רק אם הקודמת הצליחה.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">ls /nope; echo "code: $?"</span>
 ls: cannot access '/nope': No such file or directory
@@ -625,7 +625,7 @@ runs because ls failed</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>כל פקודה מחזירה מספר: 0 = הצלחה, כל דבר אחר = כישלון. <code>$?</code> הוא הקוד של הפקודה האחרונה.</li><li><code>A &amp;&amp; B</code>: <bdi dir="ltr">B</bdi> רץ רק אם <bdi dir="ltr">A</bdi> החזיר 0.</li><li><code>A ; B</code>: <bdi dir="ltr">B</bdi> רץ בכל מקרה.</li><li><code>A || B</code>: <bdi dir="ltr">B</bdi> רץ רק אם <bdi dir="ltr">A</bdi> נכשל.</li><li><code>/dev/null</code> הוא "פח": מה שנכתב אליו נעלם. שימושי כשרק קוד היציאה מעניין.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> אותו היגיון של קיצור-דרך כמו <code>&amp;&amp;</code> ו-<code>||</code> ב-<bdi dir="ltr">C</bdi>, רק ש-0 פירושו "הצלחה".</div>
 </article>
-<article class="lab" id="lab-t-strace" data-group="term">
+<article class="lab" data-group="term" id="lab-t-strace">
 <header class="lab-h"><h3><bdi dir="ltr">strace</bdi>: לראות את קריאות המערכת</h3><span class="lab-tags"><a class="lab-tag" href="shell.html#syscalls">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות בעיניים מה תוכנית מבקשת מהקרנל: מה <code>printf</code> הופך להיות, ומה קורה ב-<code>fork</code> וב-<code>exec</code>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">st.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -664,7 +664,7 @@ from child
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>strace</code> מריץ את התוכנית ורושם כל קריאת מערכת. <code>-f</code> עוקב גם אחרי ילדים, <code>-o trace.txt</code> שומר את הרישום לקובץ (כדי שלא יתערבב עם הפלט של התוכנית עצמה), ו-<code>-e trace=</code> מסנן רק את הקריאות שמעניינות אותנו. כל שורה מתחילה ב-<bdi dir="ltr">PID</bdi> של התהליך שביצע אותה.</li><li>השורה הראשונה היא <code>execve</code> של <code>./st</code> עצמה: גם ה-<bdi dir="ltr">shell</bdi> הריץ אותנו ב-<code>exec</code>.</li><li><code>printf("hello\n")</code> הפך ל-<code>write(1, "hello\n", 6)</code>: כתיבה ל-<bdi dir="ltr">FD 1</bdi>. זו ההוכחה ש-<code>printf</code> היא פונקציית ספרייה מעל קריאת מערכת.</li><li><code>fork</code> מופיע כ-<code>clone</code>: ב-<bdi dir="ltr">Linux</bdi> <code>fork</code> ממומש מעליו. הערך שחזר הוא ה-<bdi dir="ltr">PID</bdi> של הילד.</li><li><code>execvp</code> הפך ל-<code>execve</code> עם נתיב מלא: <code>execvp</code> חיפש את <code>echo</code> בתיקיות של <code>PATH</code>. ניסיון שנכשל מופיע עם <code>ENOENT</code>.</li><li><code>wait</code> הוא <code>wait4</code> שמחכה, ולבסוף <code>exit_group</code> – הסיום.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>strace</code> הוא הדרך לבדוק מה תוכנית באמת עושה ברמת מערכת ההפעלה. שימושי במיוחד כשמשהו "לא קורה" ולא ברור למה.</div>
 </article>
-<article class="lab" id="lab-t-diff" data-group="term">
+<article class="lab" data-group="term" id="lab-t-diff">
 <header class="lab-h"><h3><bdi dir="ltr">diff</bdi>: השוואה מדויקת של פלטים</h3><span class="lab-tags"><a class="lab-tag" href="submit.html#check">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להשוות את הפלט שלכם לפלט צפוי, ולמצוא הבדלים שלא רואים בעין.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">expected.txt</bdi></div><pre><code class="nohighlight">$$ 
@@ -701,7 +701,7 @@ identical</code></pre></div>
 <div class="lab-group" data-group="intro">
 <h2 id="g-intro">פרק 1: התוכניות מההרצאה הראשונה</h2>
 <p>ארבע התוכניות שמדגימות את שלושת הנושאים של הקורס: וירטואליזציה, מקביליות ואחסון.</p>
-<article class="lab" id="lab-c-cpu" data-group="intro">
+<article class="lab" data-group="intro" id="lab-c-cpu">
 <header class="lab-h"><h3><bdi dir="ltr">cpu.c</bdi>: וירטואליזציה של המעבד</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="intro.html">פרק 1 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להראות שארבע תוכניות רצות "בבת אחת" על מעבד אחד: מערכת ההפעלה מחלקת ביניהן את הזמן.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">cpu.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -748,7 +748,7 @@ B</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>Spin(1)</code> היא לולאה "ריקה" שבודקת את השעון עד שעוברת שנייה – היא מעסיקה את המעבד כל הזמן, בלי לישון.</li><li>בכל שנייה כל עותק מדפיס את הארגומנט שלו. <code>&amp;</code> מריץ את שתיהן ברקע, כך שהן רצות במקביל.</li><li>שתיהן מתקדמות בקצב של שורה לשנייה, למרות שכל אחת "רוצה" את המעבד כל הזמן. המתזמן מחליף ביניהן מהר מאוד, ולכל אחת נראה שיש לה מעבד משלה.</li><li>הסדר בין <code>A</code> ל-<code>B</code> בכל שנייה לא קבוע: זה תלוי במתזמן.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> זו וירטואליזציה של המעבד: כל תהליך מתנהג כאילו המעבד כולו שלו. איך המתזמן מחליט – פרק 4.</div>
 </article>
-<article class="lab" id="lab-c-mem" data-group="intro">
+<article class="lab" data-group="intro" id="lab-c-mem">
 <header class="lab-h"><h3><bdi dir="ltr">mem.c</bdi>: לכל תהליך מרחב כתובות משלו</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="intro.html">פרק 1 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להראות ששני תהליכים יכולים להשתמש באותה כתובת ולראות ערכים שונים – הכתובות וירטואליות.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">mem.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -804,7 +804,7 @@ int main(int argc, char *argv[]) {
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>כל תהליך מקצה <code>int</code> עם <code>malloc</code> ומדפיס את הכתובת שלו. שני התהליכים מדפיסים <strong>את אותה כתובת</strong>.</li><li>כל אחד מגדיל את הערך שבכתובת הזו פעם בשנייה: אחד מתחיל מ-0 והשני מ-100, ו<strong>אף אחד לא משפיע על השני</strong>.</li><li>אם זה היה אותו מקום בזיכרון הפיזי, הערכים היו מתערבבים. הם לא, כי זו כתובת <strong>וירטואלית</strong>: מערכת ההפעלה ממפה אותה למקום פיזי אחר בכל תהליך.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> כתובת שתוכנית רואה היא וירטואלית. התרגום לכתובת פיזית – פרק 7.</div>
 </article>
-<article class="lab" id="lab-c-threads" data-group="intro">
+<article class="lab" data-group="intro" id="lab-c-threads">
 <header class="lab-h"><h3><bdi dir="ltr">threads.c</bdi>: מקביליות ותוצאה שגויה</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="intro.html">פרק 1 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להראות ששני <bdi dir="ltr">threads</bdi> שמגדילים מונה משותף מאבדים עדכונים.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">threads.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -877,7 +877,7 @@ Final value   : 1252234</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>שני <bdi dir="ltr">threads</bdi> רצים באותו תהליך ורואים את אותו <code>counter</code>. כל אחד מגדיל אותו <code>loops</code> פעמים, אז הציפייה היא <code>2 × loops</code>.</li><li>עם 1000 זה בדרך כלל יוצא נכון: כל <bdi dir="ltr">thread</bdi> מסיים לפני שהשני מספיק להתחיל.</li><li>במספרים גדולים התוצאה קטנה מהצפוי, ושונה בכל הרצה (עם 100000 זה קורה ברוב ההרצות, ועם מיליון כמעט תמיד). <code>counter++</code> הוא שלוש פעולות מעבד (קריאה, הוספה, כתיבה), ואם החלפה קורית באמצע – עדכון אחד נבלע.</li><li>מקמפלים עם <code>-pthread</code> כדי לקשר את ספריית ה-<bdi dir="ltr">threads</bdi>.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> זיכרון משותף + פעולה לא אטומית = תוצאה לא צפויה. זה הבסיס לנושא הסנכרון.</div>
 </article>
-<article class="lab" id="lab-c-io" data-group="intro">
+<article class="lab" data-group="intro" id="lab-c-io">
 <header class="lab-h"><h3><bdi dir="ltr">io.c</bdi>: כתיבה לקובץ עם קריאות מערכת</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="intro.html">פרק 1 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לכתוב לקובץ ישירות עם <code>open</code>, <code>write</code> ו-<code>close</code>, בלי <code>printf</code>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">io.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -920,7 +920,7 @@ usage: io &lt;file&gt;</code></pre></div>
 <div class="lab-group" data-group="proc">
 <h2 id="g-proc">פרק 3: <bdi dir="ltr">fork, wait, exec</bdi></h2>
 <p>יצירת תהליכים, המתנה להם, והחלפת התוכנית שרצה בהם.</p>
-<article class="lab" id="lab-c-fork" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-fork">
 <header class="lab-h"><h3><bdi dir="ltr">fork</bdi>: מי מדפיס מה</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות ש-<code>fork</code> מחזירה ערך שונה להורה ולילד, ושהמשתנים הועתקו.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">fork1.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -941,7 +941,7 @@ getpid()=1164 pid1=1163 pid2=0</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>pid1</code> נשמר <strong>לפני</strong> ה-<code>fork</code>, ולכן גם הילד מקבל את אותו ערך – ה-<bdi dir="ltr">PID</bdi> של ההורה.</li><li><code>fork</code> חוזרת פעמיים: בהורה עם ה-<bdi dir="ltr">PID</bdi> של הילד, ובילד עם 0. כך כל אחד יודע מי הוא.</li><li><code>getpid()</code> אחרי ה-<code>fork</code> שונה: לכל תהליך ה-<bdi dir="ltr">PID</bdi> שלו.</li><li>ה-<code>wait(NULL)</code> בסוף לא משנה את הפלט כאן, רק דואג שההורה לא יסיים לפני הילד (אצל הילד <code>wait</code> פשוט מחזיר <bdi dir="ltr">-1</bdi> כי אין לו ילדים).</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> אחרי <code>fork</code> יש שני תהליכים שמריצים את אותו קוד מאותה שורה. ההבדל היחיד ביניהם הוא הערך ש-<code>fork</code> החזירה.</div>
 </article>
-<article class="lab" id="lab-c-waitx" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-waitx">
 <header class="lab-h"><h3>עותק פרטי של הזיכרון</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להוכיח ששינוי משתנה אצל הילד לא משפיע על ההורה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">waitx.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -963,7 +963,7 @@ parent: x = 0</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>הילד מגדיל את <code>x</code> ל-3 ומדפיס. ההורה, שחיכה לו, מדפיס 0.</li><li>אחרי <code>fork</code> לכל תהליך יש עותק משלו של כל המשתנים. השינוי של הילד קרה בעותק שלו בלבד.</li><li>בזכות ה-<code>wait</code> הסדר תמיד זהה: קודם הילד, אחר כך ההורה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>fork</code> מעתיק. אין "משתנים משותפים" בין הורה לילד – לתקשורת ביניהם צריך מנגנון אחר (צינור, קובץ, סיגנל).</div>
 </article>
-<article class="lab" id="lab-c-waitall" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-waitall">
 <header class="lab-h"><h3>לחכות לכל הילדים</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> ליצור כמה ילדים ולחכות לכולם, ולראות שהם מסתיימים בסדר שלהם ולא בסדר היצירה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">waitall.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -993,7 +993,7 @@ no more children</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>הילד הראשון שנוצר ישן 3 שניות, השני 2 והאחרון 1. לכן הם מסתיימים בסדר <strong>הפוך</strong> ליצירה.</li><li><code>wait</code> מחזירה את הילד <strong>הבא שמסתיים</strong>, מי שזה לא יהיה. ה-<bdi dir="ltr">PID</bdi>-ים מודפסים מהגבוה לנמוך.</li><li>כל ילד יוצא עם קוד אחר (<code>_exit(i)</code>), ו-<code>WEXITSTATUS</code> שולף אותו מ-<code>status</code>.</li><li>כשלא נשארו ילדים, <code>wait</code> מחזירה <bdi dir="ltr">-1</bdi> והלולאה נגמרת.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>while (wait(...) != -1)</code> = לחכות לכולם. לילד מסוים – <code>waitpid(pid, ...)</code>.</div>
 </article>
-<article class="lab" id="lab-c-status" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-status">
 <header class="lab-h"><h3>איך הילד הסתיים: קוד יציאה או סיגנל</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לפענח את <code>status</code> שמחזירה <code>wait</code>: יציאה רגילה מול הריגה בסיגנל.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">status.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1029,7 +1029,7 @@ killed by signal 9</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>status</code> הוא מספר אחד שמקודדים בו כמה דברים, ולכן לא קוראים אותו ישירות אלא עם המאקרואים.</li><li>הילד הראשון קרא ל-<code>exit(42)</code>: <code>WIFEXITED</code> אמת, ו-<code>WEXITSTATUS</code> מחזיר 42.</li><li>הילד השני נהרג ב-<bdi dir="ltr">SIGKILL</bdi> לפני שהספיק לסיים: <code>WIFSIGNALED</code> אמת, ו-<code>WTERMSIG</code> מחזיר 9.</li><li>זה גם מה שה-<bdi dir="ltr">shell</bdi> מציג ב-<code>$?</code>: 42 ביציאה רגילה, ו-128 + 9 = 137 בהריגה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>status</code> עונה על "איך" הילד הסתיים. <code>NULL</code> כשזה לא מעניין.</div>
 </article>
-<article class="lab" id="lab-c-exec" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-exec">
 <header class="lab-h"><h3><bdi dir="ltr">exec.c</bdi>: הילד הופך לתוכנית אחרת</h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> הדפוס הבסיסי של כל <bdi dir="ltr">shell</bdi>: <code>fork</code>, ואז <code>exec</code> בילד ו-<code>wait</code> בהורה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">exec.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1059,7 +1059,7 @@ I am parent of 1221 (rc_wait:1221) (pid:1220)
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>הילד בונה מערך ארגומנטים: הראשון הוא שם התוכנית, והאחרון <code>NULL</code>.</li><li><code>execvp</code> מחליפה את כל הזיכרון של הילד בתוכנית <code>wc</code>. השורה שאחריה לא מודפסת – <code>exec</code> שהצליחה לא חוזרת.</li><li>הפלט של <code>wc</code> זהה לזה שמתקבל מהטרמינל: <code>exec</code> לא שינתה את ה-<bdi dir="ltr">PID</bdi> ולא את הקבצים הפתוחים, ולכן <code>wc</code> כותבת לאותו מסך.</li><li>ההורה מחכה, ואז מדפיס: <code>rc</code> ו-<code>rc_wait</code> שווים – זה אותו ילד.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>fork</code> יוצרת תהליך, <code>exec</code> מחליפה את התוכנית שבו. ה-<bdi dir="ltr">shell</bdi> עושה את שתיהן לכל פקודה.</div>
 </article>
-<article class="lab" id="lab-c-myprog" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-myprog">
 <header class="lab-h"><h3><bdi dir="ltr">exec</bdi> עם ארגומנטים, באותו <bdi dir="ltr">PID</bdi></h3><span class="lab-tags"><a class="lab-tag" href="fork.html#api">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות ש-<code>exec</code> לא יוצרת תהליך חדש, ואיך ארגומנטים עוברים לתוכנית החדשה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">someprog.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1095,7 +1095,7 @@ my pid is 1238
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>כל השורות מודפסות עם <strong>אותו <bdi dir="ltr">PID</bdi></strong>: <code>someprog</code> הפכה ל-<code>myprog</code> בתוך אותו תהליך.</li><li>מה שנכתב ב-<code>args</code> מגיע ל-<code>myprog</code> כ-<code>argv</code>. <code>argc</code> הוא 3 (שם + שני ארגומנטים), ולכן היא מדווחת על 2.</li><li>השם <code>./myprog</code> מתחיל ב-<code>./</code>, ולכן <code>execvp</code> לא מחפשת ב-<code>PATH</code> אלא לוקחת את הקובץ מהתיקייה הנוכחית.</li><li>השורה האחרונה של <code>someprog</code> לא מודפסת.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>exec</code> = אותו תהליך, תוכנית אחרת. ה-<bdi dir="ltr">PID</bdi>, ההורה והקבצים הפתוחים נשארים.</div>
 </article>
-<article class="lab" id="lab-c-orfork" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-orfork">
 <header class="lab-h"><h3><bdi dir="ltr">fork() || fork()</bdi></h3><span class="lab-tags"><a class="lab-tag" href="shell.html#shortc">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות איך קיצור-דרך ב-<code>||</code> קובע מי יוצר תהליך נוסף.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">orfork.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1116,7 +1116,7 @@ r=0 pid=1251 ppid=1250</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>ההורה מקבל מה-<code>fork</code> הראשון ערך חיובי – "אמת" – ולכן ה-<code>fork</code> השני <strong>לא</strong> מתבצע אצלו. <code>r = 1</code>.</li><li>הילד הראשון מקבל 0 – "שקר" – ולכן <strong>הוא</strong> מבצע את ה-<code>fork</code> השני, ויוצר נכד. אצלו <code>r = 1</code>.</li><li>הנכד מקבל 0 גם מה-<code>fork</code> השני: <code>r = 0</code>.</li><li>ב-<code>ppid</code> רואים את השרשרת: הנכד הוא ילד של הילד, לא של ההורה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> סה"כ 3 תהליכים. לכל תהליך עוברים על הביטוי בנפרד, עם ערכי ההחזרה שלו.</div>
 </article>
-<article class="lab" id="lab-c-badexec" data-group="proc">
+<article class="lab" data-group="proc" id="lab-c-badexec">
 <header class="lab-h"><h3>כש-<bdi dir="ltr">exec</bdi> נכשל, הילד ממשיך בקוד של ההורה</h3><span class="lab-tags"><a class="lab-tag" href="shell.html#badexec">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות מה קורה אחרי <code>execvp</code> לתוכנית שלא קיימת.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">badexec.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1145,7 +1145,7 @@ who am I? 1687</code></pre></div>
 <div class="lab-group" data-group="shell">
 <h2 id="g-shell">קלט: קריאת שורות ופיצול למילים</h2>
 <p>שתי אבני הבניין של כל <bdi dir="ltr">shell</bdi>, לפני ה-<code>fork</code>.</p>
-<article class="lab" id="lab-c-fgets" data-group="shell">
+<article class="lab" data-group="shell" id="lab-c-fgets">
 <header class="lab-h"><h3>לקרוא שורות עד סוף הקלט</h3><span class="lab-tags"><a class="lab-tag" href="shell.html#shellloop">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לולאת קלט שעוצרת כשהקלט נגמר – מקלדת (<bdi dir="ltr">Ctrl+D</bdi>) או סוף קובץ.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">numbered.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1174,7 +1174,7 @@ total: 2 lines</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>fgets</code> קוראת שורה אחת, כולל ה-<code>\n</code> שבסופה, ולכן ב-<code>printf</code> אין <code>\n</code> נוסף.</li><li>כשהקלט נגמר <code>fgets</code> מחזירה <code>NULL</code>, והלולאה נעצרת.</li><li>כשהקלט מגיע מקובץ, מה ש"הוקלד" לא מופיע על המסך – רק מה שהתוכנית הדפיסה. לכן ה-<bdi dir="ltr">prompt</bdi> צמוד לשורה שאחריו.</li><li>ה-<bdi dir="ltr">prompt</bdi> האחרון מודפס לפני ש-<code>fgets</code> מגלה שהקלט נגמר, וה-<code>\n</code> בהודעה האחרונה מוריד שורה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>fgets(...) != NULL</code> = "יש עוד קלט". בדיקה עם קובץ קלט מדמה <bdi dir="ltr">Ctrl+D</bdi> בסוף.</div>
 </article>
-<article class="lab" id="lab-c-strtok" data-group="shell">
+<article class="lab" data-group="shell" id="lab-c-strtok">
 <header class="lab-h"><h3>לפצל שורה למילים</h3><span class="lab-tags"><a class="lab-tag" href="shell.html#shellloop">פרק 3 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להפוך שורת קלט למערך מילים שמסתיים ב-<code>NULL</code> – הפורמט ש-<code>execvp</code> מקבלת.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">words.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1219,7 +1219,7 @@ never$
 <div class="lab-group" data-group="sig">
 <h2 id="g-sig">פרק 5: באפרים, יתומים, זומבים וסיגנלים</h2>
 <p>מה קורה סביב סיום של תהליך, ואיך תהליכים שולחים הודעות זה לזה.</p>
-<article class="lab" id="lab-c-buffer" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-buffer">
 <header class="lab-h"><h3><bdi dir="ltr">Good afternoon</bdi>: באפר שהועתק ב-<bdi dir="ltr">fork</bdi></h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="signals.html#buf">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להבין למה שורה שנכתבה <strong>לפני</strong> ה-<code>fork</code> מודפסת ארבע פעמים.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">buffer.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1263,7 +1263,7 @@ Good afternoon, good evening, good evening, and good night, and good night
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>printf</code> לא כותבת מיד למסך: היא שומרת בבאפר בזיכרון התהליך, ושולחת אותו בירידת שורה, ב-<code>fflush</code>, או ביציאה.</li><li>"Good afternoon" לא נגמר ב-<code>\n</code>, אז הוא עדיין בבאפר כשמגיע ה-<code>fork</code>. <code>fork</code> מעתיקה את כל הזיכרון – <strong>כולל הבאפר</strong>.</li><li>אחרי שני <code>fork</code> יש ארבעה תהליכים, ולכל אחד באפר שמכיל את כל המשפט. כל אחד מדפיס שורה שלמה: ארבע שורות זהות.</li><li>עם <code>setbuf(stdout, NULL)</code> כל <code>printf</code> יוצאת מיד, ושום דבר לא מועתק: "Good afternoon" פעם אחת, "good evening" פעמיים, "good night" ארבע פעמים, מעורבבים לפי התזמון.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> לפני <code>fork</code>, באפר לא ריק = הדפסה כפולה. <code>setbuf(stdout, NULL)</code> בתחילת <code>main</code> מונע את זה.</div>
 </article>
-<article class="lab" id="lab-c-orphan" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-orphan">
 <header class="lab-h"><h3>יתום: ההורה מסיים קודם</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="zombies.html#zombie">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות מה קורה ל-<bdi dir="ltr">PPID</bdi> של ילד כשההורה שלו כבר לא קיים.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">orphan.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1324,7 +1324,7 @@ child: now my parent is 1</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>בתוכנית מהקורס הילד ישן שנייה, ולכן ההורה כמעט תמיד מסיים קודם. ה-<bdi dir="ltr">prompt</bdi> חוזר, והילד ממשיך לרוץ לבד.</li><li>כשמפנים את הפלט לקובץ, <code>PID:</code> מודפס פעמיים: בלי מסך הבאפר מתרוקן רק ביציאה, והוא הועתק ב-<code>fork</code> – אותה תופעה כמו ב-Good afternoon.</li><li>ב-<code>orphan2</code> הילד מדפיס את ה-<bdi dir="ltr">PPID</bdi> לפני ואחרי שההורה מת. אחרי – ה-<bdi dir="ltr">PPID</bdi> השתנה: מישהו "אימץ" אותו.</li><li>כאן המאמץ הוא <code>init</code> <bdi dir="ltr">(PID 1)</bdi>, כמו בהרצאה. (בחלק מההתקנות של <bdi dir="ltr">Ubuntu</bdi> עם ממשק גרפי המאמץ הוא תהליך אחר, ואז יופיע מספר אחר.)</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> יתום לא נשאר בלי הורה: הוא מאומץ, והמאמץ גם אוסף אותו כשהוא מסתיים.</div>
 </article>
-<article class="lab" id="lab-c-zombie" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-zombie">
 <header class="lab-h"><h3>זומבי ב-<bdi dir="ltr">ps</bdi></h3><span class="lab-tags"><a class="lab-tag" href="zombies.html#zombie">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות זומבי אמיתי: ילד שסיים, וההורה עוד לא אסף אותו.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">zombie.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1357,7 +1357,7 @@ parent 1348, child 1350
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>הילד יוצא מיד, אבל ההורה ישן 3 שניות לפני ה-<code>wait</code>. בזמן הזה הילד הוא זומבי.</li><li>ב-<code>ps</code>: <bdi dir="ltr">STAT</bdi> = <code>Z</code>, והפקודה מסומנת <code>&lt;defunct&gt;</code>. הוא לא רץ ולא תופס זיכרון, אבל הרשומה שלו בטבלת התהליכים קיימת – כדי שההורה יוכל לקבל את קוד היציאה.</li><li>אחרי ה-<code>wait</code> הזומבי נעלם מהרשימה. ההורה עצמו עדיין ישן (<code>S</code>).</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> כל ילד שמסתיים הופך לזומבי עד שאוספים אותו. תהליך שרץ הרבה זמן ולא אוסף – צובר זומבים.</div>
 </article>
-<article class="lab" id="lab-c-kill" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-kill">
 <header class="lab-h"><h3><bdi dir="ltr">kill.c</bdi>: ההורה הורג את הילד</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לשלוח סיגנל מתהליך לתהליך עם <code>kill</code>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">kill.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1401,7 +1401,7 @@ Parent 1370 done</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>הילד בלולאה אינסופית: ישן שנייה ומדפיס. הוא לא יסתיים לבד.</li><li>ההורה מדפיס, ישן 5 שניות, ואז <code>kill(rc, SIGKILL)</code>: <code>rc</code> הוא ה-<bdi dir="ltr">PID</bdi> של הילד, כפי ש-<code>fork</code> החזירה להורה.</li><li><bdi dir="ltr">SIGKILL</bdi> לא ניתן לתפיסה או להתעלמות – הקרנל מסיים את הילד מיד.</li><li>מספר השורות של הילד (4 או 5) תלוי בתזמון: הוא מדפיס בכל שנייה, וההורה הורג אותו בערך בשנייה החמישית.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>kill</code> שולחת סיגנל כלשהו, לא רק הורגת. ההורה יודע את ה-<bdi dir="ltr">PID</bdi> של הילד מה-<code>fork</code>.</div>
 </article>
-<article class="lab" id="lab-c-sigint" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-sigint">
 <header class="lab-h"><h3>תוכנית ש-<bdi dir="ltr">Ctrl+C</bdi> לא עוצר</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להחליף את טיפול ברירת המחדל בסיגנל ב-<bdi dir="ltr">handler</bdi> משלנו.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">sigint.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1445,7 +1445,7 @@ exit code: 137</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>sigaction</code> מחליפה את הטיפול ב-<bdi dir="ltr">SIGINT</bdi> בפונקציה <code>sigint_handler</code>. ברירת המחדל הייתה לסיים את התהליך.</li><li><bdi dir="ltr">Ctrl+C</bdi> בטרמינל שולח <bdi dir="ltr">SIGINT</bdi>. כאן שלחתי אותו עם <code>kill -INT</code> – זה אותו סיגנל. כל פעם הפונקציה רצה, מדפיסה, והתוכנית ממשיכה.</li><li><code>sigemptyset(&amp;act.sa_mask)</code>: בזמן שה-<bdi dir="ltr">handler</bdi> רץ, לא חוסמים סיגנלים נוספים.</li><li><code>kill -9</code> שולח <bdi dir="ltr">SIGKILL</bdi>, שאי אפשר לתפוס, והתוכנית מסתיימת. קוד היציאה 137 = 128 + 9.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> אפשר לתפוס כמעט כל סיגנל. <bdi dir="ltr">SIGKILL</bdi> ו-<bdi dir="ltr">SIGSTOP</bdi> – לא.</div>
 </article>
-<article class="lab" id="lab-c-sigchld" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-sigchld">
 <header class="lab-h"><h3><bdi dir="ltr">SIGCHLD</bdi> קוטע את <bdi dir="ltr">sleep</bdi></h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="background.html#bg">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות שסיגנל מעיר תהליך שחסום בקריאת מערכת, ולמה הקוד ישן בלולאה.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">sigchld.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1494,7 +1494,7 @@ int main(int argc, char *argv[])
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>ההורה יוצר ילד שישן שנייה ומסתיים, ואז רוצה לישון 5 שניות שלמות.</li><li>אחרי שנייה הילד מסתיים, הקרנל שולח <bdi dir="ltr">SIGCHLD</bdi>, וה-<bdi dir="ltr">handler</bdi> אוסף אותו ומדפיס.</li><li>ה-<code>sleep(5)</code> של ההורה <strong>נקטע</strong> באמצע, ומחזיר כמה שניות נשארו. הלולאה <code>while (slp)</code> ממשיכה לישון את השאר.</li><li>לכן יש שורה כל 5 שניות בערך: ילד חדש, שנייה, סיום, ועוד 4 שניות של שינה.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> סיגנל עם <bdi dir="ltr">handler</bdi> קוטע קריאה חוסמת. <code>sleep</code> מדווחת כמה נשאר; <code>read</code> ו-<code>waitpid</code> מחזירות <bdi dir="ltr">-1</bdi> עם <code>EINTR</code>.</div>
 </article>
-<article class="lab" id="lab-c-wrongwait" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-wrongwait">
 <header class="lab-h"><h3><bdi dir="ltr">wait</bdi> שאוסף את הילד הלא נכון</h3><span class="lab-tags"><a class="lab-tag" href="background.html#bg">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות למה לחזית מחכים עם <code>waitpid</code> ל-<bdi dir="ltr">PID</bdi> מסוים.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">wrongwait.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1523,7 +1523,7 @@ sys	0m0.000s</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>ילד ה"רקע" מסתיים מיד והופך לזומבי. אחרי שנייה נוצר ילד "חזית" שרץ 2 שניות.</li><li><code>wait(NULL)</code> אוסף <strong>ילד כלשהו</strong> – והזומבי כבר מחכה. היא חוזרת מיד עם הילד מהרקע, בזמן שהילד מהחזית עוד רץ.</li><li><code>waitpid(fg, NULL, 0)</code> מחכה דווקא לילד הנכון. <code>time</code> מראה כ-3 שניות: שנייה לפני ה-<code>fork</code> השני, ועוד שתיים של ההמתנה לחזית.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> לחזית: <code>waitpid</code> עם ה-<bdi dir="ltr">PID</bdi>. <code>wait</code> רגיל יכול "לגנוב" ילד מהרקע.</div>
 </article>
-<article class="lab" id="lab-c-workers" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-workers">
 <header class="lab-h"><h3>איסוף בלי לחסום: <bdi dir="ltr">WNOHANG</bdi></h3><span class="lab-tags"><a class="lab-tag" href="background.html#bg">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> הורה שממשיך לעבוד, ובכל סיבוב אוסף את מי שסיים – בלי לחכות ובלי סיגנלים.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">workers.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1564,7 +1564,7 @@ worker 1445 finished</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>שלושה עובדים: הראשון רץ שנייה, השני שתיים, השלישי שלוש.</li><li><code>waitpid(-1, NULL, WNOHANG)</code>: <code>-1</code> = כל ילד, ו-<code>WNOHANG</code> = לא לחכות. היא מחזירה <bdi dir="ltr">PID</bdi> אם אספה מישהו, 0 אם כולם עוד רצים, ו-<bdi dir="ltr">-1</bdi> אם אין ילדים.</li><li>הלולאה הפנימית אוספת את <strong>כל</strong> מי שסיים מאז הסיבוב הקודם, לא רק אחד.</li><li>ההורה לא נחסם אף פעם בגלל העובדים, ואף עובד לא נשאר זומבי יותר מסיבוב.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> שלושה ערכי החזרה: <bdi dir="ltr">&gt; 0</bdi> נאסף, 0 עוד רצים, <bdi dir="ltr">-1</bdi> אין ילדים. בודקים בנקודה קבועה בלולאה.</div>
 </article>
-<article class="lab" id="lab-c-eintr" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-eintr">
 <header class="lab-h"><h3><bdi dir="ltr">EINTR</bdi>: קריאה חוסמת שנקטעה</h3><span class="lab-tags"><a class="lab-tag" href="background.html#bg">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לראות ש-<bdi dir="ltr">handler</bdi> ל-<bdi dir="ltr">SIGCHLD</bdi> גורם ל-<code>read</code> ול-<code>waitpid</code> להיכשל באמצע.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">eintr.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1597,7 +1597,7 @@ waitpid: Interrupted system call</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>ההורה חסום ב-<code>waitpid(fg, ...)</code> ומחכה לילד שרץ 2 שניות.</li><li>אחרי שנייה הילד השני מסתיים. <bdi dir="ltr">SIGCHLD</bdi> מגיע, ה-<bdi dir="ltr">handler</bdi> רץ ואוסף אותו.</li><li>כשה-<bdi dir="ltr">handler</bdi> חוזר, ה-<code>waitpid</code> לא ממשיך לחכות: הוא נכשל עם <bdi dir="ltr">-1</bdi>, ו-<code>errno</code> = <code>EINTR</code> – <code>Interrupted system call</code>.</li><li>הילד מהחזית עדיין רץ! תוכנית שלא בודקת את זה תמשיך כאילו הוא הסתיים.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> מי שמשתמש ב-<bdi dir="ltr">handler</bdi> צריך לצפות ל-<code>EINTR</code> בכל קריאה חוסמת. החלופה: לאסוף עם <code>WNOHANG</code> בנקודה קבועה, בלי סיגנלים.</div>
 </article>
-<article class="lab" id="lab-c-ex5" data-group="sig">
+<article class="lab" data-group="sig" id="lab-c-ex5">
 <header class="lab-h"><h3>הפתרון מהקורס לתרגיל הסיגנלים</h3><span class="lab-tags"><span class="lab-tag course">מהקורס</span><a class="lab-tag" href="background.html#ex5">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> <bdi dir="ltr">handler</bdi> אחד לשני סיגנלים, והחלפה בין טיפול בזומבים לברירת מחדל בכל <bdi dir="ltr">Ctrl+C</bdi>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">ex5.c</bdi></div><pre><code class="language-c">#include &lt;sys/time.h&gt;
@@ -1699,7 +1699,7 @@ ex5.c:36:34: warning: unused variable ‘tmp’ [-Wunused-variable]
 <div class="lab-group" data-group="files">
 <h2 id="g-files">פרק 6: קבצים, הפניות וצינורות</h2>
 <p>איך <code>&gt;</code> ו-<code>|</code> עובדים מבפנים.</p>
-<article class="lab" id="lab-c-dup" data-group="files">
+<article class="lab" data-group="files" id="lab-c-dup">
 <header class="lab-h"><h3><bdi dir="ltr">dup</bdi>: המספר הפנוי הנמוך ביותר</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להבין איך <code>printf</code> יכולה לכתוב לקובץ: <bdi dir="ltr">FD 1</bdi> מצביע לקובץ במקום למסך.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">dup.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1725,7 +1725,7 @@ to file</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><bdi dir="ltr">FD</bdi> 0, 1, 2 תפוסים (<bdi dir="ltr">stdin, stdout, stderr</bdi>), ולכן <code>open</code> מחזירה 3.</li><li><code>dup(f)</code> יוצר עוד מספר שמצביע לאותו קובץ, ותמיד לוקח <strong>את המספר הפנוי הנמוך ביותר</strong>: 4.</li><li>אחרי <code>close(1)</code> המספר הפנוי הנמוך ביותר הוא 1, ולכן <code>dup</code> מחזירה 1. עכשיו <bdi dir="ltr">FD 1</bdi> מצביע ל-<code>x.txt</code>.</li><li><code>printf</code> כותבת תמיד ל-<bdi dir="ltr">FD 1</bdi>, בלי לדעת לאן הוא מוביל – ולכן "to file" לא מופיע על המסך אלא בקובץ. ההדפסות הקודמות הלכו ל-<code>stderr</code> כדי שנראה אותן.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> ככה ה-<bdi dir="ltr">shell</bdi> מממש <code>&gt;</code>: סוגר את 1 ומשכפל לתוכו את הקובץ. <code>dup2(fd, 1)</code> עושה את שני השלבים בפעולה אחת.</div>
 </article>
-<article class="lab" id="lab-c-redirect" data-group="files">
+<article class="lab" data-group="files" id="lab-c-redirect">
 <header class="lab-h"><h3>הפניית הפלט של ילד לקובץ</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לממש <code>ls &gt; out.txt</code> בעצמנו: <code>fork</code>, <code>dup2</code> ואז <code>exec</code>.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">redirect.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1759,7 +1759,7 @@ redirect.c</code></pre></div>
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li>ההפניה נעשית <strong>בילד, אחרי <code>fork</code> ולפני <code>exec</code></strong>. זו בדיוק הסיבה ש-<code>fork</code> ו-<code>exec</code> הן שתי קריאות נפרדות.</li><li><code>dup2(fd, 1)</code> גורם ל-<bdi dir="ltr">FD 1</bdi> להצביע לקובץ. את <code>fd</code> המקורי סוגרים, כי כבר לא צריך אותו.</li><li><code>exec</code> לא משנה את טבלת הקבצים הפתוחים, ולכן <code>ls</code> כותב ל-<bdi dir="ltr">FD 1</bdi> – לקובץ – בלי לדעת שום דבר על ההפניה.</li><li>ההורה לא נגע ב-<bdi dir="ltr">FD 1</bdi> שלו, ולכן ההודעה שלו מגיעה למסך. <code>out.txt</code> עצמו מופיע ברשימה, כי הוא נוצר לפני ש-<code>ls</code> רץ.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> <code>cmd &gt; file</code> = <code>fork</code> ← בילד <code>open</code> + <code>dup2</code> ← <code>exec</code>.</div>
 </article>
-<article class="lab" id="lab-c-pipe" data-group="files">
+<article class="lab" data-group="files" id="lab-c-pipe">
 <header class="lab-h"><h3>צינור בין שני תהליכים: <bdi dir="ltr">ls | wc -l</bdi></h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לממש צינור: הפלט של ילד אחד הוא הקלט של ילד שני.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">pipe.c</bdi></div><pre><code class="language-c">#include &lt;stdio.h&gt;
@@ -1794,7 +1794,7 @@ int main() {
 <div class="lab-what"><div class="lab-sub">מה קורה כאן</div><ol><li><code>pipe(fd)</code> יוצר צינור עם שני קצוות: <code>fd[1]</code> לכתיבה ו-<code>fd[0]</code> לקריאה. ה-<code>fork</code>-ים מעתיקים את שניהם לילדים.</li><li>הילד הראשון מחבר את <bdi dir="ltr">FD 1</bdi> שלו לקצה הכתיבה, והשני את <bdi dir="ltr">FD 0</bdi> שלו לקצה הקריאה. אחר כך כל אחד הופך לתוכנית שלו.</li><li>כל תהליך סוגר את כל הקצוות שהוא לא משתמש בהם – <strong>כולל ההורה</strong>. <code>wc</code> מסיים רק כשהוא רואה סוף קלט, וזה קורה רק כשכל מי שמחזיק את קצה הכתיבה סגר אותו.</li><li>התוצאה זהה ל-<code>ls | wc -l</code> מהטרמינל.</li></ol></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> קצה כתיבה ששכחו לסגור = <code>wc</code> מחכה לנצח. זו הטעות הכי נפוצה בצינורות.</div>
 </article>
-<article class="lab" id="lab-c-lseek" data-group="files">
+<article class="lab" data-group="files" id="lab-c-lseek">
 <header class="lab-h"><h3><bdi dir="ltr">lseek</bdi>: חור בקובץ</h3><span class="lab-tags"><a class="lab-tag" href="redir.html">פרק 6 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להבין את מיקום הקריאה/כתיבה בקובץ, ומה קורה כשקופצים אחרי הסוף.</p>
 <div class="lab-block"><div class="lab-label"><bdi dir="ltr">hole.c</bdi></div><pre><code class="language-c">#include &lt;fcntl.h&gt;
@@ -1820,7 +1820,7 @@ int main() {
 </article>
 </div>
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="vmcalc.html"><span class="dir">הקודם</span><span class="nm">חישובי זיכרון וירטואלי</span></a>
 <a class="next" href="index.html"><span class="dir">סיימת</span><span class="nm">דף הבית</span></a>
 </nav>
@@ -2149,7 +2149,7 @@ const toJobs = p => p.jobs.map(([name, arr, burst]) => ({ name, arr, burst }));
     [5, 6, 7, 8].forEach(p => W(p, ' and good night\n', 5, true));
     b.snap(null, unbuf ? `כל תהליך מדפיס את השורה האחרונה. סך הכל: ${E('Good afternoon')} פעם אחת, ${E('good evening')} פעמיים, ${E('and good night')} ארבע פעמים.` : `כל אחד מוסיף את סוף המשפט עם ${C('\\n')} – ושורה חדשה גורמת לבאפר להישלח. כל אחד מארבעת התהליכים מדפיס את <strong>כל</strong> המשפט.`);
     [5, 6, 7, 8].forEach(p => b.st(p, 'reaped'));
-    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זה מה שבלבל בשקף – והסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
+    b.snap(null, unbuf ? `לכן בקורס תמיד מניחים ${C('setbuf(stdout, NULL)')}.` : `ארבע שורות זהות. זו הסיבה שתמיד משתמשים ב-${C('setbuf')}.`);
     return b.done();
   }
   traces.buf = () => [{ label: 'עם באפר (ברירת מחדל)', t: bufTrace(false) }, { label: 'עם setbuf', t: bufTrace(true) }];

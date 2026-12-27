@@ -418,18 +418,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">קוד בקרנל · מודול גרעין</div>
-  <h1>מודול גרעין: קוד שרץ בתוך הקרנל</h1>
-<p class="hook">עד עכשיו כל הקוד שכתבנו רץ במרחב המשתמש וביקש שירותים מהקרנל בקריאות מערכת. מודול גרעין הוא קוד שנטען לתוך הקרנל עצמו, בזמן ריצה, ורץ ב-<bdi dir="ltr">kernel mode</bdi>. הנושא הוא חומר למבחן, ולא רק לתרגיל.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>מרחב הגרעין (<bdi dir="ltr">kernel space</bdi>)</dt><dd>החלק העליון של מרחב הכתובות הווירטואלי (ב-32 ביט: מ-<code>0xC0000000</code> עד <code>0xFFFFFFFF</code>). הוא זהה בכל תהליך, ושם נמצאים הקוד ומבני הנתונים של הקרנל.</dd>
-<dt>מודול גרעין (<bdi dir="ltr">kernel module</bdi>)</dt><dd>קוד שמרחיב את מערכת ההפעלה בלי לקמפל אותה מחדש ובלי לאתחל. נטען ומוסר בזמן ריצה, כמו ספרייה משותפת של הקרנל, ורץ ב-<bdi dir="ltr">kernel mode</bdi>.</dd>
-<dt>טבלת קריאות המערכת (<bdi dir="ltr">syscall table</bdi>)</dt><dd>מערך של מצביעים לפונקציות הקרנל שמממשות את קריאות המערכת, לפי מספר הקריאה.</dd>
-</dl></div></div>
+<div class="chaprow"><div class="ch-num">קוד בקרנל · מודול גרעין</div><p class="src">מצגת קוד בקרנל</p></div>
+<h1>מודול גרעין: קוד שרץ בתוך הקרנל</h1>
+<p class="hook">איך טוענים קוד משלנו לתוך הקרנל, בלי לקמפל מחדש את מערכת ההפעלה.</p>
+</div><p class="klead"><strong>מודול גרעין</strong> הוא קוד שנטען לקרנל בזמן ריצה, ורץ עם הרשאות מלאות. לכן באג בו מפיל את כל המערכת, ואי אפשר להשתמש בפונקציות רגילות כמו <code dir="ltr">printf</code>. בסוף העמוד מחליפים קריאת מערכת, דרך <strong>טבלת קריאות המערכת</strong>. הנושא הוא חומר למבחן.</p>
 
 <h2 id="km-space">מרחב הגרעין</h2>
-<div class="box theory"><div class="box-title">איפה הקרנל בזיכרון</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>איפה הקרנל בזיכרון</span></div><div class="kbox-b">
 <p>גם הקרנל משתמש בזיכרון וירטואלי. בכל תהליך, מעל הקוד, המידע, הערימה והמחסנית, יש מקטע של הקרנל, והוא <strong>זהה בכל התהליכים:</strong> אותן קריאות מערכת, אותן טבלאות דפים, אותם מבני נתונים. לכן כשתהליך עושה קריאת מערכת, אין צורך להחליף טבלת דפים כדי להגיע לקוד של הקרנל.</p>
 <div class="tbl"><table>
 <tr><th>תהליך A</th><th>תהליך B</th></tr>
@@ -438,7 +433,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>רוצים להרחיב את הקרנל בלי לקמפל מחדש את מערכת ההפעלה? הפתרון: <strong>מודול גרעין</strong>.</p>
 </div></div>
-
 <h2 id="km-rules">הכללים של תכנות בקרנל</h2>
 <div class="tbl"><table>
 <tr><th>במרחב המשתמש</th><th>בקרנל</th></tr>
@@ -447,15 +441,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>פעולות מיוחדות הופכות לקריאות מערכת.</td><td>אנחנו כבר בקרנל: אין למי לקרוא.</td></tr>
 <tr><td>מוגנים מגישה לא חוקית (מצבי מעבד, סגמנטים).</td><td><strong>אסור לגשת לזיכרון של המשתמש ישירות.</strong> משתמשים בפונקציות מיוחדות, שבודקות את הכתובת.</td></tr>
 </table></div>
-<div class="box formula"><div class="box-title">גישה בטוחה לזיכרון המשתמש</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>גישה בטוחה לזיכרון המשתמש</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>במקום</th><th>בקרנל</th></tr>
 <tr><td><code>*ptr = x</code></td><td><code>put_user(x, ptr)</code></td></tr>
 <tr><td><code>x = *ptr</code></td><td><code>get_user(x, ptr)</code></td></tr>
 </table></div>
 </div></div>
-<div class="box warn"><div class="box-title">ואין <bdi dir="ltr">Ctrl+C</bdi></div><div class="box-body"><p>מודול שנכנס ללולאה אינסופית לא נעצר ב-<bdi dir="ltr">Ctrl+C</bdi>. <bdi dir="ltr">Ctrl+C</bdi> שולח סיגנל לתהליך, אבל הקוד שרץ הוא הקרנל עצמו, ולא תהליך. אין למי לשלוח סיגנל.</p></div></div>
-
+<div class="kbox warn"><div class="kbox-h"><span>ואין <bdi dir="ltr">Ctrl+C</bdi></span></div><div class="kbox-b"><p>מודול שנכנס ללולאה אינסופית לא נעצר ב-<bdi dir="ltr">Ctrl+C</bdi>. <bdi dir="ltr">Ctrl+C</bdi> שולח סיגנל לתהליך, אבל הקוד שרץ הוא הקרנל עצמו, ולא תהליך. אין למי לשלוח סיגנל.</p></div></div>
 <h2 id="km-first">מודול ראשון</h2>
 <pre><code class="language-c">#include &lt;linux/module.h&gt;
 #include &lt;linux/kernel.h&gt;
@@ -477,7 +470,6 @@ void cleanup_module(void)                  /* called when the module is removed 
 <li><strong><code>cleanup_module</code>:</strong> רצה בהסרה. כאן מחזירים כל דבר ששינינו.</li>
 <li><strong><code>printk</code>:</strong> לא מדפיסה למסך אלא ללוג של הקרנל, שקוראים עם <code>dmesg</code>.</li>
 </ul>
-
 <h2 id="km-build">קומפילציה וטעינה</h2>
 <p>אין <code>main</code> ואין <code>gcc</code> ישיר: מקמפלים מול ה-<bdi dir="ltr">headers</bdi> של הקרנל שרץ, עם <code>Makefile</code>:</p>
 <pre><code class="language-makefile">obj-m += hello.o                # the .o name, not the .c
@@ -500,7 +492,6 @@ clean:
 <tr><td>לוג הקרנל</td><td><code>dmesg</code></td></tr>
 </table></div>
 <p class="muted-note">מומלץ לא לעבוד בתיקייה המשותפת <code>/vagrant</code>.</p>
-
 <h2 id="km-param">פרמטרים למודול</h2>
 <p>כמו ארגומנטים ל-<code>main</code>, אבל מועברים רק בזמן הטעינה:</p>
 <pre><code class="language-c">static int iVal;
@@ -552,9 +543,8 @@ Params: 3 abc
 <li><strong>מערך:</strong> <code>module_param_array</code> מקבל גם מצביע למשתנה (<code>arr_argc</code>), והקרנל כותב לתוכו כמה ערכים הועברו בפועל. כאן 3, למרות שיש מקום ל-4.</li>
 <li><strong>הפרמטר האחרון הוא הרשאות</strong> של הקובץ שדרכו רואים את הפרמטר ב-<code>/sys</code>. <code>0000</code> אומר שלא יהיה קובץ כזה. <code>S_IRUSR</code> מאפשר ל-<code>root</code> לקרוא אותו.</li>
 </ul>
-
 <h2 id="km-sys">החלפת קריאת מערכת</h2>
-<div class="box theory"><div class="box-title">שלושה צעדים</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שלושה צעדים</span></div><div class="kbox-b">
 <p>טבלת קריאות המערכת נמצאת במרחב הגרעין, אבל המיקום שלה לא ידוע מראש.</p>
 <ol>
 <li><strong>מממשים גרסה משלנו</strong> לקריאת המערכת, עם אותו ממשק בדיוק.</li>
@@ -648,7 +638,7 @@ void cleanup_module(void)
 <tr><td><code>new_mkdir</code></td><td>קוראת ל-<code>mkdir</code> המקורית, מעתיקה עד 10 תווים מהשם עם <code>get_user</code>, מדפיסה, ומחזירה את הערך של המקורית.</td></tr>
 <tr><td><code>msleep(2000)</code></td><td>מחכים לפני שהקוד יורד מהזיכרון, כדי שמי שעדיין נמצא בתוך <code>new_mkdir</code> יספיק לסיים.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">על אילו מכונות הקוד עובד</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>על אילו מכונות הקוד עובד</span></div><div class="kbox-b">
 <p>הקוד מתאים לקרנל ישן על מעבד <bdi dir="ltr">x86</bdi>. על <bdi dir="ltr">Ubuntu 22.04</bdi> ל-<bdi dir="ltr">ARM</bdi> (קרנל <bdi dir="ltr">5.15</bdi>, כמו במכונה וירטואלית על <bdi dir="ltr">Mac</bdi> חדש) הקומפילציה נכשלת:</p>
 <ul>
 <li><code>sys_close</code> כבר לא זמינה למודולים, ולכן אי אפשר לחפש לפיה את הטבלה.</li>
@@ -656,7 +646,7 @@ void cleanup_module(void)
 <li>אין <code>__NR_mkdir</code> ב-<bdi dir="ltr">ARM</bdi> של 64 ביט. יש רק <code>mkdirat</code>.</li>
 </ul>
 <p><code>hello.c</code> ו-<code>params.c</code> עובדים שם בלי שינוי. בכל מקרה, חשוב להבין את שלושת הצעדים.</p>
-<details class="sol"><summary>העשרה: דרך אחרת לראות כל mkdir, שעובדת על קרנל <bdi dir="ltr">5.15</bdi> ל-<bdi dir="ltr">ARM</bdi></summary>
+<details class="sol"><summary>העשרה: דרך אחרת לראות כל mkdir, שעובדת על קרנל <bdi dir="ltr">5.15</bdi> ל-<bdi dir="ltr">ARM</bdi></summary><div class="ans">
 <p>במקום להחליף את הטבלה, מבקשים מהקרנל לקרוא לפונקציה שלנו בכל פעם שפונקציה מסוימת מתחילה (<code>kprobe</code>). זה מאפשר לצפות בקריאה, אבל לא להחליף אותה:</p>
 <pre><code class="language-c">#include &lt;linux/module.h&gt;
 #include &lt;linux/kernel.h&gt;
@@ -679,9 +669,9 @@ static struct kprobe kp = {
 
 int init_module(void)     { return register_kprobe(&amp;kp); }
 void cleanup_module(void) { unregister_kprobe(&amp;kp); }</code></pre>
-<p>אחרי הטעינה, <code>mkdir /tmp/os_course</code> הוסיף ללוג את השורה <code>Making folder: /tmp/os_course</code>. אחרי ההסרה לא נוספו שורות.</p></details>
+<p>אחרי הטעינה, <code>mkdir /tmp/os_course</code> הוסיף ללוג את השורה <code>Making folder: /tmp/os_course</code>. אחרי ההסרה לא נוספו שורות.</p></div></details>
 </div></div>
-<div class="box exercise"><div class="box-title">תרגול נוסף</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל</span></div><div class="kbox-b">
 <p>צרו מודול גרעין ש:</p>
 <ul>
 <li>מקבל מערך מחרוזות כפרמטר;</li>
@@ -689,11 +679,11 @@ void cleanup_module(void) { unregister_kprobe(&amp;kp); }</code></pre>
 <li>בכל סגירת קובץ מדפיס מחרוזת אחת מהמערך, לפי הסדר: קודם תא 0, אחר כך תא 1, וכן הלאה;</li>
 <li>בסוף המערך, או בהסרת המודול, מחזיר את הקריאה המקורית. זהירות: להחזיר רק פעם אחת.</li>
 </ul>
-<details class="sol"><summary>על מה לחשוב</summary><p>צריך מונה גלובלי של המחרוזת הבאה, ודגל שאומר אם כבר החזרנו את המקורית. <code>cleanup_module</code> מחזיר את המקורית רק אם הדגל עדיין לא הודלק, כי אם המערך נגמר, כבר החזרנו. והגרסה שלנו לא רק מדפיסה: היא צריכה גם לקרוא ל-<code>close</code> המקורית ולהחזיר את הערך שלה, אחרת הקבצים לא באמת ייסגרו.</p></details>
+<details class="sol"><summary>על מה לחשוב</summary><div class="ans"><p>צריך מונה גלובלי של המחרוזת הבאה, ודגל שאומר אם כבר החזרנו את המקורית. <code>cleanup_module</code> מחזיר את המקורית רק אם הדגל עדיין לא הודלק, כי אם המערך נגמר, כבר החזרנו. והגרסה שלנו לא רק מדפיסה: היא צריכה גם לקרוא ל-<code>close</code> המקורית ולהחזיר את הערך שלה, אחרת הקבצים לא באמת ייסגרו.</p></div></details>
 </div></div>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul><li><strong>מרחב הגרעין</strong> זהה בכל התהליכים, ולכן קריאת מערכת לא מחליפה טבלת דפים.</li><li><strong>במודול</strong> יש <code dir="ltr">init_module</code> שרצה בטעינה ו-<code dir="ltr">cleanup_module</code> שרצה בהסרה.</li><li><strong>מדפיסים</strong> עם <code dir="ltr">printk</code>, וקוראים את ההודעות עם <code dir="ltr">dmesg</code>.</li><li><strong>לזיכרון של המשתמש</strong> ניגשים רק עם <code dir="ltr">get_user</code> ו-<code dir="ltr">put_user</code>.</li><li><strong>כדי להחליף קריאת מערכת</strong> מוצאים את הטבלה, מבטלים את ההגנה מכתיבה ומחליפים את המצביע. בהסרה מחזירים את המקורי.</li></ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="crash.html"><span class="dir">הנושא הקודם</span><span class="nm">12.3 · עקביות אחרי קריסה</span></a>
 <a class="next" href="drivers.html"><span class="dir">הנושא הבא</span><span class="nm">🔌 מנהלי התקן</span></a>
 </nav>

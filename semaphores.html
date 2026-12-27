@@ -413,20 +413,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch9" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 9 · סנכרון · חלק 3 מתוך 3</div>
-  <h1>סמפורים</h1>
-  <p class="hook">עם משתנה תנאי צריך שלושה דברים יחד: את ה-<bdi dir="ltr">CV</bdi>, משתנה שזוכר את המצב, ומנעול שמגן עליו. סמפור מאחד את שלושתם לאובייקט אחד, שאפשר להשתמש בו כמנעול, כמשתנה תנאי ועוד. בעמוד הזה: איך הוא עובד, לאיזה ערך מאתחלים, <bdi dir="ltr">bounded buffer</bdi> עם סמפורים, והגרסאות המובנות ב-<bdi dir="ltr">POSIX</bdi>.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>סמפור</dt><dd>אובייקט סנכרון עם ערך פנימי שלם ושתי פעולות אטומיות: <bdi dir="ltr">sem_wait</bdi> ו-<bdi dir="ltr">sem_post</bdi>.</dd>
-<dt><bdi dir="ltr">sem_wait</bdi> (<bdi dir="ltr">P</bdi>, <bdi dir="ltr">down</bdi>)</dt><dd>מחכה עד שהערך חיובי, ואז מקטינה אותו ב-1.</dd>
-<dt><bdi dir="ltr">sem_post</bdi> (<bdi dir="ltr">V</bdi>, <bdi dir="ltr">up</bdi>)</dt><dd>מגדילה את הערך ב-1 ומעירה חוט אחד שמחכה.</dd>
-<dt>סמפור בינארי</dt><dd>סמפור שמאותחל ל-1 ומשמש כמנעול.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 12 ומעבדות 8–9</summary><p>הסמפור הוא „האובייקט האחרון שנלמד” באובייקטי הסנכרון (הרצאה 11). התוכן בעמוד לפי שקפי הסמפור במצגת <bdi dir="ltr">Synchronization</bdi> ולפי מצגת מעבדה 8 (אובייקטי סנכרון ב-<bdi dir="ltr">POSIX</bdi>). שאלות ממבחנים עם סמפורים: 24AC, 23AA, 23AC, 22BA שאלה 7.</p><p>מהרצאה 12 (10.12): חוק האתחול, „ערך האתחול הוא כמה משאבים זמינים בהתחלה”. סמפור שמאותחל ל-0 מזכיר משתנה תנאי, אבל לסמפור יש זיכרון, ולכן בדוגמת הטבח והלקוח הוא עובד בלי משתנה עזר. בלי <code>mutex</code> ביצרן-צרכן, שני טבחים כותבים לאותו תא.</p><p>ממעבדה 8 (18.12): „כל הקריאות האלה מחזירות ערך שצריך לבדוק”, חוץ מ-<code>destroy</code>. הפרמטר השני של <code>sem_init</code>: 0 אומר שהסמפור לא משותף בין תהליכים, וכך עובדים בקורס. ערך אחר אומר שהוא משותף גם בין תהליכים, אחרי <code>fork</code>. המתרגל הסביר שהערך נשמר אז בזיכרון של הקרנל. בהרצה שבדקנו זה עבד רק כשהסמפור עצמו הוקצה בזיכרון משותף (<code>mmap</code> עם <code>MAP_SHARED</code>), ולא כמשתנה גלובלי רגיל. ממעבדה 9: אי אפשר לממש משתנה תנאי עם סמפורים, אבל בכיוון ההפוך אפשר (<a href="#sy-posix">zem</a>). סמפורים יופיעו בבוחן 2: <a href="quiz2.html">לקראת בוחן 2</a>.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 9 · סנכרון · חלק 3 מתוך 3</div><p class="src">הרצאה 12 ומעבדות 8–9 · נלמד ב-10.12 וב-18.12</p></div>
+<h1>סמפורים: ספירה, נעילה וסדר</h1>
+<p class="hook">אובייקט אחד שיכול לשמש כמנעול, לקבוע סדר בין חוטים, וגם לספור משאבים.</p>
+</div><p class="klead"><strong>סמפור</strong> הוא מספר שלם עם שתי פעולות אטומיות. <code dir="ltr">sem_wait</code> מחכה שהערך יהיה חיובי ומקטינה אותו, ו-<code dir="ltr">sem_post</code> מגדילה אותו ומעירה חוט אחד. מאתחלים אותו ל<strong>מספר המשאבים שזמינים בהתחלה</strong>. בניגוד למשתנה תנאי יש לו זיכרון, ולכן הודעה לא הולכת לאיבוד.</p>
+
 
 <h2 id="sy-sem">איך סמפור עובד</h2>
-<div class="box formula"><div class="box-title">ההגדרה (מהמצגת)</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>ההגדרה</span></div><div class="kbox-b">
 <p>לכל סמפור יש <strong>ערך פנימי שלם</strong>, שנקבע באתחול ומשתנה רק בשתי הפעולות. כל פעולה קורית באופן אטומי:</p>
 <pre><code class="language-c">sem_wait(&amp;s):                 /* also called P, or down */
     while (value &lt;= 0)
@@ -438,16 +432,14 @@ sem_post(&amp;s):                 /* also called V, or up */
     signal_1_thread(&amp;s);       /* wake one waiting thread */</code></pre>
 <p><code>sem_wait</code> מקטינה את הערך ב-1, וחוסמת כל עוד אי אפשר להקטין. <code>sem_post</code> מגדילה ב-1 ומעירה חוט אחד שמחכה. הסמפור כבר כולל בתוכו את המונה, את ה-<code>while</code> ואת ההגנה עליהם.</p>
 </div></div>
-
 <div class="tbl"><table>
 <tr><th>שימוש</th><th class="num">אתחול</th><th>הקוד</th><th>למה הערך הזה</th></tr>
 <tr><td><strong>מנעול</strong> (סמפור בינארי)</td><td class="num mono">1</td><td><code>sem_wait(&amp;m);</code> קטע קריטי <code>sem_post(&amp;m);</code></td><td>אפשר לנעול מיד אחרי האתחול, ורק פעם אחת עד שמשחררים.</td></tr>
-<tr><td><strong>סדר</strong> (במקום משתנה תנאי)</td><td class="num mono">0</td><td>מי שמחכה: <code>sem_wait(&amp;s);</code><br>מי שמודיע: <code>sem_post(&amp;s);</code></td><td>בהתחלה אין מה לתת, ולכן מי שמחכה נחסם עד ה-<code>post</code>. גם <code>post</code> שקרה קודם לא הולך לאיבוד, כי הערך זוכר אותו. לא צריך מנעול, משתנה משותף או <code>while</code>.</td></tr>
+<tr><td><strong>סדר</strong> (במקום משתנה תנאי)</td><td class="num mono">0</td><td>מי שמחכה: <code>sem_wait(&amp;s);</code><br/>מי שמודיע: <code>sem_post(&amp;s);</code></td><td>בהתחלה אין מה לתת, ולכן מי שמחכה נחסם עד ה-<code>post</code>. גם <code>post</code> שקרה קודם לא הולך לאיבוד, כי הערך זוכר אותו. לא צריך מנעול, משתנה משותף או <code>while</code>.</td></tr>
 </table></div>
-<div class="box warn"><div class="box-title">הכלל לאתחול: מספר המשאבים</div><div class="box-body"><p>מאתחלים סמפור ל<strong>מספר המשאבים שזמינים בהתחלה</strong>. מנעול: משאב אחד, ולכן 1. סדר: עוד אין כלום, ולכן 0. מחסן בגודל <code>MAX</code>: יש <code>MAX</code> מקומות ריקים, ואף מוצר מוכן.</p></div></div>
-
+<div class="kbox warn"><div class="kbox-h"><span>הכלל לאתחול: מספר המשאבים</span></div><div class="kbox-b"><p>מאתחלים סמפור ל<strong>מספר המשאבים שזמינים בהתחלה</strong>. מנעול: משאב אחד, ולכן 1. סדר: עוד אין כלום, ולכן 0. מחסן בגודל <code>MAX</code>: יש <code>MAX</code> מקומות ריקים, ואף מוצר מוכן.</p></div></div>
 <h2 id="sy-sembb"><bdi dir="ltr">Bounded buffer</bdi> עם סמפורים</h2>
-<div class="box exercise"><div class="box-title">ניסיון 1 · <bdi dir="ltr">empty</bdi> ו-<bdi dir="ltr">full</bdi> בלבד</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 1 · <bdi dir="ltr">empty</bdi> ו-<bdi dir="ltr">full</bdi> בלבד</span></div><div class="kbox-b">
 <pre><code class="language-c">init(&amp;empty, MAX);   init(&amp;full, 0);
 int fill = 0, use = 0, buff[MAX];
 
@@ -458,7 +450,7 @@ fill = (fill + 1) % MAX;            use = (use + 1) % MAX;
 sem_post(&amp;full);                    sem_post(&amp;empty);</code></pre>
 <p>עם יצרן אחד וצרכן אחד זה עובד. <strong>עם שני יצרנים זה נשבר:</strong> שניהם עוברים את <code>sem_wait(&amp;empty)</code> (יש מקום לשניים), שניהם קוראים <code>fill = 0</code>, ושניהם כותבים ל-<code>buff[0]</code>. מוצר אחד נדרס, כי השורות <code>buff[fill] = val</code> ו-<code>fill = …</code> הן קטע קריטי בין היצרנים.</p>
 </div></div>
-<div class="box exercise"><div class="box-title">ניסיון 2 · מנעול סביב הכל</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 2 · מנעול סביב הכל</span></div><div class="kbox-b">
 <pre><code class="language-c">init(&amp;mutex, 1);
 
 /* producer */                      /* consumer */
@@ -469,7 +461,7 @@ sem_post(&amp;full);                    sem_post(&amp;empty);
 sem_post(&amp;mutex);                   sem_post(&amp;mutex);</code></pre>
 <p><strong>קיפאון:</strong> כשהמחסן מלא, יצרן תופס את <code>mutex</code> ונרדם על <code>empty</code> <strong>כשהוא מחזיק ב-<code>mutex</code></strong>. הצרכן לא יכול להיכנס כדי לפנות מקום, כי <code>mutex</code> תפוס. אותו דבר הפוך כשהמחסן ריק.</p>
 </div></div>
-<div class="box formula"><div class="box-title">הפתרון · המנעול רק סביב הקטע הקריטי</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>הפתרון · המנעול רק סביב הקטע הקריטי</span></div><div class="kbox-b">
 <pre><code class="language-c">/* producer */                      /* consumer */
 sem_wait(&amp;empty);                   sem_wait(&amp;full);
 sem_wait(&amp;mutex);                   sem_wait(&amp;mutex);
@@ -477,11 +469,10 @@ buff[fill] = val;                   int val = buff[use];
 fill = (fill + 1) % MAX;            use = (use + 1) % MAX;
 sem_post(&amp;mutex);                   sem_post(&amp;mutex);
 sem_post(&amp;full);                    sem_post(&amp;empty);</code></pre>
-<p>קודם מחכים למקום (או למוצר), ורק אז תופסים את המנעול. אף אחד לא נרדם כשהוא מחזיק במנעול. בדקתי את שלוש הגרסאות בסקריפט על כל השזירות: בניסיון 1 עם שני יצרנים יש דריסה, בניסיון 2 יש קיפאון, ובפתרון אין אף אחד מהם.</p>
+<p>קודם מחכים למקום או למוצר, ורק אז תופסים את המנעול. כך אף אחד לא נרדם כשהוא מחזיק במנעול.</p>
 </div></div>
-
 <h2 id="sy-posix">הגרסאות המובנות ב-<bdi dir="ltr">POSIX</bdi> (מעבדות 7–8)</h2>
-<p>כל האובייקטים מובנים בספריות, ולפי מצגת המעבדה מספקים את כל התכונות, כולל הוגנות. כמו כל קריאות <bdi dir="ltr">pthread</bdi>: „תמיד לבדוק ערכי החזר!”</p>
+<p>כל האובייקטים מובנים בספריות, ומקיימים את כל התכונות, כולל הוגנות. בכל הקריאות, חוץ מ-<code dir="ltr">destroy</code>, בודקים את ערך ההחזרה.</p>
 <div class="tbl"><table>
 <tr><th>אובייקט</th><th>טיפוס</th><th>הפעולות</th></tr>
 <tr><td>מנעול (מעבדה 7)</td><td><code>pthread_mutex_t</code></td><td><code>pthread_mutex_init(&amp;m, NULL)</code>, <code>_lock</code> (חוסם עד שהמנעול נתפס), <code>_unlock</code>, <code>_trylock</code> (ניסיון אחד, לא חוסם), <code>_timedlock(&amp;m, &amp;timeout)</code> (ניסיון מוגבל בזמן), <code>_destroy</code>. אפשר להגדיר מנעולים שונים לקטעי קוד שונים.</td></tr>
@@ -489,9 +480,8 @@ sem_post(&amp;full);                    sem_post(&amp;empty);</code></pre>
 <tr><td>משתנה תנאי</td><td><code>pthread_cond_t</code></td><td><code>pthread_cond_init(&amp;cv, NULL)</code>, <code>pthread_cond_wait(&amp;cv, &amp;mutex)</code>, <code>_signal</code>, <code>_broadcast</code>, <code>_destroy</code>. יש גם <code>timedwait</code>.</td></tr>
 <tr><td>סמפור</td><td><code>sem_t</code></td><td><code>sem_init(&amp;s, 0, value)</code>, <code>sem_wait</code>, <code>sem_post</code>, <code>sem_trywait</code>, <code>sem_timedwait</code>, <code>sem_destroy</code>. צריך <code>#include &lt;semaphore.h&gt;</code>.</td></tr>
 </table></div>
-<p class="muted-note">ב-<code>sem_init</code> הפרמטר השני (<code>pshared</code>) קובע אם הסמפור משותף בין תהליכים. אצלנו תמיד 0. ה-<bdi dir="ltr">signal</bdi> של משתנה תנאי הוא לא סיגנל של תהליך (כמו <code>SIGINT</code>): הוא מעיר חוט שמחכה בתור של ה-<bdi dir="ltr">CV</bdi>.</p>
-
-<div class="box example"><div class="box-title">מימוש סמפור עם מנעול ומשתנה תנאי (מעבדה 8)</div><div class="box-body">
+<p class="muted-note">ב-<code dir="ltr">sem_init</code> הפרמטר השני קובע אם הסמפור משותף בין תהליכים. בקורס הוא תמיד 0. ה-<code dir="ltr">signal</code> של משתנה תנאי הוא לא סיגנל של תהליך כמו <bdi dir="ltr">SIGINT</bdi>: הוא מעיר חוט שמחכה בתור.</p>
+<div class="kbox example"><div class="kbox-h"><span>מימוש סמפור עם מנעול ומשתנה תנאי (מעבדה 8)</span></div><div class="kbox-b">
 <pre><code class="language-c">typedef struct {
     int value;
     pthread_cond_t cond;
@@ -516,18 +506,16 @@ void zem_post(zem_t *s) {
     pthread_cond_signal(&amp;s-&gt;cond);
     pthread_mutex_unlock(&amp;s-&gt;lock);
 }</code></pre>
-<p>זה בדיוק מה שהסמפור חוסך: משתנה משותף (<code>value</code>), מנעול שמגן עליו, ו-<bdi dir="ltr">CV</bdi> עם <code>while</code>, לפי שני כללי האצבע של <a href="condvars.html">משתני תנאי</a>.</p>
+<p>זה בדיוק מה שהסמפור חוסך: משתנה משותף (<code>value</code>), מנעול שמגן עליו, ו-<bdi dir="ltr">CV</bdi> עם <code>while</code>, לפי שני כללי האצבע של <a href="condvars.html">משתני תנאי</a>.</p><p>הכיוון ההפוך לא עובד: אי אפשר לממש משתנה תנאי בעזרת סמפורים בלבד.</p>
 </div></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>סמפור = ערך שלם + <bdi dir="ltr">sem_wait</bdi> (מחכה לערך חיובי ומקטין) + <bdi dir="ltr">sem_post</bdi> (מגדיל ומעיר אחד), הכל אטומי.</li>
 <li>מאתחלים למספר המשאבים בהתחלה: 1 למנעול, 0 לסדר, <bdi dir="ltr">MAX</bdi> למקומות ריקים.</li>
 <li>סמפור זוכר <bdi dir="ltr">post</bdi> שקרה לפני ה-<bdi dir="ltr">wait</bdi>, ולכן אין <bdi dir="ltr">lost signal</bdi>.</li>
 <li>ב-<bdi dir="ltr">bounded buffer</bdi>: קודם <bdi dir="ltr">empty</bdi>/<bdi dir="ltr">full</bdi>, ורק אז <bdi dir="ltr">mutex</bdi>. מי שנרדם כשהוא מחזיק במנעול גורם לקיפאון.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="condvars.html"><span class="dir">הנושא הקודם</span><span class="nm">9.2 · משתני תנאי ויצרן-צרכן</span></a>
 <a class="next" href="deadlock.html"><span class="dir">הנושא הבא</span><span class="nm">10 · באגים וקיפאון</span></a>
 </nav>

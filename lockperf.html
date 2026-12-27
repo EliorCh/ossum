@@ -423,20 +423,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 8 · מקביליות · חלק 5 מתוך 5</div>
-  <h1>ביצועים: <bdi dir="ltr">cache</bdi>, <bdi dir="ltr">TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi></h1>
-  <p class="hook">מנעול יכול להיות נכון ובכל זאת איטי מאוד כשיש הרבה חוטים. בעמוד הזה: איך ה-<bdi dir="ltr">cache</bdi> של כל מעבד עובד, למה <bdi dir="ltr">TAS</bdi> מציף את ה-<bdi dir="ltr">bus</bdi>, ואיך <bdi dir="ltr">TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi> פותרים את זה.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Cache</bdi></dt><dd>זיכרון קטן ומהיר, פרטי לכל מעבד, שמחזיק עותקים של נתונים מה-<bdi dir="ltr">RAM</bdi>.</dd>
-<dt><bdi dir="ltr">Bus</bdi></dt><dd>הערוץ המשותף שמחבר את כל המעבדים לזיכרון. הוא מעביר הודעה אחת בכל רגע.</dd>
-<dt><bdi dir="ltr">Invalidate</bdi></dt><dd>הודעה ב-<bdi dir="ltr">bus</bdi> שמעבד שולח לפני כתיבה: „תזרקו את העותק שלכם”. בגללה כתיבה לזיכרון משותף יקרה, וקריאה זולה.</dd>
-<dt><bdi dir="ltr">TTAS</bdi></dt><dd>מנעול שמנסה <bdi dir="ltr">TAS</bdi>, ואם נכשל מסתחרר על קריאה מה-<bdi dir="ltr">cache</bdi> עד שהמנעול נראה פנוי.</dd>
-<dt><bdi dir="ltr">ALock</bdi></dt><dd>מנעול תור שבו כל חוט מחכה על תא משלו במערך, והמשחרר כותב רק לתא של החוט הבא.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאות <bdi dir="ltr">10–11</bdi> · מבחני עבר</summary><p>שאלות המבחן על <bdi dir="ltr">cache</bdi> הן ברמה של קריאה מול כתיבה ו-<bdi dir="ltr">invalidate</bdi> (22BB שאלה 2, 23AA שאלה 2, 24BB שאלה 5). „זה החלק שבו אנחנו לגמרי זזים הצידה”: הארכיטקטורה נלמדת רק כדי להסביר את גרף הביצועים.</p><p><bdi dir="ltr">ALock</bdi> עם מערך קטן ממספר החוטים הופיע ב-24SC שאלה 5 וב-25AB שאלה 5, והמרצה אמר שזה עשוי להופיע בבוחן.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 8 · מקביליות · חלק 5 מתוך 5</div><p class="src">הרצאות 10–11</p></div>
+<h1>ביצועים של מנעולים: <bdi dir="ltr">cache</bdi>, <bdi dir="ltr">TTAS</bdi> ו-<bdi dir="ltr">ALock</bdi></h1>
+<p class="hook">למה מנעול נכון יכול להיות איטי מאוד, ואיך מתקנים את זה.</p>
+</div><p class="klead">לכל מעבד יש <strong><bdi dir="ltr">cache</bdi></strong> פרטי, וכולם מחוברים לזיכרון בערוץ אחד, ה-<strong><bdi dir="ltr">bus</bdi></strong>. קריאה מה-<bdi dir="ltr">cache</bdi> זולה, אבל כתיבה למשתנה משותף שולחת לכולם הודעה למחוק את העותק שלהם. <bdi dir="ltr">TAS</bdi> כותב בכל ניסיון ולכן הוא איטי. <strong><bdi dir="ltr">TTAS</bdi></strong> ו-<strong><bdi dir="ltr">ALock</bdi></strong> מחכים בקריאה בלבד.</p>
+
+
 <h2 id="th-perf">ביצועים: למה <bdi dir="ltr">TAS</bdi> נהיה איטי עם הרבה חוטים</h2>
-<div class="box example"><div class="box-title">ניסוי: זמן ריצה מול מספר חוטים</div><div class="box-body">
+<div class="kbox example"><div class="kbox-h"><span>ניסוי: זמן ריצה מול מספר חוטים</span></div><div class="kbox-b">
 <p>מיליון פעמים <code>lock</code>, <code>counter++</code>, <code>unlock</code>, מחולקים בין החוטים (בסך הכל תמיד מיליון), על מחשב עם יותר ליבות מחוטים. המטרה של מקביליות היא <bdi dir="ltr">speedup</bdi>, אבל כל מנעול פוגע בה, כי רק חוט אחד בקטע הקריטי בכל רגע.</p>
 <ul>
 <li><strong>האידיאל:</strong> קו ישר. אם חוט אחד עושה מיליון פעמים בשנייה, גם 2 חוטים עם חצי מיליון כל אחד לוקחים שנייה, ולא חצי שנייה. המנעול מסדר את כל מיליון הקטעים הקריטיים אחד אחרי השני.</li>
@@ -448,60 +442,58 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">ideal time(2 threads × 500,000) = 1 s</span>
 <p>כדי להבין את הגרף צריך להבין איך הזיכרון בנוי.</p>
 </div></div>
-
-<div class="box example"><div class="box-title">כמה עולה הגנה על המונה: הקבצים ממעבדה 7</div><div class="box-body">
-<p>במודל יש שלושה קבצים של אותה תוכנית: שני חוטים, וכל אחד מגדיל מונה משותף 10,000,000 פעמים. ההבדל הוא רק איך מגדילים. הרצתי כל אחד שלוש פעמים, על מחשב עם 2 ליבות:</p>
+<div class="kbox example"><div class="kbox-h"><span>כמה עולה הגנה על המונה</span></div><div class="kbox-b">
+<p>שלוש גרסאות של אותה תוכנית: שני חוטים, וכל אחד מגדיל מונה משותף 10,000,000 פעמים. ההבדל הוא רק איך מגדילים. כך זה נראה על מחשב עם 2 ליבות:</p>
 <div class="tbl"><table>
 <tr><th>קובץ</th><th>איך מגדילים</th><th class="num">counter בסוף</th><th class="num">זמן</th></tr>
 <tr><td class="mono">pthread3.c</td><td><code>counter = counter + 1</code>, בלי הגנה</td><td class="num mono">15.9–17.6 מיליון</td><td class="num mono">0.06 s</td></tr>
 <tr><td class="mono">atomic.c</td><td><code>__atomic_fetch_add</code>, כלומר <bdi dir="ltr">F&amp;A</bdi></td><td class="num mono">20,000,000</td><td class="num mono">0.50–0.59 s</td></tr>
 <tr><td class="mono">mutex.c</td><td><code>pthread_mutex_lock</code> ו-<code>unlock</code> סביב כל קידום</td><td class="num mono">20,000,000</td><td class="num mono">1.57–1.62 s</td></tr>
 </table></div>
-<p>בלי הגנה התוכנית מהירה ושגויה. פקודה אטומית נותנת תוצאה נכונה, אבל איטית בערך פי 9. מנעול איטי עוד פי 3 בערך, כי כל קידום הוא קטע קריטי שלם. זה מה שהניסוי מההרצאה מודד, וזו הסיבה שהקומפיילר לא הופך כל <code>counter++</code> לפקודה אטומית.</p>
+<p>בלי הגנה התוכנית מהירה ושגויה. פקודה אטומית נותנת תוצאה נכונה, אבל איטית בערך פי 9. מנעול איטי עוד פי 3 בערך, כי כל קידום הוא קטע קריטי שלם. לכן הקומפיילר לא הופך כל <code dir="ltr">counter++</code> לפקודה אטומית.</p>
 </div></div>
 <h3 id="th-cache">איך נראה הזיכרון: <bdi dir="ltr">cache</bdi>, <bdi dir="ltr">bus</bdi> ו-<bdi dir="ltr">invalidate</bdi></h3>
 <figure>
-<svg viewBox="0 0 620 210" width="620" role="img" aria-label="שלושה מעבדים עם cache פרטי, bus משותף וזיכרון">
-  <g font-size="13" text-anchor="middle">
-    <g>
-      <rect x="40" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="110" y="32" class="mono">CPU 1</text>
-      <rect x="40" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="110" y="74" class="mono">cache 1</text>
-      <line x1="110" y1="86" x2="110" y2="130" stroke="var(--muted)" stroke-width="2"/>
-    </g>
-    <g>
-      <rect x="240" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="310" y="32" class="mono">CPU 2</text>
-      <rect x="240" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="310" y="74" class="mono">cache 2</text>
-      <line x1="310" y1="86" x2="310" y2="130" stroke="var(--muted)" stroke-width="2"/>
-    </g>
-    <g>
-      <rect x="440" y="10" width="140" height="34" rx="5" fill="var(--theory-bg)" stroke="var(--theory)"/><text x="510" y="32" class="mono">CPU 3</text>
-      <rect x="440" y="52" width="140" height="34" rx="5" fill="var(--exercise-bg)" stroke="var(--exercise)"/><text x="510" y="74" class="mono">cache 3</text>
-      <line x1="510" y1="86" x2="510" y2="130" stroke="var(--muted)" stroke-width="2"/>
-    </g>
-    <rect x="20" y="130" width="580" height="18" rx="4" fill="var(--warn-bg, var(--sunk))" stroke="var(--warn)"/><text x="310" y="144" font-size="12">bus</text>
-    <line x1="310" y1="148" x2="310" y2="168" stroke="var(--muted)" stroke-width="2"/>
-    <rect x="220" y="168" width="180" height="34" rx="5" fill="var(--surface)" stroke="var(--line)"/><text x="310" y="190" class="mono">RAM</text>
-  </g>
+<svg aria-label="שלושה מעבדים עם cache פרטי, bus משותף וזיכרון" role="img" viewbox="0 0 620 210" width="620">
+<g font-size="13" text-anchor="middle">
+<g>
+<rect fill="var(--theory-bg)" height="34" rx="5" stroke="var(--theory)" width="140" x="40" y="10"></rect><text class="mono" x="110" y="32">CPU 1</text>
+<rect fill="var(--exercise-bg)" height="34" rx="5" stroke="var(--exercise)" width="140" x="40" y="52"></rect><text class="mono" x="110" y="74">cache 1</text>
+<line stroke="var(--muted)" stroke-width="2" x1="110" x2="110" y1="86" y2="130"></line>
+</g>
+<g>
+<rect fill="var(--theory-bg)" height="34" rx="5" stroke="var(--theory)" width="140" x="240" y="10"></rect><text class="mono" x="310" y="32">CPU 2</text>
+<rect fill="var(--exercise-bg)" height="34" rx="5" stroke="var(--exercise)" width="140" x="240" y="52"></rect><text class="mono" x="310" y="74">cache 2</text>
+<line stroke="var(--muted)" stroke-width="2" x1="310" x2="310" y1="86" y2="130"></line>
+</g>
+<g>
+<rect fill="var(--theory-bg)" height="34" rx="5" stroke="var(--theory)" width="140" x="440" y="10"></rect><text class="mono" x="510" y="32">CPU 3</text>
+<rect fill="var(--exercise-bg)" height="34" rx="5" stroke="var(--exercise)" width="140" x="440" y="52"></rect><text class="mono" x="510" y="74">cache 3</text>
+<line stroke="var(--muted)" stroke-width="2" x1="510" x2="510" y1="86" y2="130"></line>
+</g>
+<rect fill="var(--warn-bg, var(--sunk))" height="18" rx="4" stroke="var(--warn)" width="580" x="20" y="130"></rect><text font-size="12" x="310" y="144">bus</text>
+<line stroke="var(--muted)" stroke-width="2" x1="310" x2="310" y1="148" y2="168"></line>
+<rect fill="var(--surface)" height="34" rx="5" stroke="var(--line)" width="180" x="220" y="168"></rect><text class="mono" x="310" y="190">RAM</text>
+</g>
 </svg>
 <figcaption>לכל מעבד <bdi dir="ltr">cache</bdi> פרטי (מחזור שעון או שניים). ה-<bdi dir="ltr">RAM</bdi> איטי (עשרות מחזורים). כולם מחוברים ל-<bdi dir="ltr">bus</bdi> אחד.</figcaption>
 </figure>
-<div class="box theory"><div class="box-title">החוקים של הציור</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>החוקים של הציור</span></div><div class="kbox-b"><ul>
 <li><strong>ה-<bdi dir="ltr">bus</bdi> מעביר הודעה אחת בכל רגע.</strong> מי שרוצה לשלוח הודעה עומד בתור.</li>
 <li><strong><bdi dir="ltr">Snooping</bdi>:</strong> כל המעבדים מאזינים ל-<bdi dir="ltr">bus</bdi> כל הזמן, בלי לעצור את הריצה שלהם.</li>
 <li><strong><bdi dir="ltr">Cache hit</bdi> ו-<bdi dir="ltr">miss</bdi>:</strong> אם הנתון ב-<bdi dir="ltr">cache</bdi>, הקריאה מהירה. אם לא, מבקשים אותו ב-<bdi dir="ltr">bus</bdi>. אם יש אותו למעבד אחר, הוא עונה במקום הזיכרון, וזה מהיר יותר.</li>
-<li><strong><bdi dir="ltr">Write-through</bdi> לא עובד:</strong> אם כל כתיבה נשלחת לכולם, ה-<bdi dir="ltr">bus</bdi> מוצף. „המחשבים לא היו עובדים.”</li>
-<li><strong><bdi dir="ltr">Write-back</bdi> עם <bdi dir="ltr">invalidate</bdi>:</strong> לפני כתיבה, המעבד שולח הודעה אחת: „תזרקו את העותק שלכם”. מעכשיו יש לו הרשאת כתיבה, והוא יכול לכתוב מיליון פעמים בלי עוד הודעות. „שלחנו הודעה אחת במקום מיליון.” הזיכרון מתעדכן רק כשהשורה מפונה מה-<bdi dir="ltr">cache</bdi>.</li>
+<li><strong><bdi dir="ltr">Write-through</bdi> לא מתאים:</strong> אם כל כתיבה נשלחת לכולם, ה-<bdi dir="ltr">bus</bdi> מוצף.</li>
+<li><strong><bdi dir="ltr">Write-back</bdi> עם <bdi dir="ltr">invalidate</bdi>:</strong> לפני כתיבה המעבד שולח הודעה אחת, "תמחקו את העותק שלכם". מעכשיו יש לו הרשאת כתיבה, והוא יכול לכתוב מיליון פעמים בלי עוד הודעות. הזיכרון מתעדכן רק כשהשורה מפונה מה-<bdi dir="ltr">cache</bdi>.</li>
 <li><strong>כשמעבד אחר מבקש את הנתון,</strong> הבעלים שולח לו אותו ומאבד את הרשאת הכתיבה.</li>
 </ul>
 <p><strong>המסקנה:</strong> קריאה מזיכרון משותף זולה (מה-<bdi dir="ltr">cache</bdi>, בלי הודעות). <strong>כתיבה</strong> לזיכרון משותף יקרה: היא שולחת <bdi dir="ltr">invalidate</bdi>, ומי שקרא את הנתון יצטרך לבקש אותו מחדש. זו גם הסיבה שמנעול עם „תא זיכרון לכל חוט”, כמו פטרסון, יקר.</p></div></div>
-
 <h3>למה <bdi dir="ltr">TAS</bdi> גרוע, ומה <bdi dir="ltr">TTAS</bdi> משפר</h3>
-<p><strong>כל <bdi dir="ltr">TAS</bdi> הוא כתיבה</strong>, גם כשהמנעול תפוס והכתיבה לא משנה כלום. לכן כל ניסיון שולח <bdi dir="ltr">invalidate</bdi> ב-<bdi dir="ltr">bus</bdi>. החוט שמחזיק במנעול צריך גם הוא את ה-<bdi dir="ltr">bus</bdi> כדי לשחרר, והוא עומד בתור <strong>אחרי</strong> כל המנסים. „הוא צריך שהם ייכשלו בתפיסת המנעול בשביל שהוא יצליח לשחרר.” ככל שיש יותר חוטים ממתינים, השחרור מתעכב יותר.</p>
+<p><strong>כל <bdi dir="ltr">TAS</bdi> הוא כתיבה</strong>, גם כשהמנעול תפוס והכתיבה לא משנה כלום. לכן כל ניסיון שולח <bdi dir="ltr">invalidate</bdi> ב-<bdi dir="ltr">bus</bdi>. גם החוט שמחזיק במנעול צריך את ה-<bdi dir="ltr">bus</bdi> כדי לשחרר, והוא עומד בתור <strong>אחרי</strong> כל המנסים. ככל שיש יותר ממתינים, השחרור מתעכב יותר.</p>
 <pre><code class="language-c">void lock_ttas() {
     while (TAS(&amp;flag, 1) == 1)       /* failed to take it: */
         while (flag == 1) ;          /* spin on a read from my own cache */
 }</code></pre>
-<p><strong><bdi dir="ltr">Test-and-test-and-set</bdi>:</strong> מנסים <bdi dir="ltr">TAS</bdi>. אם נכשלו, מסתחררים על <strong>קריאה</strong> של <code>flag</code> מה-<bdi dir="ltr">cache</bdi> הפרטי (<bdi dir="ltr">local spinning</bdi>). „קריאה לא מפריעה לאף אחד.” שלושה חוטים ממתינים, ו-G מחזיק במנעול:</p>
+<p><strong><bdi dir="ltr">Test-and-test-and-set</bdi>:</strong> מנסים <bdi dir="ltr">TAS</bdi>. אם נכשלו, מסתחררים על <strong>קריאה</strong> של <code dir="ltr">flag</code> מה-<bdi dir="ltr">cache</bdi> הפרטי. קריאה כזו לא מפריעה לאף אחד. בדוגמה שלושה חוטים מחכים, ו-<bdi dir="ltr">G</bdi> מחזיק במנעול:</p>
 <div class="tbl"><table>
 <tr><th>שלב</th><th><bdi dir="ltr">TAS</bdi></th><th><bdi dir="ltr">TTAS</bdi></th></tr>
 <tr><td>G בקטע הקריטי</td><td>כל ממתין שולח <bdi dir="ltr">invalidate</bdi> בכל סיבוב.</td><td>כל ממתין קרא את <code>flag</code> פעם אחת ומסתחרר על העותק שלו. ה-<bdi dir="ltr">bus</bdi> שקט.</td></tr>
@@ -509,9 +501,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>אחרי השחרור</td><td>שוב סערה.</td><td>כולם מנסים <bdi dir="ltr">TAS</bdi> כמעט יחד (סערה קצרה), ואז חוזרים לקרוא בשקט.</td></tr>
 </table></div>
 <p>לכן הגרף של <bdi dir="ltr">TTAS</bdi> עולה פחות: השחרור הבא מחכה רק לחלק מהחוטים. הוא עדיין עולה, בגלל הסערה הקצרה אחרי כל שחרור.</p>
-
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Exponential backoff</bdi></div><div class="box-body"><p>אחרי ניסיון שנכשל, מחכים זמן <strong>אקראי</strong>, ובכל כישלון נוסף מגדילים את טווח ההמתנה (למשל פי 2). כך החוטים מתפזרים בזמן ולא מסתערים על ה-<bdi dir="ltr">bus</bdi> יחד. מתאים לכל מנעול, אבל „מטפל בתסמינים”: הבעיה עצמה, שכולם מסתחררים על אותו תא, נשארת.</p></div></div>
-
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">Exponential backoff</bdi></span></div><div class="kbox-b"><p>אחרי ניסיון שנכשל מחכים זמן <strong>אקראי</strong>, ובכל כישלון נוסף מגדילים את הטווח, למשל פי 2. כך החוטים לא מסתערים על ה-<bdi dir="ltr">bus</bdi> יחד. זה מתאים לכל מנעול, אבל לא פותר את הבעיה עצמה: כולם עדיין מסתחררים על אותו תא.</p></div></div>
 <h3><bdi dir="ltr">ALock</bdi> (<bdi dir="ltr">Anderson</bdi>): מנעול תור שבו כל חוט מחכה על תא משלו</h3>
 <pre><code class="language-c">int slots[N] = {1, 0, 0, ...};     /* 1 = free, 0 = taken: the opposite of the earlier locks */
 int next = 0;
@@ -521,15 +511,15 @@ void unlock(int idx) { slots[idx] = 0;  slots[(idx + 1) % N] = 1; }</code></pre>
 <li><strong>למה הוא מהיר:</strong> כל חוט מסתחרר רק על התא שלו, מה-<bdi dir="ltr">cache</bdi> הפרטי. המשחרר כותב רק לתא של החוט הבא, ולכן רק הוא מקבל <bdi dir="ltr">invalidate</bdi>. אין סערות, והביצועים כמעט אידיאליים. הוא גם הוגן, כמו <bdi dir="ltr">ticket lock</bdi>.</li>
 <li><strong>החסרונות:</strong> הרבה זיכרון. עם 100 חוטים ו-100 מנעולים צריך 100 × 100 = 10,000 תאים. וצריך לדעת מראש את המספר המקסימלי של חוטים.</li>
 </ul>
-<div class="box warn"><div class="box-title">🎯 למבחן: מערך קטן ממספר החוטים שובר את המנעול</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>למבחן: מערך קטן ממספר החוטים שובר את המנעול</span></div><div class="kbox-b">
 <p>מערך של 2 תאים ו-3 חוטים:</p>
 <span class="fline">slots = [1, 0], next = 0</span>
 <span class="fline">A: idx = 0 % 2 = 0 → slots[0] = 1 → enters</span>
 <span class="fline">B: idx = 1 % 2 = 1 → slots[1] = 0 → waits</span>
 <span class="fline">C: idx = 2 % 2 = 0 → slots[0] = 1 → enters</span>
-<p>A ו-C קיבלו את אותו תא, ושניהם בקטע הקריטי: אין מניעה הדדית. בדקתי בסקריפט על כל השזירות: עם 2 תאים ו-3 חוטים יש ריצה שבה שני חוטים בקטע הקריטי, ועם 3 תאים אין.</p>
+<p><bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">C</bdi> קיבלו את אותו תא, ושניהם בקטע הקריטי: אין מניעה הדדית. עם 3 תאים זה לא יכול לקרות.</p>
 </div></div>
-<div class="box theory"><div class="box-title">אין מנעול שהכי טוב בהכל</div><div class="box-body"><p>„לא המציאו עדיין מנעול שהכי טוב בהכל.” כל מנעול טוב במצב אחר (מעט או הרבה חוטים, המתנה קצרה או ארוכה, זיכרון). ספריות (<bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">C</bdi>, <bdi dir="ltr">Python</bdi>) נותנות מנעול שטוב בממוצע, בדרך כלל היברידי.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>אין מנעול שהכי טוב בהכל</span></div><div class="kbox-b"><p>כל מנעול טוב במצב אחר: מעט או הרבה חוטים, המתנה קצרה או ארוכה. ספריות נותנות מנעול שטוב בממוצע, בדרך כלל היברידי.</p></div></div>
 <div class="tbl"><table class="locks">
 <tr><th>מנעול</th><th><bdi dir="ltr">Mutual exclusion</bdi></th><th><bdi dir="ltr">Deadlock freedom</bdi></th><th><bdi dir="ltr">Fairness</bdi></th><th>ביצועים עם הרבה חוטים</th></tr>
 <tr><td><bdi dir="ltr">TAS</bdi> / <bdi dir="ltr">CAS</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="no">✗</td><td>גרועים: כל ניסיון הוא כתיבה.</td></tr>
@@ -537,19 +527,16 @@ void unlock(int idx) { slots[idx] = 0;  slots[(idx + 1) % N] = 1; }</code></pre>
 <tr><td><bdi dir="ltr">Ticket</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>כולם מסתחררים על <code>turn</code>, וכל שחרור מעדכן את כולם.</td></tr>
 <tr><td><bdi dir="ltr">ALock</bdi></td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td>כמעט אידיאליים. רק כשיש תא לכל חוט.</td></tr>
 </table></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>מנעול תמיד מסדר את הקטעים הקריטיים אחד אחרי השני, ולכן במקרה הטוב הזמן לא יורד כשמוסיפים חוטים. השאלה היא כמה הוא עולה.</li>
 <li>קריאה מה-<bdi dir="ltr">cache</bdi> זולה, וכתיבה שולחת <bdi dir="ltr">invalidate</bdi>. לכן <bdi dir="ltr">TAS</bdi> איטי: כל ניסיון הוא כתיבה, והמשחרר עומד בתור ב-<bdi dir="ltr">bus</bdi> אחרי כולם.</li>
 <li><bdi dir="ltr">TTAS</bdi> מסתחרר על קריאה, ולכן ה-<bdi dir="ltr">bus</bdi> שקט עד השחרור. נשארת סערה קצרה אחרי כל שחרור.</li>
 <li><bdi dir="ltr">Exponential backoff</bdi> מפזר את הניסיונות בזמן, אבל מטפל רק בתסמינים.</li>
 <li><bdi dir="ltr">ALock</bdi>: כל חוט מסתחרר על תא משלו. כמעט אידיאלי והוגן, אבל צריך תא לכל חוט. מערך קטן ממספר החוטים שובר את המניעה ההדדית.</li>
 </ul></div></div>
-<div class="box theory"><div class="box-title">מה הלאה</div><div class="box-body"><p>הפרק הבא, <a href="sync.html">סנכרון</a>, ממשיך עם מנעול קוראים-כותבים, משתני תנאי ובעיית יצרן-צרכן (הרצאה 11). בהמשך יש עוד סמפורים, ושיעור שלם על קיפאון (<bdi dir="ltr">deadlock</bdi>). שאלות ממבחנים על חוטים ומנעולים יש ב<a href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">אתר התרגול ↗</a>, כולל סימולציה של בוחן 2.</p></div></div>
+<div class="kbox theory"><div class="kbox-h"><span>מה הלאה</span></div><div class="kbox-b"><p>הפרק הבא, <a href="sync.html">סנכרון</a>, ממשיך עם מנעול קוראים-כותבים, משתני תנאי וסמפורים.</p></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="atomic.html"><span class="dir">הנושא הקודם</span><span class="nm">8.4 · פקודות אטומיות ו-ticket lock</span></a>
 <a class="next" href="sync.html"><span class="dir">הנושא הבא</span><span class="nm">9.1 · מנעול קוראים-כותבים</span></a>
 </nav>

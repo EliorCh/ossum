@@ -423,34 +423,27 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 8 · מקביליות · חלק 2 מתוך 5</div>
-  <h1>יצירת חוט, <bdi dir="ltr">join</bdi> וסיום</h1>
-  <p class="hook">איך עובדים עם חוטים בפועל, בספריית <bdi dir="ltr">pthreads</bdi>: יוצרים חוט, מחכים לו ומקבלים את ערך ההחזרה שלו, ומה מסיים חוט אחד לעומת מה שמסיים את כל התהליך.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">pthread_create</bdi></dt><dd>יוצרת חוט חדש שמריץ פונקציה נתונה עם ארגומנט אחד, וכותבת את המזהה שלו לפרמטר הראשון.</dd>
-<dt><bdi dir="ltr">join</bdi></dt><dd>המתנה לסיום של חוט מסוים, וקבלת ערך ההחזרה שלו.</dd>
-<dt>חוט זומבי</dt><dd>חוט שסיים ושעדיין לא עשו לו <bdi dir="ltr">join</bdi>. הוא נשמר כדי שאפשר יהיה לקבל את ערך ההחזרה שלו.</dd>
-<dt><bdi dir="ltr">detached</bdi></dt><dd>חוט שאי אפשר לעשות לו <bdi dir="ltr">join</bdi>. כשהוא מסתיים, המשאבים שלו משתחררים מיד, והוא אף פעם לא זומבי.</dd>
-<dt><bdi dir="ltr">pthread_exit</bdi></dt><dd>מסיימת את החוט הנוכחי בלבד, מכל מקום בקוד שלו.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 8 ומעבדה 6</summary><p>הדוגמה של שני חוטים שמדפיסים A ו-B היא הדוגמה המרכזית של הרצאה 8. החלק על ערכי החזרה, שגיאות ו-<bdi dir="ltr">detach</bdi> מבוסס על מעבדה 6. בתרגיל הבית השלישי המתרגל ביקש לבדוק כל ערך החזרה, להדפיס שגיאה ולצאת, ולסיים את <code>main</code> ב-<code>pthread_exit</code>. השאלה „מה מסיים את התהליך” הופיעה ב-24SC שאלה 2.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 8 · מקביליות · חלק 2 מתוך 5</div><p class="src">הרצאה 8 ומעבדה 6</p></div>
+<h1>יצירת חוט, המתנה לסיום וערך החזרה</h1>
+<p class="hook">איך יוצרים חוט, מחכים לו ומקבלים ממנו תוצאה, ומה מסיים את כל התהליך.</p>
+</div><p class="klead">עובדים עם חוטים דרך ספריית <strong><bdi dir="ltr">pthreads</bdi></strong>. <code dir="ltr">pthread_create</code> יוצרת חוט שמריץ פונקציה, ו-<code dir="ltr">pthread_join</code> מחכה שהוא יסיים ומקבלת את הערך שהחזיר. סדר הריצה של החוטים לא מוגדר, ולכן אי אפשר להניח מי ירוץ קודם.</p>
+
+
 <h2 id="th-api"><bdi dir="ltr">pthread_create</bdi> ו-<bdi dir="ltr">pthread_join</bdi></h2>
-<div class="box formula"><div class="box-title">ארבעת הפרמטרים של <bdi dir="ltr">pthread_create</bdi></div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>ארבעת הפרמטרים של <bdi dir="ltr">pthread_create</bdi></span></div><div class="kbox-b">
 <pre><code class="language-c">int pthread_create(pthread_t* thread,             /* out: the new thread's ID */
                    const pthread_attr_t* attr,    /* always NULL in the course */
                    void* (*start)(void*),         /* the function the thread runs */
                    void* arg);                    /* its single argument */</code></pre>
 <ul>
-<li><strong>הפרמטר הראשון הוא פרמטר פלט:</strong> לתוכו נכתב <strong>המזהה</strong> של החוט החדש. „זה לא חוט, זה מזהה חוט.”</li>
+<li><strong>הפרמטר הראשון הוא פרמטר פלט:</strong> לתוכו נכתב <strong>המזהה</strong> של החוט החדש.</li>
 <li><strong>הפונקציה:</strong> תמיד מהצורה <code>void* f(void* arg)</code>. כדי להעביר כמה ערכים, מעבירים מצביע ל-<code>struct</code>.</li>
 <li><strong>החוט מסתיים כשהפונקציה חוזרת</strong> (או ב-<code>pthread_exit</code>).</li>
 <li><strong>אין היררכיה בין חוטים:</strong> אין „אב” ו„בן” כמו בתהליכים. כל החוטים של התהליך שווים.</li>
 </ul>
 <p>מקמפלים עם <code>gcc -pthread</code>.</p>
 </div></div>
-
-<div class="box theory"><div class="box-title">הכללים של <bdi dir="ltr">pthread_join</bdi></div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span>הכללים של <bdi dir="ltr">pthread_join</bdi></span></div><div class="kbox-b"><ul>
 <li><strong>תמיד לחוט מסוים.</strong> אין מקבילה ל-<code>wait()</code> שמחכה לכל אחד.</li>
 <li><strong>כל חוט יכול לחכות לכל חוט</strong> באותו תהליך, גם לחוט הראשי. לא רק מי שיצר אותו.</li>
 <li><strong>רק פעם אחת לכל חוט,</strong> ורק חוט אחד יכול לעשות לו <code>join</code>. <code>join</code> לעצמך תוקע את החוט.</li>
@@ -461,9 +454,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><th>דרך לסיים חוט</th><th>מה קורה</th></tr>
 <tr><td><code>return p;</code> מהפונקציה של החוט</td><td>החוט מסתיים, ו-<code>p</code> הוא ערך ההחזרה שלו.</td></tr>
 <tr><td><code>pthread_exit(p);</code> מכל מקום בחוט</td><td>אותו דבר, גם מתוך פונקציה פנימית.</td></tr>
-<tr><td><code>pthread_cancel(tid);</code> מחוט אחר</td><td>„המקבילה של <code>kill</code>” לחוט באותו תהליך. ערך ההחזרה של חוט שבוטל הוא <code>PTHREAD_CANCELED</code>.</td></tr>
+<tr><td><code>pthread_cancel(tid);</code> מחוט אחר</td><td>החוט מתבטל, בדומה ל-<code dir="ltr">kill</code> בתהליכים. ערך ההחזרה שלו הוא <code dir="ltr">PTHREAD_CANCELED</code>.</td></tr>
 </table></div>
-<div class="box formula"><div class="box-title">ערך ההחזרה מגיע בפרמטר השני של <bdi dir="ltr">pthread_join</bdi></div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>ערך ההחזרה מגיע בפרמטר השני של <bdi dir="ltr">pthread_join</bdi></span></div><div class="kbox-b">
 <pre><code class="language-c">void* worker(void* arg) { return arg; }      /* each thread returns the string it got */
 
 void* ret;
@@ -472,19 +465,19 @@ pthread_cancel(t1);                          /* may or may not stop it in time *
 pthread_join(t1, &amp;ret);                      /* the second parameter is a void** */
 if (ret == PTHREAD_CANCELED) printf("A was cancelled\n");
 else                         printf("A returned %s\n", (char*)ret);</code></pre>
-<p>בדקתי בהרצה: חוט שבוטל באמצע מחזיר <code>PTHREAD_CANCELED</code> (ב-<bdi dir="ltr">glibc</bdi> ערכו 1−), וחוט שכבר סיים מחזיר את מה שהוא החזיר.</p>
+<p>בהרצה: חוט שבוטל באמצע מחזיר <code>PTHREAD_CANCELED</code> (ב-<bdi dir="ltr">glibc</bdi> ערכו 1−), וחוט שכבר סיים מחזיר את מה שהוא החזיר.</p>
 <p><code>pthread_self()</code> מחזירה את המזהה של החוט הנוכחי, כמו <code>getpid()</code> לתהליך.</p>
 </div></div>
-<div class="box warn"><div class="box-title">שגיאות: <bdi dir="ltr">strerror</bdi>, לא <bdi dir="ltr">perror</bdi></div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>שגיאות: <bdi dir="ltr">strerror</bdi>, לא <bdi dir="ltr">perror</bdi></span></div><div class="kbox-b">
 <p>כל פונקציות <code>pthread_*</code> מחזירות 0 בהצלחה, ובכישלון את <strong>קוד השגיאה עצמו</strong>. הן לא מחזירות 1− ולא מעדכנות את <code>errno</code>, ולכן <code>perror</code> ידפיס הודעה לא נכונה:</p>
 <pre><code class="language-c">int ret = pthread_create(&amp;t, NULL, worker, NULL);
 if (ret != 0) {
     fprintf(stderr, "pthread_create: %s\n", strerror(ret));   /* not perror */
     exit(1);
 }</code></pre>
-<p>בלי הדגל <code>-pthread</code> בקומפילציה מקבלים שגיאות <bdi dir="ltr">link</bdi> מוזרות. בתרגיל הבית השלישי (על חוטים) המתרגל ביקש לבדוק כל ערך החזרה, להדפיס שגיאה ולצאת, ולסיים את <code>main</code> ב-<code>pthread_exit</code>.</p>
+<p>בלי הדגל <code dir="ltr">-pthread</code> בקומפילציה מקבלים שגיאות קישור. בתרגיל הבית השלישי צריך לבדוק כל ערך החזרה, להדפיס שגיאה ולצאת, ולסיים את <code dir="ltr">main</code> ב-<code dir="ltr">pthread_exit</code>.</p>
 </div></div>
-<div class="box theory"><div class="box-title">חוטים זומבים ו-<bdi dir="ltr">detach</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>חוטים זומבים ו-<bdi dir="ltr">detach</bdi></span></div><div class="kbox-b">
 <p>חוט שסיים ושלא עשו לו <code>join</code> נשמר עם ערך ההחזרה שלו, כמו זומבי. יש שתי דרכים לא להשאיר זומבים:</p>
 <ul>
 <li><strong><code>join</code></strong> לכל חוט.</li>
@@ -494,19 +487,17 @@ if (ret != 0) {
 pthread_attr_init(&amp;attr);
 pthread_attr_setdetachstate(&amp;attr, PTHREAD_CREATE_DETACHED);
 pthread_create(&amp;t, &amp;attr, worker, NULL);     /* pthread_join(t, ...) now fails with EINVAL */</code></pre>
-<p>בדקתי בהרצה: <code>join</code> לחוט <bdi dir="ltr">detached</bdi> מחזיר <code>EINVAL</code>.</p>
+<p>בהרצה: <code>join</code> לחוט <bdi dir="ltr">detached</bdi> מחזיר <code>EINVAL</code>.</p>
 </div></div>
-<div class="box warn"><div class="box-title">כתובת של משתנה מקומי</div><div class="box-body"><ul>
+<div class="kbox warn"><div class="kbox-h"><span>כתובת של משתנה מקומי</span></div><div class="kbox-b"><ul>
 <li><strong>אסור להחזיר מפונקציית חוט כתובת של משתנה מקומי</strong>, בדיוק כמו בפונקציה רגילה: המחסנית של החוט נעלמת כשהוא מסתיים.</li>
 <li><strong>אסור להעביר לחוט כתובת של משתנה מקומי,</strong> אלא אם בטוח שהמשתנה חי כל זמן שהחוט משתמש בו. בתרגיל שלמעלה (<code>&amp;x</code>) זה תקין רק בגלל ה-<code>join</code>: <code>main</code> לא חוזר לפני שהחוט סיים. אם פונקציה יוצרת חוט, מעבירה לו <code>&amp;a</code> וחוזרת בלי <code>join</code>, החוט יכול לקרוא כל ערך, ואפילו לגרום לקריסה.</li>
 </ul></div></div>
-
-
-<div class="box warn"><div class="box-title">מה מסיים את כל התהליך</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>מה מסיים את כל התהליך</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>מה קורה</th><th>התוצאה</th></tr>
 <tr><td>החוט הראשי חוזר מ-<code>main</code></td><td><strong>כל התהליך מסתיים</strong>, גם אם חוטים אחרים באמצע העבודה.</td></tr>
-<tr><td>חוט כלשהו קורא ל-<code>exit()</code></td><td><strong>כל התהליך מסתיים.</strong> „לא משנה מי קרא לאקזיט.”</td></tr>
+<tr><td>חוט כלשהו קורא ל-<code>exit()</code></td><td>כל התהליך מסתיים, ולא משנה איזה חוט קרא לה.</td></tr>
 <tr><td>חוט רגיל חוזר מהפונקציה שלו</td><td>רק החוט הזה מסתיים.</td></tr>
 <tr class="hl"><td>החוט הראשי קורא ל-<code>pthread_exit</code></td><td><strong>רק החוט הראשי מסתיים.</strong> התהליך ממשיך עד שכל החוטים מסיימים (מעבדה 6, 24SC שאלה 2).</td></tr>
 </table></div>
@@ -518,21 +509,19 @@ int main() {
     pthread_create(&amp;t2, NULL, worker, "B");
     pthread_exit(NULL);      /* with "return 0;" here, nothing is printed */
 }</code></pre>
-<p>בדקתי בהרצה: עם <code>pthread_exit</code> מודפסים <code>A done</code> ו-<code>B done</code>, והתהליך מסתיים אחרי שניהם. עם <code>return 0</code> לא מודפס כלום.</p>
+<p>בהרצה: עם <code>pthread_exit</code> מודפסים <code>A done</code> ו-<code>B done</code>, והתהליך מסתיים אחרי שניהם. עם <code>return 0</code> לא מודפס כלום.</p>
 </div></div>
-
-<div class="box theory"><div class="box-title"><bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> בתוכנית עם כמה חוטים</div><div class="box-body"><ul>
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">fork</bdi> ו-<bdi dir="ltr">exec</bdi> בתוכנית עם כמה חוטים</span></div><div class="kbox-b"><ul>
 <li><strong><code>fork()</code>:</strong> משוכפל <strong>רק החוט שקרא ל-<code>fork</code></strong>. בתהליך החדש יש חוט אחד, והוא החוט הראשי שלו, גם אם הוא לא מריץ את <code>main</code>.</li>
-<li><strong><code>exec()</code>:</strong> לפי המרצה, אסור לקרוא לו כשיש יותר מחוט אחד: חוטים אחרים יכולים לגשת לזיכרון שנדרס, והתהליך עלול לקרוס. לכן <code>fork</code> משכפל רק חוט אחד, כדי שאפשר יהיה לעשות <code>exec</code> מיד אחריו.</li>
+<li><strong><code dir="ltr">exec()</code>:</strong> בקורס מניחים שאסור לקרוא לה כשיש יותר מחוט אחד, כי היא דורסת זיכרון שחוטים אחרים משתמשים בו. לכן <code dir="ltr">fork</code> משכפלת רק חוט אחד, ואפשר לקרוא ל-<code dir="ltr">exec</code> מיד אחריה.</li>
 </ul>
-<p class="muted-note">הערה: בפועל, ב-<bdi dir="ltr">Linux</bdi> ובתקן <bdi dir="ltr">POSIX</bdi>, <code>exec</code> כן מוגדר גם כשיש כמה חוטים: הקרנל מסיים את כל שאר החוטים לפני שהוא טוען את התוכנית החדשה. במבחן כתבו את הגרסה של המרצה.</p>
+<p class="muted-note">בפועל, ב-<bdi dir="ltr">Linux</bdi> הקרנל מסיים את כל שאר החוטים לפני שהוא טוען את התוכנית החדשה. במבחן עונים לפי ההנחה של הקורס.</p>
 </div></div>
-
 <h3 id="th-dry">הרצה יבשה: שני חוטים מדפיסים <bdi dir="ltr">A</bdi> ו-<bdi dir="ltr">B</bdi></h3>
 <p>בלי <code>join</code> יש 5 פלטים אפשריים, ועם <code>join</code> נשארים 2. בחרו פלט ולחצו „הבא” כדי לראות ריצה שמביאה אליו.</p>
 <div class="trace thr" id="abtrace" tabindex="0"></div>
-<div class="box example"><div class="box-title">ומה קורה באמת?</div><div class="box-body">
-<p>הרצתי את שתי הגרסאות 2000 פעמים כל אחת, על מחשב עם 2 ליבות:</p>
+<div class="kbox example"><div class="kbox-h"><span>ומה קורה באמת?</span></div><div class="kbox-b">
+<p>זו התפלגות הפלטים ב-2000 הרצות של כל גרסה, על מחשב עם 2 ליבות:</p>
 <div class="tbl"><table>
 <tr><th>פלט</th><th class="num">בלי <code>join</code></th><th class="num">עם <code>join</code></th></tr>
 <tr><td>ריק</td><td class="num mono">1696</td><td class="num mono">0</td></tr>
@@ -541,11 +530,9 @@ int main() {
 <tr><td class="mono">BA</td><td class="num mono">5</td><td class="num mono">1332</td></tr>
 <tr><td class="mono">B</td><td class="num mono">1</td><td class="num mono">0</td></tr>
 </table></div>
-<p>כמו שהמרצה אמר: בלי <code>join</code> הפלט הכי נפוץ הוא ריק, כי יצירת חוט לוקחת זמן, ו-<code>main</code> מספיק לחזור לפני שהחוטים מדפיסים. גם הפלטים הנדירים קורים. בתוכנית מקבילית הסדר לא מוגדר, וזה בסדר. לא מנסים להבטיח סדר הדפסות.</p>
+<p>בלי <code dir="ltr">join</code> הפלט הנפוץ ביותר הוא ריק: יצירת חוט לוקחת זמן, ו-<code dir="ltr">main</code> מספיק לחזור לפני שהחוטים מדפיסים. גם הפלטים הנדירים קורים, ולכן אף פעם לא מניחים סדר הדפסות.</p>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><code>pthread_create(&amp;t, NULL, f, arg)</code>: הפרמטר הראשון הוא פלט (המזהה), והפונקציה תמיד מהצורה <code>void* f(void*)</code>.</li>
 <li><code>pthread_join</code>: לחוט מסוים, פעם אחת, וערך ההחזרה מגיע בפרמטר השני. בלי <bdi dir="ltr">join</bdi> חוט שסיים נשמר כמו זומבי, אלא אם הוא <bdi dir="ltr">detached</bdi>.</li>
 <li>פונקציות <code>pthread_*</code> מחזירות את קוד השגיאה עצמו, ולכן מדפיסים אותו עם <code>strerror</code> ולא עם <code>perror</code>.</li>
@@ -554,9 +541,8 @@ int main() {
 <li><code>fork</code> בתוכנית עם כמה חוטים משכפל רק את החוט שקרא לו.</li>
 <li>סדר הריצה של חוטים לא מוגדר. בדוגמת <bdi dir="ltr">A/B</bdi> יש 5 פלטים אפשריים בלי <bdi dir="ltr">join</bdi>, ו-2 איתו.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="threads.html"><span class="dir">הנושא הקודם</span><span class="nm">8.1 · חוטים</span></a>
 <a class="next" href="locks.html"><span class="dir">הנושא הבא</span><span class="nm">8.3 · Race condition ומנעולים</span></a>
 </nav>

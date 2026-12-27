@@ -417,36 +417,26 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch9" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 9 · סנכרון · חלק 1 מתוך 3</div>
-  <h1>מנעול קוראים-כותבים</h1>
-  <p class="hook">מנעול רגיל מונע משני חוטים להיות יחד בקטע הקריטי. אבל קריאה לא משנה כלום, אז אפשר לתת לכמה קוראים להיכנס יחד. בעמוד הזה: ההבדל בין ממשק למימוש, ואיך בונים מנעול קוראים-כותבים.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt>אובייקט סנכרון</dt><dd>אובייקט שקובע מי מחכה ומתי בין חוטים: מנעול, מנעול קוראים-כותבים, משתנה תנאי וסמפור.</dd>
-<dt>ממשק</dt><dd>מה האובייקט מבטיח ואילו פעולות יש לו. למשל, מנעול: <bdi dir="ltr">lock</bdi> ו-<bdi dir="ltr">unlock</bdi>, ולכל היותר חוט אחד מחזיק בו.</dd>
-<dt>מימוש</dt><dd>הקוד שמקיים את ההבטחה, למשל <bdi dir="ltr">TAS</bdi> או <bdi dir="ltr">ticket lock</bdi>.</dd>
-<dt>מנעול קוראים-כותבים</dt><dd>מנעול שבו כמה קוראים יכולים להיות בפנים יחד, אבל כותב חייב להיות לבד.</dd>
-<dt>הרעבת כותבים</dt><dd>כותב שמחכה לנצח, כי כל עוד יש קורא בפנים, קוראים חדשים ממשיכים להיכנס.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאה 11 · בוחן 2</summary><p>החומר מבוסס על הרצאה 11 („היום אנחנו מתחילים לדבר על סנכרון”). בתחילת ההרצאה המרצה אמר שבשבוע הבא מסיימים את הנושא, ושבערך „עוד שבועיים” הבוחן, כלומר בערך 18.12 (את התאריך כדאי לוודא במודל). שאלות ממבחנים על קוראים-כותבים: 22BA שאלה 7 ו-24BB שאלה 7.</p></details>
-
+<div class="chaprow"><div class="ch-num">פרק 9 · סנכרון · חלק 1 מתוך 3</div><p class="src">הרצאה 11</p></div>
+<h1>מנעול קוראים-כותבים</h1>
+<p class="hook">איך נותנים לכמה קוראים להיכנס יחד, ושומרים שכותב יהיה לבד.</p>
+</div><p class="klead"><strong>אובייקט סנכרון</strong> קובע מי מחכה ומתי. הראשון שבונים הוא <strong>מנעול קוראים-כותבים</strong>: קריאה לא משנה כלום, ולכן כמה קוראים יכולים להיות בפנים יחד, אבל כותב חייב להיות לבד. מבדילים בין <strong>הממשק</strong>, מה האובייקט מבטיח, לבין <strong>המימוש</strong>, הקוד שמקיים את זה.</p>
 
 
 <h2 id="sy-obj">אובייקט סנכרון: ממשק מול מימוש</h2>
-<div class="box theory"><div class="box-title">ממשק מול מימוש</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>ממשק מול מימוש</span></div><div class="kbox-b">
 <ul>
 <li><strong>ממשק:</strong> מה האובייקט מבטיח, ואילו פעולות יש לו. „מנעול” הוא ממשק: <code>lock</code> ו-<code>unlock</code>, ולכל היותר חוט אחד מחזיק בו.</li>
 <li><strong>מימוש:</strong> הקוד שמקיים את ההבטחה. דגל, פטרסון, <bdi dir="ltr">TAS</bdi> ו-<bdi dir="ltr">ticket</bdi> הם מימושים שונים של אותו ממשק.</li>
-<li><strong>מימוש חייב לעבוד בכל תזמון ובכל מספר חוטים.</strong> „אנחנו לא יכולים להניח מה התזמון”: מימוש שעובד רק בסדר מסוים הוא שגוי.</li>
+<li><strong>מימוש חייב לעבוד בכל תזמון ובכל מספר חוטים.</strong> אם הוא עובד רק בסדר מסוים, הוא שגוי.</li>
 <li><strong>מותר להניח שמשתמשים בו נכון,</strong> למשל שאף אחד לא קורא ל-<code>unlock</code> בלי להחזיק במנעול.</li>
-<li><strong>„לא צריך להתקמצן במנעולים”:</strong> מותר להשתמש במנעולים רגילים כדי לממש אובייקט חדש.</li>
+<li><strong>מותר להשתמש במנעולים רגילים</strong> כדי לממש אובייקט חדש.</li>
 </ul>
 <p>שלושה אובייקטים בקורס: מנעול קוראים-כותבים, משתנה תנאי וסמפור.</p>
 </div></div>
-
 <h2 id="sy-rw">מנעול קוראים-כותבים</h2>
-<div class="box theory"><div class="box-title">ההתנהגות</div><div class="box-body">
-<p>קריאה לא משנה את המשאב, ולכן כמה קוראים יכולים להיות יחד בקטע הקריטי. כותב חייב להיות לבד. בכל רגע בקטע הקריטי יש <strong>או כמה קוראים, או כותב אחד</strong>. „שני חוטים שמחזיקים במנעול, וזה חוקי.”</p>
+<div class="kbox theory"><div class="kbox-h"><span>ההתנהגות</span></div><div class="kbox-b">
+<p>קריאה לא משנה את המשאב, ולכן כמה קוראים יכולים להיות יחד בקטע הקריטי. כותב חייב להיות לבד. בכל רגע יש בפנים <strong>או כמה קוראים, או כותב אחד</strong>.</p>
 <div class="tbl"><table>
 <tr><th class="num">צעד</th><th>מה קורה</th><th>בפנים</th><th>מחכים</th></tr>
 <tr><td class="num">1</td><td>A מבקש לקרוא, ונכנס.</td><td>A</td><td>–</td></tr>
@@ -457,8 +447,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td class="num">6</td><td>A מבקש לקרוא שוב, ונחסם עד ש-B יוצא.</td><td>B</td><td>A</td></tr>
 </table></div>
 </div></div>
-
-<div class="box formula"><div class="box-title">המימוש מההרצאה</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>המימוש</span></div><div class="kbox-b">
 <pre><code class="language-c">int num_readers = 0;
 lock_t write_lock, read_lock;
 
@@ -483,15 +472,14 @@ void release_readlock() {
 <li><strong><code>read_lock</code></strong> הוא מנעול עזר. הוא מגן על <code>num_readers</code>, וגם על ההחלטה „אני הראשון, אז אני סוגר”: הבדיקה והסגירה קורות בלי שקורא אחר ייכנס באמצע.</li>
 </ul>
 </div></div>
-
 <h3>שני ניסיונות שנכשלו</h3>
-<div class="box exercise"><div class="box-title">ניסיון 1 · בוליאני „יש קוראים”</div><div class="box-body"><p>ביציאה אי אפשר לדעת אם אני הקורא האחרון, ולכן לא ברור מתי לפתוח את המחסום. צריך מונה.</p></div></div>
-<div class="box exercise"><div class="box-title">ניסיון 2 · <bdi dir="ltr">F&amp;A</bdi> על המונה, בלי מנעול עזר</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 1 · בוליאני „יש קוראים”</span></div><div class="kbox-b"><p>ביציאה אי אפשר לדעת אם אני הקורא האחרון, ולכן לא ברור מתי לפתוח את המחסום. צריך מונה.</p></div></div>
+<div class="kbox exercise"><div class="kbox-h"><span>ניסיון 2 · <bdi dir="ltr">F&amp;A</bdi> על המונה, בלי מנעול עזר</span></div><div class="kbox-b">
 <pre><code class="language-c">void acquire_readlock_broken() {
     if (FetchAndAdd(&amp;num_readers) == 0)   /* old value 0: I am the first */
         lock(&amp;write_lock);
 }</code></pre>
-<p>הקורא הראשון יכול להירדם בין השורות. ריצה שמפילה (בדקתי בסקריפט שהמצב ישיג):</p>
+<p>הקורא הראשון יכול להירדם בין השורות. ריצה שמפילה:</p>
 <div class="tbl"><table>
 <tr><th class="num">צעד</th><th>R1</th><th>R2</th><th>W</th><th class="num">num_readers</th><th>write_lock</th></tr>
 <tr><td class="num">1</td><td><bdi dir="ltr">F&amp;A</bdi> מחזיר 0 (ראשון), ונרדם</td><td></td><td></td><td class="num mono">1</td><td>פנוי</td></tr>
@@ -501,24 +489,20 @@ void release_readlock() {
 </table></div>
 <p><strong>הכלל:</strong> כל פעם ששתי שורות תלויות זו בזו (כאן: „אני הראשון” ו„אז אני סוגר”), זו „נורה אדומה”. צריך שהן יקרו בלי שאף חוט אחר ייכנס ביניהן.</p>
 </div></div>
-
-<div class="box warn"><div class="box-title">הרעבת כותבים</div><div class="box-body">
-<p>המימוש מההרצאה נותן עדיפות לקוראים. כל עוד יש קורא בפנים, קורא חדש נכנס מיד, גם אם כותב מחכה. ריצה (כמו ב-24BB שאלה 7.1):</p>
+<div class="kbox warn"><div class="kbox-h"><span>הרעבת כותבים</span></div><div class="kbox-b">
+<p>המימוש כאן נותן עדיפות לקוראים. כל עוד יש קורא בפנים, קורא חדש נכנס מיד, גם אם כותב מחכה. למשל, כמו ב-<bdi dir="ltr">24BB</bdi> שאלה 7.1:</p>
 <span class="fline">R1 in → W waits → R3 in → R1 out → R1 in → R3 out → …</span>
-<p>תמיד יש קורא בפנים, ולכן <code>write_lock</code> לא משתחרר לעולם, והכותב מורעב. זה קורה <strong>גם אם כל המנעולים בפנים הוגנים.</strong> „זו תכונה של המימוש, לא של המנעול.” יש מימוש הפוך (עדיפות לכותבים), ואפשר גם מימוש הוגן. „יש על זה שאלות שאני ממליץ מאוד לתרגל” (22BA שאלה 7, 24BB שאלה 7). המימוש ההוגן הוא „תוספת של שורת קוד אחת או שתיים”, והוא ייפתר בתרגול.</p>
+<p>תמיד יש קורא בפנים, ולכן <code dir="ltr">write_lock</code> לא משתחרר והכותב מורעב. זה קורה <strong>גם אם כל המנעולים שבפנים הוגנים</strong>, כי זו תכונה של המימוש. יש גם מימוש עם עדיפות לכותבים ומימוש הוגן. לתרגול: <bdi dir="ltr">22BA</bdi> שאלה 7 ו-<bdi dir="ltr">24BB</bdi> שאלה 7.</p>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>בכל רגע בקטע הקריטי יש או כמה קוראים, או כותב אחד.</li>
 <li>הקורא הראשון נועל את מנעול הכתיבה, והקורא האחרון משחרר אותו. מונה הקוראים מוגן במנעול עזר.</li>
 <li>בוליאני „יש קוראים” לא מספיק: ביציאה אי אפשר לדעת מי הקורא האחרון.</li>
 <li>גם <bdi dir="ltr">fetch-and-add</bdi> על המונה בלי מנעול עזר לא מספיק: הקורא הראשון יכול להירדם לפני שנעל, וקורא שני ייכנס בזמן שכותב בפנים.</li>
-<li>המימוש מההרצאה נותן עדיפות לקוראים, ולכן כותבים יכולים לחכות לנצח.</li>
+<li>המימוש הזה נותן עדיפות לקוראים, ולכן כותבים יכולים לחכות לנצח.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="lockperf.html"><span class="dir">הנושא הקודם</span><span class="nm">8.5 · ביצועים: cache, TTAS ו-ALock</span></a>
 <a class="next" href="condvars.html"><span class="dir">הנושא הבא</span><span class="nm">9.2 · משתני תנאי ויצרן-צרכן</span></a>
 </nav>

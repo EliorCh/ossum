@@ -423,21 +423,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" id="ch8" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 8 · מקביליות · חלק 4 מתוך 5</div>
-  <h1>פקודות אטומיות: <bdi dir="ltr">TAS</bdi>, <bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">F&amp;A</bdi></h1>
-  <p class="hook">המעבד נותן פקודות שקוראות וכותבות בבת אחת, ואיתן קל לבנות מנעול לכל מספר של חוטים. בעמוד הזה: שלוש הפקודות, המנעולים שבונים מהן, ואיך לא לבזבז מעבד בזמן שמחכים למנעול.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">Test-and-set</bdi></dt><dd>כותבת ערך חדש לתא ומחזירה את הערך הקודם, בפקודה אטומית אחת.</dd>
-<dt><bdi dir="ltr">Compare-and-set</bdi></dt><dd>כותבת ערך חדש רק אם הערך הנוכחי שווה לערך צפוי, ומחזירה את הערך הקודם.</dd>
-<dt><bdi dir="ltr">Fetch-and-add</bdi></dt><dd>מגדילה תא ב-1 ומחזירה את הערך הקודם, בפקודה אטומית אחת.</dd>
-<dt><bdi dir="ltr">Ticket lock</bdi></dt><dd>מנעול שבו כל חוט לוקח מספר עם <bdi dir="ltr">fetch-and-add</bdi> ומחכה עד שהתור מגיע למספר שלו.</dd>
-<dt>הסתחררות (<bdi dir="ltr">spinning</bdi>)</dt><dd>המתנה בלולאת <code>while</code> שבודקת את המנעול שוב ושוב, ושורפת זמן מעבד.</dd>
-<dt><bdi dir="ltr">futex</bdi></dt><dd>מנגנון שבו חוט שמחכה הולך לישון, ומי שמשחרר את המנעול מעיר אותו.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: הרצאות <bdi dir="ltr">9–10</bdi></summary><p><bdi dir="ltr">TAS</bdi> נלמדה בהרצאה 9, ו-<bdi dir="ltr">CAS</bdi>, <bdi dir="ltr">fetch-and-add</bdi>, <bdi dir="ltr">ticket lock</bdi>, <bdi dir="ltr">yield</bdi> ו-<bdi dir="ltr">futex</bdi> בהרצאה 10. בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה בוליאני (למשל 24SA שאלה 1). על <bdi dir="ltr">yield</bdi> המרצה אמר שהוא „פותר 90 אחוז מהבעיה”.</p></details>
+<div class="chaprow"><div class="ch-num">פרק 8 · מקביליות · חלק 4 מתוך 5</div><p class="src">הרצאות 9–10</p></div>
+<h1>פקודות אטומיות: <bdi dir="ltr">TAS</bdi>, <bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">F&amp;A</bdi></h1>
+<p class="hook">פקודות מעבד שקוראות וכותבות בבת אחת, והמנעולים שאפשר לבנות מהן.</p>
+</div><p class="klead"><strong>פקודה אטומית</strong> קוראת תא, משנה אותו ומחזירה את הערך הישן, בלי שאף חוט אחר יתערב באמצע. יש שלוש כאלה: <strong><bdi dir="ltr">TAS</bdi></strong>, <strong><bdi dir="ltr">CAS</bdi></strong> ו-<strong><bdi dir="ltr">F&amp;A</bdi></strong>. איתן בונים מנעול לכל מספר של חוטים. חוט שמחכה למנעול בלולאה מבזבז מעבד, ולכן רואים גם איך לחכות נכון.</p>
+
+
 <h2 id="th-tas"><bdi dir="ltr">Test-and-set</bdi>: פקודה אטומית של המעבד</h2>
-<div class="box formula"><div class="box-title">מה הפקודה עושה</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span>מה הפקודה עושה</span></div><div class="kbox-b">
 <p>כותבת ערך חדש ומחזירה את הערך הקודם, <strong>בבת אחת</strong>. החומרה מבטיחה שאף ליבה אחרת לא ניגשת לאותו תא באמצע. כקוד C (אבל במעבד זו פקודה אחת):</p>
 <pre><code class="language-c">int TAS(int* addr, int new) {    /* executed atomically by the CPU */
     int old = *addr;
@@ -455,13 +448,11 @@ void unlock() { flag = 0; }</code></pre>
 <tr><td><bdi dir="ltr">Deadlock freedom</bdi></td><td class="ok">✓</td><td>כשהמנעול פנוי, ה-<bdi dir="ltr">TAS</bdi> הבא של מישהו מחזיר 0.</td></tr>
 <tr><td><bdi dir="ltr">Fairness</bdi></td><td class="no">✗</td><td>אין תור. חוט „חסר מזל” יכול להפסיד בכל פעם (הרעבה).</td></tr>
 </table></div>
-<p>המנעול צריך ביט אחד בלבד, לכל מספר של חוטים. בקורס יילמדו שלוש פקודות כאלה (אחת מהן מגדילה ב-1 בצורה אטומית). בדקתי בהרצה: 4 חוטים, כל אחד מגדיל מונה מיליון פעמים בתוך מנעול <bdi dir="ltr">TAS</bdi>, ויצא בדיוק 4,000,000.</p>
-<div class="box warn"><div class="box-title">למה הקומפיילר לא הופך כל <bdi dir="ltr">counter++</bdi> לפקודה אטומית</div><div class="box-body"><p>פקודות אטומיות איטיות בערך פי 2 מ-<code>load</code>, <code>add</code> ו-<code>store</code> רגילים, כי המעבד חוסם את הגישה לאותו תא מכל הליבות. הקומפיילר מניח שהקוד רץ בחוט אחד, ולכן אף פעם לא משתמש בהן מעצמו. את הקטעים הקריטיים המתכנת צריך לזהות ולהגן עליהם.</p></div></div>
-
-
+<p>המנעול צריך ביט אחד בלבד, לכל מספר של חוטים. למשל, 4 חוטים שכל אחד מהם מגדיל מונה מיליון פעמים בתוך מנעול <bdi dir="ltr">TAS</bdi> מגיעים בדיוק ל-4,000,000.</p>
+<div class="kbox warn"><div class="kbox-h"><span>למה הקומפיילר לא הופך כל <bdi dir="ltr">counter++</bdi> לפקודה אטומית</span></div><div class="kbox-b"><p>פקודות אטומיות איטיות בערך פי 2 מ-<code>load</code>, <code>add</code> ו-<code>store</code> רגילים, כי המעבד חוסם את הגישה לאותו תא מכל הליבות. הקומפיילר מניח שהקוד רץ בחוט אחד, ולכן אף פעם לא משתמש בהן מעצמו. את הקטעים הקריטיים המתכנת צריך לזהות ולהגן עליהם.</p></div></div>
 <h2 id="th-cas"><bdi dir="ltr">CAS</bdi> ו-<bdi dir="ltr">fetch-and-add</bdi></h2>
 <p>יש שלוש פקודות מעבד אטומיות. <bdi dir="ltr">TAS</bdi> הייתה הראשונה. שתי האחרות:</p>
-<div class="box formula"><div class="box-title"><bdi dir="ltr">Compare-and-set</bdi> (<bdi dir="ltr">CAS</bdi>)</div><div class="box-body">
+<div class="kbox formula"><div class="kbox-h"><span><bdi dir="ltr">Compare-and-set</bdi> (<bdi dir="ltr">CAS</bdi>)</span></div><div class="kbox-b">
 <p>מקבלת ערך צפוי (<code>expected</code>) וערך חדש (<code>new</code>). כותבת את <code>new</code> <strong>רק אם</strong> הערך הנוכחי שווה ל-<code>expected</code>, ותמיד מחזירה את הערך הקודם. הקריאה, ההשוואה והכתיבה קורות בבת אחת:</p>
 <pre><code class="language-c">int CAS(int* addr, int expected, int new) {   /* executed atomically by the CPU */
     int old = *addr;
@@ -475,8 +466,8 @@ void lock()   { while (CAS(&amp;flag, 0, 1) == 1) ; }
 void unlock() { flag = 0; }</code></pre>
 <p>אם <code>flag = 0</code>, נכתב 1 ומוחזר 0, והחוט יוצא מהלולאה. אם <code>flag = 1</code>, לא נכתב כלום ומוחזר 1, והחוט ממשיך לחכות. מנעול <bdi dir="ltr">CAS</bdi> מתנהג בדיוק כמו מנעול <bdi dir="ltr">TAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות.</p>
 </div></div>
-<div class="box warn"><div class="box-title">שתי גרסאות של <bdi dir="ltr">CAS</bdi></div><div class="box-body"><p>בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה <strong>בוליאני</strong> („האם הכתיבה בוצעה”) ולא את הערך הקודם (למשל 24SA שאלה 1). שתי הגרסאות שקולות: כתיבה בוצעה בדיוק כשהערך הקודם היה <code>expected</code>. במבחן משתמשים בגרסה שנתונה בשאלה.</p></div></div>
-<div class="box formula"><div class="box-title"><bdi dir="ltr">Fetch-and-add</bdi> (<bdi dir="ltr">F&amp;A</bdi>)</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>שתי גרסאות של <bdi dir="ltr">CAS</bdi></span></div><div class="kbox-b"><p>בחלק מהמבחנים <bdi dir="ltr">CAS</bdi> מחזירה <strong>בוליאני</strong> („האם הכתיבה בוצעה”) ולא את הערך הקודם (למשל 24SA שאלה 1). שתי הגרסאות שקולות: כתיבה בוצעה בדיוק כשהערך הקודם היה <code>expected</code>. במבחן משתמשים בגרסה שנתונה בשאלה.</p></div></div>
+<div class="kbox formula"><div class="kbox-h"><span><bdi dir="ltr">Fetch-and-add</bdi> (<bdi dir="ltr">F&amp;A</bdi>)</span></div><div class="kbox-b">
 <p>מגדילה ב-1 בצורה אטומית ומחזירה את הערך <strong>הקודם.</strong> קודם <bdi dir="ltr">fetch</bdi>, אחר כך <bdi dir="ltr">add</bdi>. יש גרסאות שמגדילות בכל מספר. זו הפקודה האטומית השלישית והאחרונה בקורס.</p>
 <pre><code class="language-c">int FetchAndAdd(int* addr) {    /* executed atomically by the CPU */
     int old = *addr;
@@ -484,12 +475,11 @@ void unlock() { flag = 0; }</code></pre>
     return old;
 }</code></pre>
 </div></div>
-
 <h3><bdi dir="ltr">Ticket lock</bdi>: כמו מספרים בתור לקופת חולים</h3>
 <pre><code class="language-c">int ticket = 0, turn = 0;
 void lock()   { int my = FetchAndAdd(&amp;ticket);  while (turn != my) ; }
 void unlock() { turn = turn + 1; }     /* only the holder writes turn, so no atomic op is needed */</code></pre>
-<p>כל חוט לוקח מספר עם <bdi dir="ltr">F&amp;A</bdi>, ומחכה עד שהתור (<code>turn</code>) מגיע למספר שלו. מעקב עם שלושה חוטים (בדקתי אותו בסקריפט):</p>
+<p>כל חוט לוקח מספר עם <bdi dir="ltr">F&amp;A</bdi>, ומחכה עד שהתור (<code dir="ltr">turn</code>) מגיע למספר שלו. מעקב עם שלושה חוטים:</p>
 <div class="tbl"><table>
 <tr><th class="num">צעד</th><th>פעולה</th><th class="num">ticket</th><th class="num">turn</th><th>מצב</th></tr>
 <tr><td class="num">1</td><td>A לוקח מספר: <span class="mono">my = 0</span></td><td class="num mono">1</td><td class="num mono">0</td><td>התור של 0, ולכן A נכנס.</td></tr>
@@ -499,41 +489,36 @@ void unlock() { turn = turn + 1; }     /* only the holder writes turn, so no ato
 <tr class="hl"><td class="num">5</td><td>A מנסה שוב: <span class="mono">my = 3</span></td><td class="num mono">4</td><td class="num mono">1</td><td>A מחכה <strong>אחרי</strong> C. הוא לא יכול לעקוף.</td></tr>
 <tr><td class="num">6</td><td>B משחרר</td><td class="num mono">4</td><td class="num mono">2</td><td>התור של 2, ולכן C נכנס.</td></tr>
 </table></div>
-<p><strong>מקיים את שלוש התכונות, לכל מספר של חוטים.</strong> „ברגע שלקחתי מספר, אי אפשר לעקוף אותי”, ולכן הוא הוגן. ההנחה: כל קריאה ל-<code>lock</code> לוקחת מספר אחד בלבד. אם המשתמש מבזבז מספרים, זה באג שלו ולא של המנעול.</p>
-
+<p><strong>מקיים את שלוש התכונות, לכל מספר של חוטים.</strong> מי שלקח מספר לא יכול להיעקף, ולכן המנעול הוגן. ההנחה היא שכל קריאה ל-<code dir="ltr">lock</code> לוקחת מספר אחד בלבד.</p>
 <h2 id="th-wait">לא לבזבז את המעבד: <bdi dir="ltr">yield</bdi>, <bdi dir="ltr">futex</bdi> ומנעול היברידי</h2>
 <p>בכל המנעולים עד עכשיו, חוט שמחכה <strong>מסתחרר</strong> (<bdi dir="ltr">spinning</bdi>): הוא מריץ את לולאת ה-<code>while</code> ושורף את כל ה-<bdi dir="ltr">quantum</bdi> שלו, למרות שעד שהמחזיק ישחרר שום דבר לא ישתנה. כשיש מספיק ליבות לכל החוטים זה לא מפריע. כשיש פחות ליבות מחוטים, זה בזבוז.</p>
 <div class="tbl"><table>
 <tr><th>פתרון</th><th>מה הוא עושה</th><th>המחיר</th></tr>
-<tr><td><strong><bdi dir="ltr">yield</bdi></strong></td><td>קריאת מערכת שמוותרת על שארית ה-<bdi dir="ltr">quantum</bdi> (בקשה, לא חובה). שמים אותה בגוף לולאת ההמתנה של כל מנעול. פועלת ברמת החוט.</td><td>„פותר 90 אחוז מהבעיה”. אבל עם 100 חוטים שמחכים, עדיין יש 100 החלפות הקשר מיותרות.</td></tr>
+<tr><td><strong><bdi dir="ltr">yield</bdi></strong></td><td>קריאת מערכת שמוותרת על שארית ה-<bdi dir="ltr">quantum</bdi> (בקשה, לא חובה). שמים אותה בגוף לולאת ההמתנה של כל מנעול. פועלת ברמת החוט.</td><td>פותר את רוב הבעיה. אבל עם 100 חוטים שמחכים עדיין יש 100 החלפות מיותרות.</td></tr>
 <tr><td><strong><bdi dir="ltr">futex</bdi></strong></td><td>החוט הולך לישון (נחסם) עד שחוט אחר מעיר אותו, למשל מי שמשחרר את המנעול. מעירים חוט אחד. ב-<bdi dir="ltr">Linux</bdi> מעירים לפי סדר ההירדמות, ולכן זה הוגן.</td><td>קריאות מערכת, ושינה והתעוררות יקרות. משתלם רק כשההמתנה ארוכה.</td></tr>
-<tr><td><strong>מנעול היברידי</strong> (<bdi dir="ltr">two-phase</bdi>)</td><td>קודם מסתחררים זמן קצר (מוגבל בזמן או במספר בדיקות). רק אם המנעול עדיין תפוס, הולכים לישון עם <bdi dir="ltr">futex</bdi>.</td><td>„כמעט כל מנעול” בפועל בנוי כך.</td></tr>
+<tr><td><strong>מנעול היברידי</strong> (<bdi dir="ltr">two-phase</bdi>)</td><td>קודם מסתחררים זמן קצר (מוגבל בזמן או במספר בדיקות). רק אם המנעול עדיין תפוס, הולכים לישון עם <bdi dir="ltr">futex</bdi>.</td><td>כך בנויים רוב המנעולים בפועל.</td></tr>
 </table></div>
-<p class="muted-note">המרצה: בשאלות שמניחות „מספיק מעבדים לכל החוטים”, ל-<bdi dir="ltr">yield</bdi> ול-<bdi dir="ltr">futex</bdi> אין משמעות, כי אף חוט לא מחכה למעבד.</p>
-
+<p class="muted-note">בשאלות שמניחות "מספיק מעבדים לכל החוטים", ל-<code dir="ltr">yield</code> ול-<code dir="ltr">futex</code> אין משמעות, כי אף חוט לא מחכה למעבד.</p>
 <h2 id="th-grain">נעילה גסה ועדינה, ומנעול הוא רק מנגנון</h2>
-<div class="box theory"><div class="box-title"><bdi dir="ltr">Coarse-grained</bdi> מול <bdi dir="ltr">fine-grained locking</bdi></div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span><bdi dir="ltr">Coarse-grained</bdi> מול <bdi dir="ltr">fine-grained locking</bdi></span></div><div class="kbox-b">
 <p><strong>נעילה גסה:</strong> מנעול אחד לכל הרשימה. זה כמו רמזור שנותן ירוק רק לנתיב אחד בכל פעם, גם כשהמכוניות לא היו מתנגשות.</p>
 <p><strong>נעילה עדינה:</strong> מנעולים נפרדים לחלקים שלא מתנגשים. למשל בתור: מנעול לראש ומנעול לזנב, כי מי שמוסיף לזנב ומי שמוציא מהראש לא נוגעים באותם תאים. יותר מקביליות, אבל יותר קשה לכתוב נכון.</p>
 </div></div>
-<div class="box warn"><div class="box-title">אותו משאב, אותו מנעול</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>אותו משאב, אותו מנעול</span></div><div class="kbox-b">
 <pre><code class="language-c">/* thread 1 */  lock(&amp;L1);  counter++;  unlock(&amp;L1);
 /* thread 2 */  counter--;                            /* no lock: not protected */
 /* thread 3 */  lock(&amp;L2);  counter--;  unlock(&amp;L2);  /* a different lock: not protected either */</code></pre>
 <p>מנעול הוא רק מנגנון. הוא מגן על <code>counter</code> רק אם <strong>כל</strong> גישה אליו עוברת דרך <strong>אותו</strong> מנעול. כאן חוט 2 ניגש בלי מנעול, וחוט 3 תופס את <code>L2</code>, ששום דבר לא מונע ממנו להיות תפוס באותו זמן שחוט 1 מחזיק ב-<code>L1</code>.</p>
 </div></div>
-
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>מנעול <bdi dir="ltr">TAS</bdi> או <bdi dir="ltr">CAS</bdi>: מניעה הדדית ו-<bdi dir="ltr">deadlock freedom</bdi>, בלי הוגנות. ביט אחד לכל מספר של חוטים.</li>
 <li><bdi dir="ltr">CAS</bdi> מופיעה בשתי גרסאות (מחזירה ערך קודם או בוליאני), והן שקולות. במבחן משתמשים בגרסה שבשאלה.</li>
 <li><bdi dir="ltr">Ticket lock</bdi> הוגן לכל מספר של חוטים: מי שלקח מספר לא יכול להיעקף.</li>
 <li>הסתחררות מבזבזת מעבד כשיש פחות ליבות מחוטים. הפתרונות: <bdi dir="ltr">yield</bdi>, <bdi dir="ltr">futex</bdi>, ומנעול היברידי שמסתחרר קצת ואז ישן.</li>
 <li>מנעול מגן על משאב רק אם כל גישה למשאב עוברת דרך אותו מנעול. נעילה עדינה נותנת יותר מקביליות, אבל קשה יותר לכתוב אותה נכון.</li>
 </ul></div></div>
-
 </section>
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="locks.html"><span class="dir">הנושא הקודם</span><span class="nm">8.3 · Race condition ומנעולים</span></a>
 <a class="next" href="lockperf.html"><span class="dir">הנושא הבא</span><span class="nm">8.5 · ביצועים: cache, TTAS ו-ALock</span></a>
 </nav>

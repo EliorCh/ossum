@@ -434,21 +434,14 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <main>
 <section class="chapter" style="margin-top:8px">
 <div class="ch-head">
-  <div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 3 מתוך 3</div>
-  <h1>RAID: הרבה דיסקים שנראים כמו דיסק אחד</h1>
-<p class="hook">דיסק בודד איטי (צוואר הבקבוק של כל המערכת), מוגבל בגודל, ולא אמין: אם הוא מתקלקל ואין גיבוי, הנתונים אבדו. <bdi dir="ltr">RAID</bdi> מחבר כמה דיסקים כך שייראו כמו דיסק אחד גדול, מהיר ואמין יותר. בעמוד הזה ארבע הרמות שנלמדו, איך מחשבים קיבולת, אמינות וביצועים, ואיפה כל בלוק נמצא.</p>
-</div>
-<div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
-<dt><bdi dir="ltr">RAID</bdi></dt><dd><bdi dir="ltr">Redundant Array of Independent Disks</bdi>: כמה דיסקים פיזיים שנראים למערכת כמו דיסק לוגי אחד.</dd>
-<dt><bdi dir="ltr">Stripe</bdi> (פס)</dt><dd>שורה אחת של בלוקים, אחד מכל דיסק.</dd>
-<dt><bdi dir="ltr">Chunk</bdi></dt><dd>כמה בלוקים רצופים נכתבים לאותו דיסק לפני שעוברים לדיסק הבא.</dd>
-<dt><bdi dir="ltr">Mirroring</bdi></dt><dd>שמירה של כל בלוק בכמה עותקים, על דיסקים שונים.</dd>
-<dt><bdi dir="ltr">Parity</bdi> (זוגיות)</dt><dd>בלוק שמחושב כ-<bdi dir="ltr">XOR</bdi> של בלוקי הנתונים בפס. בעזרתו משחזרים בלוק של דיסק שהתקלקל.</dd>
-</dl></div></div>
-<details class="ctx"><summary>📅 מהקורס: מצגת I/O Devices</summary><p>התוכן בעמוד לפי מצגת <bdi dir="ltr">I/O Devices</bdi> (שקפים 43–68), בלי תמלול של ההרצאה. כמה נוסחאות לא מופיעות בשקפים, ונלקחו מהספר (<bdi dir="ltr">OSTEP</bdi>, פרק 38), כמו בפתרונות שבאתר התרגול. הן מסומנות בטבלה. ב-<bdi dir="ltr">RAID</bdi> יש הרבה שאלות בונוס במבחנים (24AA, 24AB, 24AC, 24BA, 24BB ועוד).</p></details>
+<div class="chaprow"><div class="ch-num">פרק 11 · קלט/פלט ודיסקים · חלק 3 מתוך 3</div><p class="src">מצגת התקני קלט/פלט</p></div>
+<h1>RAID: הרבה דיסקים שנראים כמו דיסק אחד</h1>
+<p class="hook">איך מחברים כמה דיסקים לדיסק אחד שהוא מהיר יותר, גדול יותר או עמיד בתקלות.</p>
+</div><p class="klead">ב-<strong><bdi dir="ltr">RAID</bdi></strong> כמה דיסקים נראים למערכת כמו דיסק אחד. אפשר <strong>לפזר</strong> את הבלוקים ביניהם (<bdi dir="ltr">striping</bdi>) כדי לעבוד מהר, <strong>לשכפל</strong> כל בלוק (<bdi dir="ltr">mirroring</bdi>) כדי לשרוד תקלה, או לשמור בלוק <strong>זוגיות</strong> (<bdi dir="ltr">parity</bdi>) שממנו אפשר לשחזר דיסק שהתקלקל. כל רמה היא איזון אחר בין מהירות, מקום ואמינות.</p>
+
 
 <h2 id="rd-why">למה <bdi dir="ltr">RAID</bdi>, ואיך מעריכים אותו</h2>
-<div class="box theory"><div class="box-title">שלושה יתרונות, בלי לשנות תוכנה</div><div class="box-body">
+<div class="kbox theory"><div class="kbox-h"><span>שלושה יתרונות, בלי לשנות תוכנה</span></div><div class="kbox-b">
 <p><strong>ביצועים</strong> (דיסקים עובדים במקביל), <strong>קיבולת</strong> (הרבה דיסקים יחד), ו<strong>אמינות</strong> (יתירות, כדי לשרוד כשל של דיסק). כל זה שקוף: המערכת רואה דיסק „וירטואלי” אחד גדול, ואפשר להחליף בין <bdi dir="ltr">RAID</bdi> לדיסק רגיל בלי לשנות את התוכנה.</p>
 <p>מעריכים כל רמה לפי <bdi dir="ltr">N</bdi> דיסקים עם <bdi dir="ltr">B</bdi> בלוקים בכל אחד:</p>
 <ul>
@@ -456,7 +449,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>אמינות:</strong> כמה כשלים של דיסקים אפשר לשרוד. מניחים שדיסק נכשל כולו, או לא נכשל בכלל.</li>
 <li><strong>ביצועים:</strong> הקצב הכולל של הרבה בקשות במקביל. לכל דיסק: <bdi dir="ltr">S</bdi> ‏<bdi dir="ltr">MB/s</bdi> בגישה רציפה (פס לוגי שלם), ו-<bdi dir="ltr">R</bdi> ‏<bdi dir="ltr">MB/s</bdi> בגישה אקראית (בלוק בודד), כש-<bdi dir="ltr">S</bdi> גדול בהרבה מ-<bdi dir="ltr">R</bdi>.</li>
 </ul></div></div>
-
 <h2 id="rd-0"><bdi dir="ltr">RAID-0</bdi>: <bdi dir="ltr">striping</bdi></h2>
 <p>הבלוקים מפוזרים בין הדיסקים לפי הסדר. עם 4 דיסקים ו-<bdi dir="ltr">chunk</bdi> של בלוק אחד:</p>
 <div class="tbl"><table class="raid">
@@ -467,7 +459,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>עם <bdi dir="ltr">chunk</bdi> של 2 בלוקים, כל דיסק מקבל 2 בלוקים רצופים: בדיסק 0 בלוקים 0, 1, 8, 9, ובדיסק 1 בלוקים 2, 3, 10, 11. <strong><bdi dir="ltr">Chunk</bdi> קטן:</strong> יותר מקביליות בתוך קובץ, אבל יותר זמן מיקום. <strong><bdi dir="ltr">Chunk</bdi> גדול:</strong> פחות מקביליות בתוך קובץ, אבל פחות זמן מיקום. רוב המערכים משתמשים ב-<bdi dir="ltr">chunk</bdi> גדול (למשל <bdi dir="ltr">64KB</bdi>). בקורס מניחים <bdi dir="ltr">chunk</bdi> של בלוק אחד.</p>
 <p><strong>קיבולת מושלמת</strong> (<bdi dir="ltr">N·B</bdi>), <strong>אמינות גרועה</strong> (כשל של דיסק אחד מאבד נתונים), <strong>ביצועים מצוינים</strong> (כל הדיסקים עובדים במקביל: <bdi dir="ltr">N·S</bdi> ו-<bdi dir="ltr">N·R</bdi>).</p>
-
 <h2 id="rd-1"><bdi dir="ltr">RAID-1</bdi>: <bdi dir="ltr">mirroring</bdi></h2>
 <p>כל בלוק נשמר ביותר מעותק אחד, על דיסקים שונים. בפועל משלבים עם <bdi dir="ltr">striping</bdi> (<bdi dir="ltr">RAID-10</bdi>): זוגות משוכפלים, ו-<bdi dir="ltr">striping</bdi> בין הזוגות:</p>
 <div class="tbl"><table class="raid">
@@ -482,10 +473,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>כתיבה:</strong> צריך לכתוב לשני הדיסקים, ולחכות לאיטי מביניהם (ה-<bdi dir="ltr">seek</bdi> והסיבוב הגרועים).</li>
 <li><strong>ביצועים:</strong> רציף <bdi dir="ltr">(N/2)·S</bdi>: כל בלוק לוגי נכתב לשני דיסקים, ולכן רק חצי מהכתיבות במקביל. בקריאה רציפה כל דיסק מדלג על הבלוקים שהזוג שלו קורא, ולכן גם היא <bdi dir="ltr">(N/2)·S</bdi> (המצגת מעירה שאפשר להגיע ל-<bdi dir="ltr">N·S</bdi>). אקראי: קריאות מתחלקות בין כל הדיסקים, <bdi dir="ltr">N·R</bdi>. כתיבות: <bdi dir="ltr">(N/2)·R</bdi>.</li>
 </ul>
-
 <h2 id="rd-4"><bdi dir="ltr">RAID-4</bdi>: דיסק <bdi dir="ltr">parity</bdi></h2>
-<div class="box formula"><div class="box-title"><bdi dir="ltr">Parity</bdi> עם <bdi dir="ltr">XOR</bdi></div><div class="box-body">
-<p>במקום עותק שלם, שומרים בדיסק אחד בלוק <bdi dir="ltr">parity</bdi>: ה-<bdi dir="ltr">XOR</bdi> של כל בלוקי הנתונים בפס. בכל עמודת ביטים מספר האחדות זוגי. הדוגמאות מהמצגת, ארבעה דיסקי נתונים ודיסק <bdi dir="ltr">parity</bdi>:</p>
+<div class="kbox formula"><div class="kbox-h"><span><bdi dir="ltr">Parity</bdi> עם <bdi dir="ltr">XOR</bdi></span></div><div class="kbox-b">
+<p>במקום עותק שלם, שומרים בדיסק אחד בלוק זוגיות: ה-<bdi dir="ltr">XOR</bdi> של כל בלוקי הנתונים בפס. לכן בכל עמודת ביטים מספר האחדות זוגי. שתי דוגמאות עם ארבעה דיסקי נתונים:</p>
 <span class="fline">101 ⊕ 011 ⊕ 000 ⊕ 001 = 111</span>
 <span class="fline">010 ⊕ 001 ⊕ 010 ⊕ 110 = 111</span>
 <p>אם דיסק אחד מתקלקל, ה-<bdi dir="ltr">XOR</bdi> של כל שאר הבלוקים בפס (כולל ה-<bdi dir="ltr">parity</bdi>) נותן את הבלוק החסר. למשל, אם דיסק 2 בדוגמה השנייה התקלקל:</p>
@@ -497,7 +487,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li><strong>קריאה רציפה:</strong> כל הדיסקים חוץ מה-<bdi dir="ltr">parity</bdi>, ‏<bdi dir="ltr">(N − 1)·S</bdi>. <strong>כתיבה רציפה:</strong> כתיבת פס מלא, הכי יעילה: מחשבים את ה-<bdi dir="ltr">parity</bdi> מהבלוקים החדשים וכותבים הכל במקביל, <bdi dir="ltr">(N − 1)·S</bdi>.</li>
 <li><strong>קריאה אקראית:</strong> מתחלקת בין דיסקי הנתונים בלבד, <bdi dir="ltr">(N − 1)·R</bdi>.</li>
 </ul>
-<div class="box warn"><div class="box-title">כתיבה אקראית: איך מעדכנים את ה-<bdi dir="ltr">parity</bdi>?</div><div class="box-body">
+<div class="kbox warn"><div class="kbox-h"><span>כתיבה אקראית: איך מעדכנים את ה-<bdi dir="ltr">parity</bdi>?</span></div><div class="kbox-b">
 <div class="tbl"><table>
 <tr><th>שיטה</th><th>מה עושים</th><th>המחיר</th></tr>
 <tr><td><strong><bdi dir="ltr">Additive</bdi></strong> (חיבורי)</td><td>קוראים את כל שאר בלוקי הנתונים בפס, ומחשבים <bdi dir="ltr">XOR</bdi> עם הבלוק החדש.</td><td>גדל עם מספר הדיסקים.</td></tr>
@@ -506,7 +496,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <span class="fline">P_new = C_old ⊕ C_new ⊕ P_old</span>
 <p><strong>בעיית הכתיבה הקטנה</strong> (<bdi dir="ltr">small-write problem</bdi>): כל כתיבה קוראת וכותבת את דיסק ה-<bdi dir="ltr">parity</bdi>. גם כתיבות לבלוקים 4 ו-13, שנמצאים בדיסקים שונים, מחכות זו לזו על אותו דיסק <bdi dir="ltr">parity</bdi>. הוא צוואר בקבוק, וקצב הכתיבות האקראיות יורד ל-<bdi dir="ltr">R/2</bdi> בערך (לפי <bdi dir="ltr">OSTEP</bdi>), פחות מדיסק בודד.</p>
 </div></div>
-
 <h2 id="rd-5"><bdi dir="ltr">RAID-5</bdi>: ה-<bdi dir="ltr">parity</bdi> מסתובב</h2>
 <p>אותו רעיון, אבל בלוק ה-<bdi dir="ltr">parity</bdi> נמצא בדיסק אחר בכל פס. כך אין דיסק <bdi dir="ltr">parity</bdi> אחד שכל הכתיבות עוברות דרכו. עם 5 דיסקים, כמו בשאלות המבחן: ה-<bdi dir="ltr">parity</bdi> של הפס הראשון בדיסק האחרון, של השני בדיסק שלפניו, וכן הלאה. בלוק הנתונים הראשון בכל פס נמצא בדיסק שאחרי ה-<bdi dir="ltr">parity</bdi> (מעגלית):</p>
 <div class="tbl"><table class="raid">
@@ -523,17 +512,15 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </ul>
 <span class="fline">random write = (N / 4) · R MB/s</span>
 <p>לכן <strong><bdi dir="ltr">RAID-5</bdi> עדיף על <bdi dir="ltr">RAID-4</bdi> בכל מדד</strong> (23SA שאלה 3).</p>
-
-<div class="box exercise"><div class="box-title">תרגיל · איפה נמצא בלוק לוגי 37?</div><div class="box-body">
+<div class="kbox exercise"><div class="kbox-h"><span>תרגיל · איפה נמצא בלוק לוגי 37?</span></div><div class="kbox-b">
 <p><bdi dir="ltr">RAID-5</bdi> עם 5 דיסקים (0 עד 4), <bdi dir="ltr">chunk</bdi> של בלוק אחד, וה-<bdi dir="ltr">parity</bdi> מסתובב כמו בטבלה שלמעלה. באיזה דיסק ובאיזה בלוק פיזי נמצא הבלוק הלוגי 37?</p>
-<details class="sol"><summary>פתרון</summary>
+<details class="sol"><summary>פתרון</summary><div class="ans">
 <p>בכל פס יש 4 בלוקי נתונים:</p>
 <span class="fline">37 / 4 = 9, remainder 1 → stripe 9, the second data block</span>
 <p>ה-<bdi dir="ltr">parity</bdi> חוזר על עצמו כל 5 פסים:</p>
 <span class="fline">9 mod 5 = 4 → parity on disk 4 − 4 = 0</span>
 <p>בלוק הנתונים הראשון בדיסק שאחרי ה-<bdi dir="ltr">parity</bdi>, דיסק 1, והשני בדיסק 2. בכל דיסק, הפס ה-9 הוא הבלוק הפיזי 9. התשובה: <strong>דיסק 2, בלוק 9.</strong> אפשר לבדוק במחשבון למטה.</p>
-</details></div></div>
-
+</div></details></div></div>
 <h2 id="rd-cmp">השוואה</h2>
 <div class="tbl"><table>
 <tr><th></th><th><bdi dir="ltr">RAID-0</bdi></th><th><bdi dir="ltr">RAID-1</bdi></th><th><bdi dir="ltr">RAID-4</bdi></th><th><bdi dir="ltr">RAID-5</bdi></th></tr>
@@ -544,20 +531,18 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>קריאה אקראית</td><td class="mono">N·R</td><td class="mono">N·R</td><td class="mono">(N−1)·R</td><td class="mono">N·R *</td></tr>
 <tr><td>כתיבה אקראית</td><td class="mono">N·R</td><td class="mono">(N/2)·R</td><td class="mono">R/2 *</td><td class="mono">(N/4)·R</td></tr>
 </table></div>
-<p class="muted-note">* לפי <bdi dir="ltr">OSTEP</bdi>. בשקפים כתוב רק ש-<bdi dir="ltr">RAID-5</bdi> „קצת יותר טוב” בקריאה אקראית, ושדיסק ה-<bdi dir="ltr">parity</bdi> ב-<bdi dir="ltr">RAID-4</bdi> הוא צוואר בקבוק.</p>
-<div class="box theory"><div class="box-title">מה לבחור (מהמצגת)</div><div class="box-body"><ul>
+<p class="muted-note">* הערכים האלה מהספר <bdi dir="ltr">OSTEP</bdi>, פרק 38.</p>
+<div class="kbox theory"><div class="kbox-h"><span>איזו רמה בוחרים?</span></div><div class="kbox-b"><ul>
 <li><strong>ביצועים בלי אמינות:</strong> <bdi dir="ltr">RAID-0</bdi>.</li>
 <li><strong>ביצועים אקראיים ואמינות:</strong> <bdi dir="ltr">RAID-1</bdi>.</li>
 <li><strong>קיבולת ואמינות:</strong> <bdi dir="ltr">RAID-5</bdi>.</li>
 <li><strong>גישה רציפה וקיבולת מקסימלית:</strong> <bdi dir="ltr">RAID-5</bdi>.</li>
 <li><strong><bdi dir="ltr">RAID-5</bdi> עדיף על <bdi dir="ltr">RAID-4</bdi> תמיד.</strong></li>
 </ul></div></div>
-
 <h3>מחשבון: ביצועים, ואיפה כל בלוק</h3>
 <p>בחרו רמה ומספר דיסקים. המחשבון מראה את פריסת הבלוקים, את המדדים מהטבלה, ואת המקום של בלוק לוגי (המספור מ-0, כמו בשאלות המבחן).</p>
 <div class="rcalc" id="rcalc"></div>
-
-<div class="box summary"><div class="box-title">סיכום החלק</div><div class="box-body"><ul>
+<div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li><bdi dir="ltr">RAID-0</bdi>: הכי מהיר והכי הרבה מקום, אבל כשל של דיסק אחד מאבד נתונים.</li>
 <li><bdi dir="ltr">RAID-1</bdi>: כל בלוק פעמיים. חצי מהמקום, קריאות אקראיות מהירות, ושורד דיסק אחד (ובמזל עד <bdi dir="ltr">N/2</bdi>).</li>
 <li><bdi dir="ltr">RAID-4</bdi>: ‏<bdi dir="ltr">parity</bdi> עם <bdi dir="ltr">XOR</bdi> בדיסק אחד. <bdi dir="ltr">N − 1</bdi> דיסקים לנתונים, אבל דיסק ה-<bdi dir="ltr">parity</bdi> הוא צוואר בקבוק בכתיבות קטנות.</li>
@@ -565,8 +550,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>עדכון <bdi dir="ltr">parity</bdi> חיסורי: <bdi dir="ltr">P_new = C_old ⊕ C_new ⊕ P_old</bdi>, כלומר 2 קריאות ו-2 כתיבות.</li>
 </ul></div></div>
 </section>
-
-<nav class="pager" aria-label="מעבר בין נושאים">
+<nav aria-label="מעבר בין נושאים" class="pager">
 <a class="prev" href="diskcalc.html"><span class="dir">הנושא הקודם</span><span class="nm">🧮 חישובי דיסק</span></a>
 <a class="next" href="files.html"><span class="dir">הנושא הבא</span><span class="nm">12.1 · קבצים, inode ותיקיות</span></a>
 </nav>
