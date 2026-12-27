@@ -420,14 +420,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <div class="ch-head">
   <div class="ch-num">קוד בקרנל · מודול גרעין</div>
   <h1>מודול גרעין: קוד שרץ בתוך הקרנל</h1>
-<p class="hook">עד עכשיו כל הקוד שכתבנו רץ במרחב המשתמש וביקש שירותים מהקרנל בקריאות מערכת. מודול גרעין הוא קוד שנטען לתוך הקרנל עצמו, בזמן ריצה, ורץ ב-<bdi dir="ltr">kernel mode</bdi>.</p>
+<p class="hook">עד עכשיו כל הקוד שכתבנו רץ במרחב המשתמש וביקש שירותים מהקרנל בקריאות מערכת. מודול גרעין הוא קוד שנטען לתוך הקרנל עצמו, בזמן ריצה, ורץ ב-<bdi dir="ltr">kernel mode</bdi>. הנושא הוא חומר למבחן, ולא רק לתרגיל.</p>
 </div>
 <div class="box def"><div class="box-title">הגדרות</div><div class="box-body"><dl class="defs">
 <dt>מרחב הגרעין (<bdi dir="ltr">kernel space</bdi>)</dt><dd>החלק העליון של מרחב הכתובות הווירטואלי (ב-32 ביט: מ-<code>0xC0000000</code> עד <code>0xFFFFFFFF</code>). הוא זהה בכל תהליך, ושם נמצאים הקוד ומבני הנתונים של הקרנל.</dd>
 <dt>מודול גרעין (<bdi dir="ltr">kernel module</bdi>)</dt><dd>קוד שמרחיב את מערכת ההפעלה בלי לקמפל אותה מחדש ובלי לאתחל. נטען ומוסר בזמן ריצה, כמו ספרייה משותפת של הקרנל, ורץ ב-<bdi dir="ltr">kernel mode</bdi>.</dd>
 <dt>טבלת קריאות המערכת (<bdi dir="ltr">syscall table</bdi>)</dt><dd>מערך של מצביעים לפונקציות הקרנל שמממשות את קריאות המערכת, לפי מספר הקריאה.</dd>
 </dl></div></div>
-<details class="ctx"><summary>🎓 מההרצאה (17/12): האם זה חומר למבחן?</summary><p>כן. הנושא מופיע בתרגיל, והוא חומר למבחן.</p></details>
 
 <h2 id="km-space">מרחב הגרעין</h2>
 <div class="box theory"><div class="box-title">איפה הקרנל בזיכרון</div><div class="box-body">
@@ -443,7 +442,7 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h2 id="km-rules">הכללים של תכנות בקרנל</h2>
 <div class="tbl"><table>
 <tr><th>במרחב המשתמש</th><th>בקרנל</th></tr>
-<tr><td>רצים בחסות תהליך, וקריסה מפילה רק אותו.</td><td><strong>באג מפיל את כל המערכת.</strong> אין שכבה מתחת שתגן עלינו.</td></tr>
+<tr><td>רצים בחסות תהליך, וקריסה מפילה רק אותו.</td><td><strong>באג מפיל את כל המערכת.</strong> אין שכבה מתחת שתגן עלינו, ולכן עובדים רק במכונה וירטואלית. נתקעה? עושים לה <bdi dir="ltr">restart</bdi>. לא עולה יותר? יוצרים חדשה.</td></tr>
 <tr><td>ספריות C סטנדרטיות: <code>printf</code>, <code>malloc</code>.</td><td><strong>אסור:</strong> הן ממומשות במרחב המשתמש, ועלולות לבצע קריאות מערכת, כלומר לקרוא לקרנל מתוך הקרנל. במקומן: <code>printk</code>, <code>vmalloc</code> או <code>kmalloc</code>. לחלק מהספריות יש גרסה של הקרנל, תחת <code>include/linux</code> (למשל <code>linux/string.h</code>).</td></tr>
 <tr><td>פעולות מיוחדות הופכות לקריאות מערכת.</td><td>אנחנו כבר בקרנל: אין למי לקרוא.</td></tr>
 <tr><td>מוגנים מגישה לא חוקית (מצבי מעבד, סגמנטים).</td><td><strong>אסור לגשת לזיכרון של המשתמש ישירות.</strong> משתמשים בפונקציות מיוחדות, שבודקות את הכתובת.</td></tr>
@@ -456,7 +455,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 </div></div>
 <div class="box warn"><div class="box-title">ואין <bdi dir="ltr">Ctrl+C</bdi></div><div class="box-body"><p>מודול שנכנס ללולאה אינסופית לא נעצר ב-<bdi dir="ltr">Ctrl+C</bdi>. <bdi dir="ltr">Ctrl+C</bdi> שולח סיגנל לתהליך, אבל הקוד שרץ הוא הקרנל עצמו, ולא תהליך. אין למי לשלוח סיגנל.</p></div></div>
-<details class="ctx"><summary>🎓 מהמעבדה (18/12): מה עושים כשהמכונה נתקעת</summary><p>שורה אחת לא תקינה יכולה להפיל את כל המחשב, ולכן עובדים רק במכונה הווירטואלית. אם היא נתקעת, עושים לה <bdi dir="ltr">restart</bdi>. אם היא לא עולה יותר, מוחקים ויוצרים חדשה.</p></details>
 
 <h2 id="km-first">מודול ראשון</h2>
 <pre><code class="language-c">#include &lt;linux/module.h&gt;
