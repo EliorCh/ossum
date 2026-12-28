@@ -474,6 +474,56 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>עקיף משולש</td><td>בלוק של מצביעים לבלוקים עקיפים כפולים</td><td class="mono">k³</td></tr>
 </table></div>
 <p>גם הבלוקים העקיפים עצמם יושבים ב-<bdi dir="ltr">data region</bdi>, ולכן הם תופסים מקום ונספרים בקריאות ובכתיבות.</p>
+<figure class="dg"><div dir="ltr" style="overflow-x:auto"><svg aria-label="מצביעים ישירים ועקיפים ב־inode" role="img" viewBox="0 0 660 315" width="660" style="min-width:560px"><defs><marker id="dg12" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path class="accf" d="M0,0 L10,5 L0,10 z"></path></marker></defs>
+<text class="mtxt" direction="ltr" font-size="15" font-weight="700" text-anchor="middle" x="75" y="22">inode</text>
+<rect class="exf" x="20" y="34" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="75" y="60">ישיר 1</text>
+<rect class="exf" x="20" y="76" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="75" y="102">ישיר 2</text>
+<rect class="exf" x="20" y="118" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="ltr" font-size="13" text-anchor="middle" x="75" y="144">…</text>
+<rect class="exf" x="20" y="160" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="75" y="186">ישיר 12</text>
+<rect class="ff" x="20" y="202" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="75" y="228">עקיף</text>
+<rect class="wf" x="20" y="244" width="110" height="42" rx="0"></rect>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="75" y="270">עקיף כפול</text>
+<rect class="pap" x="200" y="40" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="229" y="59">נתונים</text>
+<rect class="pap" x="200" y="82" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="229" y="101">נתונים</text>
+<rect class="pap" x="200" y="166" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="229" y="185">נתונים</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="130" y1="54" x2="196" y2="54"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="130" y1="96" x2="196" y2="96"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="130" y1="181" x2="196" y2="181"></line>
+<rect class="ff" x="330" y="150" width="40" height="70" rx="3"></rect>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg12)" d="M130 223 H300 L326 196"></path>
+<rect class="pap" x="440" y="136" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="469" y="155">נתונים</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="370" y1="165" x2="436" y2="150"></line>
+<rect class="pap" x="440" y="170" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="469" y="189">נתונים</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="370" y1="185" x2="436" y2="184"></line>
+<rect class="pap" x="440" y="204" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="469" y="223">נתונים</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="370" y1="205" x2="436" y2="218"></line>
+<rect class="wf" x="190" y="250" width="40" height="56" rx="3"></rect>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="130" y1="265" x2="186" y2="272"></line>
+<rect class="ff" x="330" y="238" width="40" height="34" rx="3"></rect>
+<rect class="ff" x="330" y="278" width="40" height="34" rx="3"></rect>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="230" y1="268" x2="326" y2="255"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="230" y1="288" x2="326" y2="294"></line>
+<rect class="pap" x="440" y="241" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="469" y="260">נתונים</text>
+<rect class="pap" x="440" y="281" width="58" height="28" rx="3"></rect>
+<text class="txt" direction="rtl" font-size="12" text-anchor="middle" x="469" y="300">נתונים</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="370" y1="255" x2="436" y2="255"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg12)" x1="370" y1="295" x2="436" y2="295"></line>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="560" y="176">עד k בלוקים</text>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="564" y="275">עד k² בלוקים</text>
+<text class="txt" direction="rtl" font-size="13" text-anchor="middle" x="560" y="60">12 בלוקים</text>
+</svg></div><figcaption>קובץ קטן משתמש רק במצביעים הירוקים, וכל קריאה מגיעה ישר לנתונים. קובץ גדול עובר דרך בלוק ביניים אחד (צהוב) או שניים (אדום ואז צהוב).</figcaption></figure>
 </div></div>
 <div class="kbox example"><div class="kbox-h"><span>קובץ של <span class="ltr" style="white-space:nowrap">4GB</span></span></div><div class="kbox-b">
 <p>בלוק <bdi dir="ltr">4KB</bdi>, מצביע של 4 בתים, ‏12 מצביעים ישירים, מצביע עקיף אחד ומצביע עקיף כפול אחד.</p>

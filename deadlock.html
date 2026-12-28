@@ -439,6 +439,29 @@ void put_forks(int p) {
         sem_wait(&amp;forks[right(p)]);
     }
 }</code></pre>
+<figure class="dg"><div dir="ltr" style="overflow-x:auto"><svg aria-label="מעגל ההמתנה של חמשת הפילוסופים" role="img" viewBox="0 0 420 350" width="420" style="min-width:340px"><defs><marker id="dg15" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path class="accf" d="M0,0 L10,5 L0,10 z"></path></marker></defs>
+<circle class="pap" cx="210" cy="180" r="70"></circle>
+<circle class="soft" cx="210" cy="55" r="25"></circle>
+<text class="mtxt" direction="ltr" font-size="15" text-anchor="middle" x="210" y="60">P0</text>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg15)" d="M240 51 A132 132 0 0 1 321 109"></path>
+<line class="wl" stroke-width="5" stroke-linecap="round" x1="210" y1="98" x2="210" y2="140"></line>
+<circle class="soft" cx="329" cy="141" r="25"></circle>
+<text class="mtxt" direction="ltr" font-size="15" text-anchor="middle" x="329" y="146">P1</text>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg15)" d="M341 168 A132 132 0 0 1 312 264"></path>
+<line class="wl" stroke-width="5" stroke-linecap="round" x1="288" y1="155" x2="248" y2="168"></line>
+<circle class="soft" cx="283" cy="281" r="25"></circle>
+<text class="mtxt" direction="ltr" font-size="15" text-anchor="middle" x="283" y="286">P2</text>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg15)" d="M262 301 A132 132 0 0 1 161 303"></path>
+<line class="wl" stroke-width="5" stroke-linecap="round" x1="258" y1="246" x2="234" y2="212"></line>
+<circle class="soft" cx="137" cy="281" r="25"></circle>
+<text class="mtxt" direction="ltr" font-size="15" text-anchor="middle" x="137" y="286">P3</text>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg15)" d="M110 267 A132 132 0 0 1 78 172"></path>
+<line class="wl" stroke-width="5" stroke-linecap="round" x1="162" y1="246" x2="186" y2="212"></line>
+<circle class="soft" cx="91" cy="141" r="25"></circle>
+<text class="mtxt" direction="ltr" font-size="15" text-anchor="middle" x="91" y="146">P4</text>
+<path class="acc" fill="none" stroke-width="1.7" marker-end="url(#dg15)" d="M97 112 A132 132 0 0 1 177 52"></path>
+<line class="wl" stroke-width="5" stroke-linecap="round" x1="132" y1="155" x2="172" y2="168"></line>
+</svg></div><figcaption>כל פילוסוף כבר מחזיק מזלג אחד (הקו האדום לידו), וכל חץ מראה אל מי הוא מחכה כדי לקבל את השני. החצים סוגרים מעגל, ולכן אף אחד לא מתקדם. אם <bdi dir="ltr">P4</bdi> תופס בסדר הפוך, המעגל נשבר.</figcaption></figure>
 <p>עכשיו לא יכול להיווצר מעגל שבו כל פילוסוף מחכה לשכן שלו.</p>
 <h2 id="dl-bugs">באגים שהם לא קיפאון</h2>
 <p>רוב הבאגים במקביליות הם לא קיפאון, ושני הסוגים העיקריים:</p>

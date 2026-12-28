@@ -491,6 +491,40 @@ read(fd1, buf, 12);           /* the offset of fd1 is now 12 */
 int fd2 = open("file.txt");   /* returns 4: ANOTHER descriptor, offset 0 */
 int fd3 = dup(fd2);           /* returns 5: points to the SAME descriptor as fd2 */</code></pre>
 <p>אחרי הקוד הזה יש שני אובייקטי <bdi dir="ltr">descriptor</bdi>, ושניהם מצביעים לאותו <bdi dir="ltr">inode</bdi>. לאחד <bdi dir="ltr">offset</bdi> 12 (של <bdi dir="ltr">fd</bdi> 3), ולשני <bdi dir="ltr">offset</bdi> 0, והוא משותף ל-<bdi dir="ltr">fd</bdi> 4 ול-<bdi dir="ltr">fd</bdi> 5. קריאה דרך <bdi dir="ltr">fd</bdi> 5 תקדם גם את ה-<bdi dir="ltr">offset</bdi> של <bdi dir="ltr">fd</bdi> 4, אבל לא של <bdi dir="ltr">fd</bdi> 3.</p>
+<figure class="dg"><div dir="ltr" style="overflow-x:auto"><svg aria-label="טבלת fd, אובייקטי descriptor ו־inode" role="img" viewBox="0 0 660 270" width="660" style="min-width:560px"><defs><marker id="dg10" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path class="accf" d="M0,0 L10,5 L0,10 z"></path></marker></defs>
+<text class="txt" direction="rtl" font-size="14" font-weight="700" text-anchor="middle" x="80" y="22">טבלת ה־fd</text>
+<text class="mtxt" direction="ltr" font-size="14" font-weight="700" text-anchor="middle" x="335" y="22">Descriptors</text>
+<text class="mtxt" direction="ltr" font-size="14" font-weight="700" text-anchor="middle" x="585" y="22">inode</text>
+<rect class="pap" x="40" y="38" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="61">stdin</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="61">0</text>
+<rect class="pap" x="40" y="74" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="97">stdout</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="97">1</text>
+<rect class="pap" x="40" y="110" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="133">stderr</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="133">2</text>
+<rect class="soft" x="40" y="146" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="169">fd1</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="169">3</text>
+<rect class="soft" x="40" y="182" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="205">fd2</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="205">4</text>
+<rect class="soft" x="40" y="218" width="90" height="36" rx="0"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="85" y="241">fd3</text>
+<text class="mut" direction="ltr" font-size="13" text-anchor="middle" x="28" y="241">5</text>
+<rect class="ff" x="262" y="70" width="146" height="50" rx="8"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="335.0" y="100.0">offset = 12</text>
+<rect class="exf" x="262" y="180" width="146" height="50" rx="8"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="335.0" y="210.0">offset = 0</text>
+<rect class="soft" x="534" y="120" width="104" height="60" rx="8"></rect>
+<text class="mtxt" direction="ltr" font-size="14" text-anchor="middle" x="586.0" y="155.0">file.txt</text>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg10)" x1="130" y1="164" x2="258" y2="98"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg10)" x1="130" y1="200" x2="258" y2="200"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg10)" x1="130" y1="236" x2="258" y2="214"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg10)" x1="408" y1="95" x2="530" y2="142"></line>
+<line class="acc" stroke-width="1.7" marker-end="url(#dg10)" x1="408" y1="205" x2="530" y2="160"></line>
+</svg></div><figcaption>שני <bdi dir="ltr">open</bdi> יוצרים שני אובייקטים נפרדים, לכל אחד <bdi dir="ltr">offset</bdi> משלו. <bdi dir="ltr">dup</bdi> רק מוסיף עוד חץ לאותו אובייקט, ולכן <bdi dir="ltr">fd2</bdi> ו־<bdi dir="ltr">fd3</bdi> מתקדמים יחד.</figcaption></figure>
 </div></div>
 <h2 id="fs-links"><bdi dir="ltr">Hard links</bdi> ו-<bdi dir="ltr">symbolic links</bdi></h2>
 <div class="tbl"><table>
