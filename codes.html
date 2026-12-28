@@ -571,7 +571,7 @@ POST /login 200</code></pre></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> כל פקודה עושה דבר אחד, והצינור מחבר ביניהן. ב-<bdi dir="ltr">C</bdi> זה <code>pipe</code> + <code>dup2</code> + <code>fork</code> (פרק 6).</div>
 </article>
 <article class="lab" data-group="term" id="lab-t-ps">
-<header class="lab-h"><h3>תהליכים: ‎&amp;<bdi dir="ltr">amp</bdi>;‎, ‎<bdi dir="ltr">ps</bdi>‎ ו-‎<bdi dir="ltr">kill</bdi>‎</h3><span class="lab-tags"><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
+<header class="lab-h"><h3>תהליכים: ‎<bdi dir="ltr">&amp;</bdi>‎, ‎<bdi dir="ltr">ps</bdi>‎ ו-‎<bdi dir="ltr">kill</bdi>‎</h3><span class="lab-tags"><a class="lab-tag" href="zombies.html#signals">פרק 5 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> להריץ תהליך ברקע, לראות אותו ברשימת התהליכים, ולעצור אותו עם סיגנל.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">sleep 300 &amp;</span>
 [1] 1039
@@ -607,7 +607,7 @@ one-time: [red]</code></pre></div>
 <div class="lab-take"><span class="lab-take-k">השורה התחתונה</span> ילד מקבל <strong>עותק</strong> של הסביבה בזמן היצירה. שינוי אצל הילד לא חוזר להורה – כמו כל זיכרון אחרי <code>fork</code>.</div>
 </article>
 <article class="lab" data-group="term" id="lab-t-exit">
-<header class="lab-h"><h3>קוד יציאה, ‎&amp;<bdi dir="ltr">amp</bdi>;&amp;<bdi dir="ltr">amp</bdi>;‎ ו-‎;‎</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#scripts">פרק 2 ↗</a></span></header>
+<header class="lab-h"><h3>קוד יציאה, ‎<bdi dir="ltr">&amp;&amp;</bdi>‎ ו-‎;‎</h3><span class="lab-tags"><a class="lab-tag" href="scripts.html#scripts">פרק 2 ↗</a></span></header>
 <p class="lab-goal"><strong>המטרה:</strong> לשרשר פקודות כך שהבאה תרוץ רק אם הקודמת הצליחה.</p>
 <div class="lab-block"><div class="lab-label">בטרמינל</div><pre class="term"><code class="nohighlight"><span class="pr">$</span> <span class="cmd">ls /nope; echo "code: $?"</span>
 ls: cannot access '/nope': No such file or directory
