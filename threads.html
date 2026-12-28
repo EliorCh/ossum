@@ -1,23 +1,25 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
-<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+<script async="" data-goatcounter="https://eliorch.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link href="../main/site-theme.css" rel="stylesheet"/><script data-course="os" data-fam="os" data-footer="body" src="../main/site-theme.js"></script><!-- /mta-theme -->
 </head>
 <body>
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="cover" name="claude:viewport-fit-sides"/>
 <title>חוטים: מה משותף ומה לא · מערכות הפעלה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 /* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
 :root{
@@ -245,8 +247,6 @@ main bdi, .tr-note bdi{white-space:nowrap}
 .hero{padding:8px 0 4px;border-bottom:2px solid var(--line)}
 .hero h1{font-size:38px;margin:4px 0 8px}
 </style>
-
-
 <style id="theme2">
 /* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
 :root{
@@ -385,40 +385,40 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-<nav class="side" aria-label="תוכן העניינים">
-  <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
-  <a class="ch" href="intro.html">1 · מבוא</a>
-  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
-  <a class="ch" href="processes.html">3 · תהליכים</a>
-  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
-  <a class="ch" href="scheduling.html">4 · תזמון</a>
-  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
-  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
-  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
-  <a class="ch here" href="threads.html" aria-current="page">8 · מקביליות</a>
-  <a class="sec" href="#th-why" data-id="th-why">למה מקביליות</a>
-  <a class="sec" href="#th-what" data-id="th-what">תהליך מול חוט</a>
-  <a class="sec" href="#th-mem" data-id="th-mem">חוטים וזיכרון</a>
-  <a class="sec" href="pthreads.html#th-api" data-id="th-api">pthread_create ו-join</a>
-  <a class="sec" href="locks.html#th-race" data-id="th-race">Race condition</a>
-  <a class="sec" href="locks.html#th-cs" data-id="th-cs">קטע קריטי ומנעול</a>
-  <a class="sec" href="locks.html#th-props" data-id="th-props">שלוש התכונות</a>
-  <a class="sec" href="locks.html#th-tries" data-id="th-tries">ארבעה ניסיונות ופטרסון</a>
-  <a class="sec" href="atomic.html#th-tas" data-id="th-tas">Test-and-set</a>
-  <a class="sec" href="atomic.html#th-cas" data-id="th-cas">CAS, F&amp;A ו-ticket lock</a>
-  <a class="sec" href="atomic.html#th-wait" data-id="th-wait">yield, futex, היברידי</a>
-  <a class="sec" href="atomic.html#th-grain" data-id="th-grain">נעילה גסה ועדינה</a>
-  <a class="sec" href="lockperf.html#th-perf" data-id="th-perf">ביצועים, cache ו-ALock</a>
-  <a class="ch" href="sync.html">9 · סנכרון</a>
-  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
-  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
-  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
-  <a class="ch" href="files.html">12 · מערכות קבצים</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
-  <a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
-  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+<nav aria-label="תוכן העניינים" class="side">
+<a class="brand" href="index.html">מערכות הפעלה</a>
+<div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+<a class="ch" href="intro.html">1 · מבוא</a>
+<a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+<a class="ch" href="processes.html">3 · תהליכים</a>
+<a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+<a class="ch" href="scheduling.html">4 · תזמון</a>
+<a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+<a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+<a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+<a aria-current="page" class="ch here" href="threads.html">8 · מקביליות</a>
+<a class="sec" data-id="th-why" href="#th-why">למה מקביליות</a>
+<a class="sec" data-id="th-what" href="#th-what">תהליך מול חוט</a>
+<a class="sec" data-id="th-mem" href="#th-mem">חוטים וזיכרון</a>
+<a class="sec" data-id="th-api" href="pthreads.html#th-api">pthread_create ו-join</a>
+<a class="sec" data-id="th-race" href="locks.html#th-race">Race condition</a>
+<a class="sec" data-id="th-cs" href="locks.html#th-cs">קטע קריטי ומנעול</a>
+<a class="sec" data-id="th-props" href="locks.html#th-props">שלוש התכונות</a>
+<a class="sec" data-id="th-tries" href="locks.html#th-tries">ארבעה ניסיונות ופטרסון</a>
+<a class="sec" data-id="th-tas" href="atomic.html#th-tas">Test-and-set</a>
+<a class="sec" data-id="th-cas" href="atomic.html#th-cas">CAS, F&amp;A ו-ticket lock</a>
+<a class="sec" data-id="th-wait" href="atomic.html#th-wait">yield, futex, היברידי</a>
+<a class="sec" data-id="th-grain" href="atomic.html#th-grain">נעילה גסה ועדינה</a>
+<a class="sec" data-id="th-perf" href="lockperf.html#th-perf">ביצועים, cache ו-ALock</a>
+<a class="ch" href="sync.html">9 · סנכרון</a>
+<a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+<a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+<a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+<a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
+<a class="ch" href="files.html">12 · מערכות קבצים</a>
+<a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+<a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
+<a class="ch xlink" href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <script>(function(){var M={"th-api": "pthreads", "th-lab6": "pthreads", "th-dry": "pthreads", "abtrace": "pthreads", "th-race": "locks", "th-cs": "locks", "th-props": "locks", "th-tries": "locks", "th-sim": "locks", "lsim": "locks", "th-tas": "atomic", "th-cas": "atomic", "th-wait": "atomic", "th-grain": "atomic", "th-perf": "lockperf", "th-cache": "lockperf"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
@@ -428,8 +428,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h1>חוטים: מה משותף ומה לא</h1>
 <p class="hook">מה כל חוט מקבל לעצמו, ומה משותף לכל החוטים של אותו תהליך?</p>
 </div><p class="klead"><strong>חוט</strong> (<bdi dir="ltr">thread</bdi>) הוא מה שמריץ קוד בתוך תהליך. ה<strong>תהליך</strong> הוא המיכל: זיכרון, קבצים פתוחים ומזהה. לכל חוט יש אוגרים ומחסנית משלו, וכל השאר משותף. לכן חוטים מתאימים ל<strong>מקביליות</strong>: כמה חלקי עבודה שרצים יחד על כמה ליבות.</p>
-
-
 <h2 id="th-why">למה מקביליות</h2>
 <div class="kbox theory"><div class="kbox-h"><span>למה צריך לכתוב קוד מקבילי?</span></div><div class="kbox-b">
 <ul>
@@ -524,10 +522,11 @@ int main() {
     return 0;
 }</code></pre>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st">
 <p>התוכנית מדפיסה 42. <code>x</code> הוא משתנה מקומי במחסנית של החוט הראשי, אבל החוט <code>worker</code> קיבל את הכתובת שלו, ושתי המחסניות נמצאות באותו מרחב כתובות. לכן הכתיבה דרך <code>p</code> משנה את <code>x</code> עצמו.</p>
 <p>ה-<code>join</code> כאן הכרחי: בלעדיו <code>main</code> יכול להדפיס לפני שהחוט כתב, ו-<code>x</code> חייב להישאר חי כל זמן שהחוט משתמש בכתובת שלו.</p>
-<p>אם במקום חוט היה כאן <code>fork</code>, הבן היה משנה עותק משלו, וההורה היה מדפיס 7. נבדק בהרצה.</p>
-</div></details></div></div>
+<p>אם במקום חוט היה כאן <code>fork</code>, הבן היה משנה עותק משלו, וההורה היה מדפיס 7. נבדק בהרצה.</p></div>
+<div class="fin">מודפס 42.</div></div></details></div></div>
 <div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul>
 <li>מקביליות נותנת <bdi dir="ltr">speedup</bdi> (פיצול עבודה לליבות) או חפיפה (חוט אחד מחכה, אחר ממשיך).</li>
 <li>תהליכים כבדים לעבודה מקבילית: טבלת דפים לכל אחד, והחזרת תוצאות דורשת צינור. חוטים חולקים זיכרון ופותרים את שתי הבעיות.</li>
@@ -742,7 +741,6 @@ try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); h
   reset();
 })();
 </script>
-
 <script id="gloss2">
 /* ===== glossary tooltips =====
    Hovering (or tapping) a course term shows a short definition.
@@ -1021,6 +1019,5 @@ try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); h
 </script>
 </body>
 </html>
-
 </body>
 </html>

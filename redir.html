@@ -1,23 +1,25 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
-<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+<script async="" data-goatcounter="https://eliorch.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link href="../main/site-theme.css" rel="stylesheet"/><script data-course="os" data-fam="os" data-footer="body" src="../main/site-theme.js"></script><!-- /mta-theme -->
 </head>
 <body>
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="cover" name="claude:viewport-fit-sides"/>
 <title>exec ופעולות על קבצים · מערכות הפעלה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 /* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
 :root{
@@ -359,8 +361,6 @@ details.ch-table summary{cursor:pointer;color:var(--ink);font-size:14px}
 .fd-call{font-family:var(--f-mono);font-weight:600}
 .fd-note{display:block;color:var(--muted);font-size:13px}
 </style>
-
-
 <style id="theme2">
 /* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
 :root{
@@ -474,32 +474,32 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-<nav class="side" aria-label="תוכן העניינים">
-  <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
-  <a class="ch" href="intro.html">1 · מבוא</a>
-  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
-  <a class="ch" href="processes.html">3 · תהליכים</a>
-  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
-  <a class="ch" href="scheduling.html">4 · תזמון</a>
-  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
-  <a class="ch here" href="redir.html" aria-current="page">6 · הפניות וצינורות</a>
-  <a class="sec" href="#r-exec" data-id="r-exec">exec – מה נשמר</a>
-  <a class="sec" href="#r-files" data-id="r-files">פעולות על קבצים</a>
-  <a class="sec" href="pipes.html#r-redir" data-id="r-redir">הפניות ו-dup2</a>
-  <a class="sec" href="pipes.html#r-ipc" data-id="r-ipc">FIFO ו-pipe</a>
-  <a class="sec" href="pipes.html#r-ex" data-id="r-ex">תרגיל הפניה ושרשור</a>
-  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
-  <a class="ch" href="threads.html">8 · מקביליות</a>
-  <a class="ch" href="sync.html">9 · סנכרון</a>
-  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
-  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
-  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
-  <a class="ch" href="files.html">12 · מערכות קבצים</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
-  <a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
-  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+<nav aria-label="תוכן העניינים" class="side">
+<a class="brand" href="index.html">מערכות הפעלה</a>
+<div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+<a class="ch" href="intro.html">1 · מבוא</a>
+<a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+<a class="ch" href="processes.html">3 · תהליכים</a>
+<a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+<a class="ch" href="scheduling.html">4 · תזמון</a>
+<a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+<a aria-current="page" class="ch here" href="redir.html">6 · הפניות וצינורות</a>
+<a class="sec" data-id="r-exec" href="#r-exec">exec – מה נשמר</a>
+<a class="sec" data-id="r-files" href="#r-files">פעולות על קבצים</a>
+<a class="sec" data-id="r-redir" href="pipes.html#r-redir">הפניות ו-dup2</a>
+<a class="sec" data-id="r-ipc" href="pipes.html#r-ipc">FIFO ו-pipe</a>
+<a class="sec" data-id="r-ex" href="pipes.html#r-ex">תרגיל הפניה ושרשור</a>
+<a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+<a class="ch" href="threads.html">8 · מקביליות</a>
+<a class="ch" href="sync.html">9 · סנכרון</a>
+<a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+<a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+<a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+<a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
+<a class="ch" href="files.html">12 · מערכות קבצים</a>
+<a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+<a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
+<a class="ch xlink" href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <script>(function(){var M={"r-redir": "pipes", "r-ipc": "pipes", "pa1": "pipes", "pa2": "pipes", "r-ex": "pipes"};var h=decodeURIComponent(location.hash.slice(1));if(M[h])location.replace(M[h]+".html#"+h);})();</script>
 <main>
@@ -509,8 +509,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h1>מה נשמר אחרי <bdi dir="ltr">exec</bdi>, ופעולות על קבצים</h1>
 <p class="hook">מה נשאר בתהליך אחרי <code dir="ltr">exec</code>, ואיך פותחים, קוראים וכותבים קבצים.</p>
 </div><p class="klead"><strong><code dir="ltr">exec</code></strong> מחליפה את כל הזיכרון של התהליך, אבל הקבצים הפתוחים נשארים. קובץ פתוח מזוהה על ידי מספר שלם, <strong><bdi dir="ltr">file descriptor</bdi></strong> (בקיצור <bdi dir="ltr">FD</bdi>). על שני הדברים האלה בנויות ההפניות ב<a href="pipes.html">חלק הבא</a>.</p>
-
-
 <h2 id="r-exec">חזרה: <bdi dir="ltr">exec</bdi> – תוכנית אחרת באותו תהליך</h2>
 <p><code>execvp</code> טוען לתהליך הנוכחי את קובץ הריצה של תוכנית אחרת: ה-<bdi dir="ltr">Text</bdi>, ה-<bdi dir="ltr">Data</bdi>, ה-<bdi dir="ltr">Heap</bdi> וה-<bdi dir="ltr">Stack</bdi> נדרסים, ו-<code>main</code> של התוכנית החדשה מתחיל לרוץ. <strong>לא נוצר תהליך חדש</strong>, ו-<code>exec</code> שהצליח <strong>לא חוזר</strong>.</p>
 <div class="kbox theory"><div class="kbox-h"><span>מה נשמר אחרי <bdi dir="ltr">exec</bdi></span></div><div class="kbox-b">
@@ -534,10 +532,11 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 }</code></pre>
 <p>הריצו את התוכנית, ושורת הפלט הראשונה הייתה <code>PID: 300</code>. מה ההמשך?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
-<p><strong>"<bdi dir="ltr">PID: 300</bdi>" שוב ושוב, עד שעוצרים את התוכנית.</strong> <code>execvp</code> מריץ שוב את <code>main</code> של <code>myexec</code> <em>באותו תהליך</em>, כך שזו בעצם לולאה אינסופית. לא נוצר אף תהליך חדש, ולכן ה-<bdi dir="ltr">PID</bdi> לא משתנה והתוכנית גם לא תקרוס בגלל ריבוי תהליכים.</p>
+<div class="st">
+<p><code>execvp</code> מריץ שוב את <code>main</code> של <code>myexec</code> <em>באותו תהליך</em>, כך שזו בעצם לולאה אינסופית. לא נוצר אף תהליך חדש, ולכן ה-<bdi dir="ltr">PID</bdi> לא משתנה והתוכנית גם לא תקרוס בגלל ריבוי תהליכים.</p>
 <p>בהרצה: חמש השורות הראשונות היו אותו <bdi dir="ltr">PID</bdi> בדיוק.</p>
-<div class="trace" data-trace="ex24ba"></div>
-</div></details></div></div>
+<div class="trace" data-trace="ex24ba"></div></div>
+<div class="fin">"<bdi dir="ltr">PID: 300</bdi>" שוב ושוב, עד שעוצרים את התוכנית.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">24BB</bdi> · מה הפלט?</span></div><div class="kbox-b">
 <p>נתון הקוד של תוכנית בשם <code>execme</code>:</p>
 <pre><code class="language-c">int main()
@@ -550,11 +549,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 }</code></pre>
 <p>הריצו את התוכנית, והתהליך שנוצר קיבל את המזהה 300. מה הפלט?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
-<p><strong>אין פלט בכלל.</strong> ה-<code>printf</code> נמצא אחרי <code>execvp</code>, והוא ירוץ רק אם <code>exec</code> נכשל – וכאן כל הקריאות מצליחות.</p>
+<div class="st">
+<p>ה-<code>printf</code> נמצא אחרי <code>execvp</code>, והוא ירוץ רק אם <code>exec</code> נכשל – וכאן כל הקריאות מצליחות.</p>
 <p>מה כן קורה: כל תהליך יוצר ילד ומסתיים, והילד מריץ את <code>execme</code> מההתחלה – וחוזר חלילה. זו שרשרת אינסופית של תהליכים (300, 301, 302…), אבל בכל רגע חיים לכל היותר שניים, ולכן המערכת לא קורסת מריבוי תהליכים. כל ילד נשאר יתום ומאומץ על ידי <code>init</code>.</p>
 <p>בהרצה (עם הגבלה ל-6 דורות): אפס שורות פלט, וכל ילד מהדור השני והלאה דיווח שההורה שלו הוא <bdi dir="ltr">PID 1</bdi>.</p>
-<div class="trace" data-trace="ex24bb"></div>
-</div></details></div></div>
+<div class="trace" data-trace="ex24bb"></div></div>
+<div class="fin">אין פלט בכלל.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span><bdi dir="ltr">22BB</bdi> · פלט אפשרי, ומספר התהליכים</span></div><div class="kbox-b">
 <pre><code class="language-c">int main() {
     int r1 = fork() || fork();
@@ -580,25 +580,27 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 }</code></pre>
 <p>כתבו פלט אפשרי, וכמה תהליכים נוצרו. <strong>תזכורת:</strong> ב-<code>&amp;&amp;</code> וב-<code>||</code>, אם התוצאה כבר ידועה מהאופרנד הראשון, השני לא מבוצע.</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st"><div class="st-l">מה עושה כל תהליך</div>
 <div class="tbl"><table>
 <tr><th>תהליך</th><th>r1</th><th>r2</th><th>מה הוא מדפיס</th></tr>
 <tr><td>המקורי</td><td class="num">1</td><td>—</td><td><code>r1: TRUE</code> (דרך <code>echo</code>)</td></tr>
 <tr><td>הבן (מה-<bdi dir="ltr">fork</bdi> הראשון)</td><td class="num">1</td><td>—</td><td><code>r1: TRUE</code> (דרך <code>echo</code>)</td></tr>
 <tr><td>הנכד (מה-<bdi dir="ltr">fork</bdi> השני ב-<code>||</code>)</td><td class="num">0</td><td class="num">1</td><td><code>r1: FALSE</code>, ואחר כך <code>r2: TRUE</code> (דרך <code>echo</code>)</td></tr>
 <tr><td>שני בני הנכד</td><td class="num">0</td><td class="num">0</td><td><code>r2: FALSE</code> כל אחד</td></tr>
-</table></div>
+</table></div></div>
+<div class="st"><div class="st-l">הפלט</div>
 <pre><code>r1: TRUE
 r1: TRUE
 r1: FALSE
 r2: TRUE
 r2: FALSE
-r2: FALSE</code></pre>
+r2: FALSE</code></pre></div>
+<div class="st"><div class="st-l">מספר התהליכים</div>
 <p><strong>אף תהליך לא מדפיס <bdi dir="ltr">END</bdi>:</strong> שני התהליכים היחידים שמגיעים לשורה האחרונה הם בני הנכד, ואצלם <code>r1</code> ו-<code>r2</code> שניהם 0. <strong>נוצרו 5 תהליכים</strong> בסך הכל (כולל המקורי).</p>
 <p>בהרצה של 200 פעמים: תמיד בדיוק 6 שורות האלה ובלי <code>END</code>. סדר השורות יכול להשתנות, כי התהליכים רצים במקביל.</p>
-<div class="trace" data-trace="ex22bb"></div>
-</div></details></div></div>
+<div class="trace" data-trace="ex22bb"></div></div>
+<div class="fin">נוצרים 5 תהליכים, כולל המקורי. מודפסות 6 שורות: <bdi dir="ltr">r1: TRUE</bdi> פעמיים, <bdi dir="ltr">r1: FALSE</bdi> פעם אחת, <bdi dir="ltr">r2: TRUE</bdi> פעם אחת ו-<bdi dir="ltr">r2: FALSE</bdi> פעמיים.</div></div></details></div></div>
 <div class="kbox warn"><div class="kbox-h"><span>שתי טעויות נפוצות בשאלות האלה</span></div><div class="kbox-b"><ul><li><strong>לחשוב שה-<bdi dir="ltr">PID</bdi> עולה.</strong> <code dir="ltr">exec</code> לא יוצרת תהליך, ולכן המספר לא משתנה.</li><li><strong>לחשוב שהתוכנית תקרוס כמו רקורסיה.</strong> <code dir="ltr">exec</code> דורסת את הזיכרון ולא מוסיפה עליו.</li></ul></div></div>
-
 <h2 id="r-files">פעולות על קבצים</h2>
 <p>ברמת מערכת ההפעלה קובץ פתוח מזוהה על ידי מספר שלם – <strong>file descriptor</strong> (<bdi dir="ltr">FD</bdi>). זה המקביל של <code>FILE*</code> בספריית <bdi dir="ltr">C</bdi>, אבל ברמה נמוכה יותר.</p>
 <div class="fn"><div class="fn-sig">int open(const char* pathname, int flags, mode_t mode);</div><div class="fn-body"><dl>
@@ -1154,7 +1156,6 @@ document.querySelectorAll('.tree').forEach(el => {
   addEventListener('scroll', upd, { passive: true }); upd();
 })();
 </script>
-
 <script>
 /* ================= FD table widget ================= */
 (function () {
@@ -1516,6 +1517,5 @@ document.querySelectorAll('.tree').forEach(el => {
 </script>
 </body>
 </html>
-
 </body>
 </html>

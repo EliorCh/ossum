@@ -1,24 +1,26 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
-<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+<script async="" data-goatcounter="https://eliorch.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link href="../main/site-theme.css" rel="stylesheet"/><script data-course="os" data-fam="os" data-footer="body" src="../main/site-theme.js"></script><!-- /mta-theme -->
 </head>
 <body>
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="cover" name="claude:viewport-fit-sides"/>
 <title>חישובי גדלים: טבלה לינארית והיררכית · מערכות הפעלה</title>
-<link rel="stylesheet" href="../main/katex/katex.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link href="../main/katex/katex.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 /* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
 :root{
@@ -337,8 +339,6 @@ figure.ch svg{width:100%;height:auto;display:block;touch-action:none}
 details.ch-table{margin-top:10px}
 details.ch-table summary{cursor:pointer;color:var(--ink);font-size:14px}
 </style>
-
-
 <style id="theme2">
 /* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
 :root{
@@ -452,38 +452,38 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-<nav class="side" aria-label="תוכן העניינים">
-  <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
-  <a class="ch" href="intro.html">1 · מבוא</a>
-  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
-  <a class="ch" href="processes.html">3 · תהליכים</a>
-  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
-  <a class="ch" href="scheduling.html">4 · תזמון</a>
-  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
-  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
-  <a class="ch here" href="vmem.html" aria-current="page">7 · זיכרון וירטואלי</a>
-  <a class="sec" href="vmem.html#vm-why" data-id="vm-why">למה צריך וירטואליזציה</a>
-  <a class="sec" href="vmem.html#vm-bb" data-id="vm-bb">Base and Bounds</a>
-  <a class="sec" href="vmem.html#vm-seg" data-id="vm-seg">Segmentation</a>
-  <a class="sec" href="vmem.html#vm-free" data-id="vm-free">ניהול מקום פנוי</a>
-  <a class="sec" href="paging.html#vm-paging" data-id="vm-paging">Paging</a>
-  <a class="sec" href="paging.html#vm-trans" data-id="vm-trans">תרגום כתובת</a>
-  <a class="sec" href="tlb.html#vm-tlb" data-id="vm-tlb">טבלת דפים ו-TLB</a>
-  <a class="sec" href="tlb.html#vm-ml" data-id="vm-ml">טבלה רב-שלבית</a>
-  <a class="sec" href="#vm-size" data-id="vm-size">חישובי גדלים</a>
-  <a class="sec" href="swap.html#vm-swap" data-id="vm-swap">Swapping ו-Page Fault</a>
-  <a class="sec" href="replace.html#vm-repl" data-id="vm-repl">מדיניות החלפת דפים</a>
-  <a class="ch" href="threads.html">8 · מקביליות</a>
-  <a class="ch" href="sync.html">9 · סנכרון</a>
-  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
-  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
-  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
-  <a class="ch" href="files.html">12 · מערכות קבצים</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
-  <a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
-  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+<nav aria-label="תוכן העניינים" class="side">
+<a class="brand" href="index.html">מערכות הפעלה</a>
+<div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+<a class="ch" href="intro.html">1 · מבוא</a>
+<a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+<a class="ch" href="processes.html">3 · תהליכים</a>
+<a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+<a class="ch" href="scheduling.html">4 · תזמון</a>
+<a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+<a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+<a aria-current="page" class="ch here" href="vmem.html">7 · זיכרון וירטואלי</a>
+<a class="sec" data-id="vm-why" href="vmem.html#vm-why">למה צריך וירטואליזציה</a>
+<a class="sec" data-id="vm-bb" href="vmem.html#vm-bb">Base and Bounds</a>
+<a class="sec" data-id="vm-seg" href="vmem.html#vm-seg">Segmentation</a>
+<a class="sec" data-id="vm-free" href="vmem.html#vm-free">ניהול מקום פנוי</a>
+<a class="sec" data-id="vm-paging" href="paging.html#vm-paging">Paging</a>
+<a class="sec" data-id="vm-trans" href="paging.html#vm-trans">תרגום כתובת</a>
+<a class="sec" data-id="vm-tlb" href="tlb.html#vm-tlb">טבלת דפים ו-TLB</a>
+<a class="sec" data-id="vm-ml" href="tlb.html#vm-ml">טבלה רב-שלבית</a>
+<a class="sec" data-id="vm-size" href="#vm-size">חישובי גדלים</a>
+<a class="sec" data-id="vm-swap" href="swap.html#vm-swap">Swapping ו-Page Fault</a>
+<a class="sec" data-id="vm-repl" href="replace.html#vm-repl">מדיניות החלפת דפים</a>
+<a class="ch" href="threads.html">8 · מקביליות</a>
+<a class="ch" href="sync.html">9 · סנכרון</a>
+<a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+<a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+<a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+<a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
+<a class="ch" href="files.html">12 · מערכות קבצים</a>
+<a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+<a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
+<a class="ch xlink" href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
 <section class="chapter" id="ch7" style="margin-top:8px">
@@ -492,8 +492,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h1>חישובי גדלים: טבלת דפים היררכית</h1>
 <p class="hook">כמה רמות צריך, וכמה זיכרון תופסת טבלה שמחולקת לרמות?</p>
 </div><p class="klead">ב<strong>טבלה היררכית</strong> כל חלק של הטבלה תופס דף אחד. לכן בכל חלק יש <span class="ltr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> רשומות, וכל רמה משתמשת ב-<span class="ltr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>k</mi></mrow><annotation encoding="application/x-tex">\log_2 k</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> ביטים ממספר הדף. חלק שאין בו אף דף בשימוש לא נשמר בכלל, וזה מה שחוסך מקום.</p>
-
-
 <h2 id="vm-multi">השיטה, ושאלות ממבחנים</h2>
 <p>כל הדוגמאות בעמוד הן שאלות ממבחנים. החישובים של היסט, מספר דף ומספר מסגרת מוסברים ב<a href="vmsize.html">חלק הקודם</a>.</p>
 <h3>טבלה היררכית</h3>
@@ -515,16 +513,17 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <div class="kbox exercise"><div class="kbox-h"><span>22AA שאלה 6.2 · כמה רמות</span></div><div class="kbox-b">
 <p>זיכרון וירטואלי של <bdi dir="ltr">32GB</bdi>, דף של <bdi dir="ltr">4KB</bdi>, וכל <bdi dir="ltr">PTE</bdi> (בכל רמה) הוא 32 ביטים. כל טבלה בדף אחד בדיוק. כמה רמות צריך כדי למפות את מרחב הכתובות?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st">
 <span class="fline">k = 4KB / 4B = 1024 = 2^10</span>
 <span class="fline">VPN = 35 − 12 = 23 bits</span>
-<span class="fline">23 = 3 + 10 + 10</span>
-<p><strong>3 רמות:</strong> 10 ביטים לכל אחת משתי הרמות התחתונות, ו-3 ביטים לרמה העליונה (שבה רק 8 רשומות בשימוש).</p>
-</div></details></div></div>
+<span class="fline">23 = 3 + 10 + 10</span></div>
+<div class="fin"><strong>3 רמות:</strong> 10 ביטים לכל אחת משתי הרמות התחתונות, ו-3 ביטים לרמה העליונה (שבה רק 8 רשומות בשימוש).</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span>22BA שאלה 6 · מספר המסגרות של טבלה מלאה</span></div><div class="kbox-b">
 <p>דף של <bdi dir="ltr">4KB</bdi>. כל <bdi dir="ltr">PTE</bdi> מכיל מספר מסגרת ועוד ביט <bdi dir="ltr">present</bdi> בלבד, ל-<bdi dir="ltr">PTE</bdi> ול-<bdi dir="ltr">PDE</bdi> אותו גודל, וכל טבלה בדף אחד בדיוק.</p>
 <p>(א) לתהליך שמשתמש בכל הדפים שלו, טבלה ב-3 רמות תופסת <bdi dir="ltr">1 + 2048 + 2048²</bdi> מסגרות. מה מרחב הכתובות, ומה הזיכרון הפיזי המקסימלי?</p>
 <p>(ב) ואם טבלה ב-2 רמות תופסת <bdi dir="ltr">1 + 1024</bdi> מסגרות?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st">
 <div class="tbl"><table>
 <tr><th></th><th>(א)</th><th>(ב)</th></tr>
 <tr><td>רשומות בטבלה</td><td class="mono">k = 2048 = 2^11</td><td class="mono">k = 1024 = 2^10</td></tr>
@@ -533,16 +532,19 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>זיכרון פיזי</td><td class="mono">2^15 × 2^12 = 128MB</td><td class="mono">2^31 × 2^12 = 8TB</td></tr>
 <tr><td><bdi dir="ltr">VPN</bdi></td><td class="mono">3 × 11 = 33 bits</td><td class="mono">2 × 10 = 20 bits</td></tr>
 <tr><td>מרחב כתובות</td><td class="mono">2^33 × 2^12 = 32TB</td><td class="mono">2^20 × 2^12 = 4GB</td></tr>
-</table></div>
-</div></details></div></div>
+</table></div></div>
+<div class="fin">(א) מרחב כתובות של <bdi dir="ltr">32TB</bdi> וזיכרון פיזי של <bdi dir="ltr">128MB</bdi>. (ב) מרחב כתובות של <bdi dir="ltr">4GB</bdi> וזיכרון פיזי של <bdi dir="ltr">8TB</bdi>.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span>24AB שאלה 6.2–6.3 · מינימום ומקסימום עם סגמנטים</span></div><div class="kbox-b">
 <p>כתובת וירטואלית של 32 ביטים, דף של <bdi dir="ltr">4KB</bdi>, <bdi dir="ltr">PTE</bdi> של 4 בתים, וטבלה היררכית שבה כל חלק בגודל דף.</p>
 <p>(א) תהליך משתמש ב-<bdi dir="ltr">128KB</bdi> החל מכתובת 0. כמה רמות, כמה זיכרון תופסות כל הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
 <p>(ב) תהליך אחר משתמש בסגמנט קוד של <bdi dir="ltr">48KB</bdi> מכתובת <bdi dir="ltr">0x1000000</bdi>, סגמנט נתונים של <bdi dir="ltr">600KB</bdi> מכתובת <bdi dir="ltr">0x8000000</bdi>, ומחסנית של <bdi dir="ltr">64KB</bdi> מכתובת <bdi dir="ltr">0xF0000000</bdi>. כמה זיכרון תופסות הטבלאות, וכמה כניסות <bdi dir="ltr">valid</bdi>?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st"><div class="st-l">כמה רמות</div>
 <span class="fline">k = 4KB / 4B = 1024 → 10 bits per level</span>
-<span class="fline">VPN = 20 bits = 10 + 10 → 2 levels</span>
-<p>(א) 32 הדפים (0 עד 31) כולם בטבלה הראשונה של הרמה התחתונה: טבלה אחת בכל רמה, כלומר <bdi dir="ltr">8KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 32 ברמה התחתונה ועוד אחת ברמה העליונה – <strong>33</strong>.</p>
+<span class="fline">VPN = 20 bits = 10 + 10 → 2 levels</span></div>
+<div class="st"><div class="st-l">התהליך הראשון</div>
+<p>(א) 32 הדפים (0 עד 31) כולם בטבלה הראשונה של הרמה התחתונה: טבלה אחת בכל רמה, כלומר <bdi dir="ltr">8KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 32 ברמה התחתונה ועוד אחת ברמה העליונה – <strong>33</strong>.</p></div>
+<div class="st"><div class="st-l">התהליך השני</div>
 <p>(ב) כל טבלה ברמה התחתונה מכסה <bdi dir="ltr">4MB</bdi> (10 הביטים העליונים של הכתובת). כל אחד מהסגמנטים נכנס כולו בטבלה אחת, ושלושתם בטבלאות שונות:</p>
 <div class="tbl"><table>
 <tr><th>סגמנט</th><th>טבלה ברמה התחתונה</th><th class="num">כניסות <bdi dir="ltr">valid</bdi></th></tr>
@@ -550,8 +552,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>נתונים</td><td class="mono">0x8000000 / 4MB = 32</td><td class="num">600K / 4K = 150</td></tr>
 <tr><td>מחסנית</td><td class="mono">0xF0000000 / 4MB = 960</td><td class="num">64K / 4K = 16</td></tr>
 </table></div>
-<p>טבלה עליונה ועוד 3 תחתונות: 4 דפים, כלומר <bdi dir="ltr">16KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 3 ברמה העליונה ועוד <bdi dir="ltr">12 + 150 + 16</bdi> – בסך הכל <strong>181</strong>.</p>
-</div></details></div></div>
+<p>טבלה עליונה ועוד 3 תחתונות: 4 דפים, כלומר <bdi dir="ltr">16KB</bdi>. כניסות <bdi dir="ltr">valid</bdi>: 3 ברמה העליונה ועוד <bdi dir="ltr">12 + 150 + 16</bdi> – בסך הכל <strong>181</strong>.</p></div>
+<div class="fin">(א) 2 רמות, <bdi dir="ltr">8KB</bdi> ו-33 כניסות <bdi dir="ltr">valid</bdi>. (ב) <bdi dir="ltr">16KB</bdi> ו-181 כניסות <bdi dir="ltr">valid</bdi>.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span>24BB שאלה 6 · מטבלה נתונה לכל הגדלים</span></div><div class="kbox-b">
 <p>טבלה היררכית ב-3 רמות, כל טבלה בדף אחד בדיוק, וכל <bdi dir="ltr">PTE</bdi> בגודל 16 ביטים. החלק הראשון ברמה התחתונה (<bdi dir="ltr">PT0</bdi>, המיפויים לדפים 0 עד 15) הוא:</p>
 <div class="tbl"><table>
@@ -575,10 +577,13 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </table></div>
 <p>בכל רשומה יש גם 4 ביטים של ריפוד (0000). (א) מה גודל הזיכרון הפיזי המקסימלי? (ב) מה גודל הזיכרון הווירטואלי של תהליך? (ג) התהליך משתמש בעוד 15 דפים, ו-3 מהם רצופים (לכולם <bdi dir="ltr">P = 0</bdi>). כמה זיכרון תתפוס כל טבלת הדפים, וכמה כניסות <bdi dir="ltr">valid</bdi> יהיו, במינימום ובמקסימום?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st"><div class="st-l">הזיכרון הפיזי</div>
 <p>(א) בטבלה 16 רשומות של 2 בתים, והיא בגודל דף – הדף הוא <bdi dir="ltr">32B</bdi>. ה-<bdi dir="ltr">PFN</bdi> הוא 8 ביטים:</p>
-<span class="fline">2^8 × 32B = 8KB</span>
+<span class="fline">2^8 × 32B = 8KB</span></div>
+<div class="st"><div class="st-l">הזיכרון הווירטואלי</div>
 <p>(ב) 16 רשומות בכל טבלה, 3 רמות:</p>
-<span class="fline">16³ × 32B = 4096 × 32B = 128KB</span>
+<span class="fline">16³ × 32B = 4096 × 32B = 128KB</span></div>
+<div class="st"><div class="st-l">עוד 15 דפים</div>
 <p>(ג) ב-<bdi dir="ltr">PT0</bdi> יש 13 כניסות <bdi dir="ltr">valid</bdi> (כל השורות חוץ מ-0, 3, 14).</p>
 <div class="tbl"><table>
 <tr><th></th><th>מינימום</th><th>מקסימום</th></tr>
@@ -586,8 +591,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>טבלאות</td><td class="mono">1 + 1 + 2 = 4</td><td class="mono">1 + 15 + 15 = 31</td></tr>
 <tr><td>זיכרון</td><td class="mono">4 × 32B = 128B</td><td class="mono">31 × 32B = 992B</td></tr>
 <tr><td>כניסות <bdi dir="ltr">valid</bdi></td><td class="mono">1 + 2 + 13 + 15 = 31</td><td class="mono">15 + 15 + 13 + 15 = 58</td></tr>
-</table></div>
-</div></details></div></div>
+</table></div></div>
+<div class="fin">(א) <bdi dir="ltr">8KB</bdi>. (ב) <bdi dir="ltr">128KB</bdi>. (ג) במינימום <bdi dir="ltr">128B</bdi> ו-31 כניסות <bdi dir="ltr">valid</bdi>, ובמקסימום <bdi dir="ltr">992B</bdi> ו-58 כניסות.</div></div></details></div></div>
 <h3><bdi dir="ltr">TLB</bdi> במבחנים</h3>
 <div class="kbox exercise"><div class="kbox-h"><span>25AC שאלה 2 · הגדלת ה-<bdi dir="ltr">TLB</bdi></span></div><div class="kbox-b">
 <p>אם נגדיל את ה-<bdi dir="ltr">TLB</bdi>:</p>
@@ -599,8 +604,9 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <li>כל התשובות האחרות אינן נכונות.</li>
 </ol>
 <details class="sol"><summary>פתרון</summary><div class="ans">
-<p><strong>כל התשובות האחרות אינן נכונות.</strong> ה-<bdi dir="ltr">TLB</bdi> הוא מטמון בחומרה, בתוך המעבד. הוא לא מחזיק את טבלת הדפים ולא מחליף אותה, ולכן אין קשר בין הגודל שלו לבין המקום ב-<bdi dir="ltr">RAM</bdi> – הוא רק חוסך גישות לטבלה. והגדלה יכולה גם להקטין את ה-<bdi dir="ltr">hit ratio</bdi> (למשל עם מדיניות פינוי כמו <bdi dir="ltr">FIFO</bdi> – אנומליית <bdi dir="ltr">Belady</bdi>).</p>
-</div></details></div></div>
+<div class="st">
+<p>ה-<bdi dir="ltr">TLB</bdi> הוא מטמון בחומרה, בתוך המעבד. הוא לא מחזיק את טבלת הדפים ולא מחליף אותה, ולכן אין קשר בין הגודל שלו לבין המקום ב-<bdi dir="ltr">RAM</bdi> – הוא רק חוסך גישות לטבלה. והגדלה יכולה גם להקטין את ה-<bdi dir="ltr">hit ratio</bdi> (למשל עם מדיניות פינוי כמו <bdi dir="ltr">FIFO</bdi> – אנומליית <bdi dir="ltr">Belady</bdi>).</p></div>
+<div class="fin">כל התשובות האחרות אינן נכונות.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span>23SA שאלה 6 · מה אפשר להסיק מתוכן ה-<bdi dir="ltr">TLB</bdi></span></div><div class="kbox-b">
 <p>כתובת וירטואלית של 32 ביט וזיכרון פיזי של <bdi dir="ltr">1GB</bdi>. כל <bdi dir="ltr">PTE</bdi> הוא 3 בתים: 6 ביטים לסטטוס, ואף ביט לא משמש לריפוד. תהליך הריץ את הקוד הבא (<bdi dir="ltr">M</bdi> ו-<bdi dir="ltr">N</bdi> קבועים):</p>
 <pre><code class="language-c">int arr[N];
@@ -615,19 +621,21 @@ for (int i = 0; i &lt; N; i += step)
 </table></div>
 <p>(א) מה גודל הדף? (ב) בגישה הראשונה (<bdi dir="ltr">i = 0</bdi>) התהליך פנה לכתובת <bdi dir="ltr">0x2008</bdi>. מה הכתובת הפיזית שבה מתחיל המערך? (ג) מה הגודל המינימלי והמקסימלי של <bdi dir="ltr">N</bdi>, אם <bdi dir="ltr">int</bdi> הוא 4 בתים?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st"><div class="st-l">גודל הדף</div>
 <p>(א) ה-<bdi dir="ltr">PFN</bdi> הוא <bdi dir="ltr">24 − 6 = 18</bdi> ביטים, והכתובת הפיזית 30 ביטים:</p>
-<span class="fline">offset = 30 − 18 = 12 bits → 4KB</span>
+<span class="fline">offset = 30 − 18 = 12 bits → 4KB</span></div>
+<div class="st"><div class="st-l">הכתובת הפיזית</div>
 <p>(ב) ההיסט הוא 3 הספרות האחרונות בבסיס 16: דף 2, היסט <bdi dir="ltr">008</bdi>. דף 2 במסגרת <bdi dir="ltr">11B</bdi>:</p>
-<span class="fline">0x2008 → 0x11B008</span>
+<span class="fline">0x2008 → 0x11B008</span></div>
+<div class="st"><div class="st-l">הגודל של <bdi dir="ltr">N</bdi></div>
 <p>(ג) איבר <bdi dir="ltr">i</bdi> נמצא בכתובת <bdi dir="ltr">0x2008 + 4i</bdi>. בדף 2 נמצאים האיברים 0 עד 1021, ובדף 3 האיברים 1022 עד 2045.</p>
 <ul>
 <li><strong>מינימום 1023:</strong> כדי לגעת בדף 3 צריך גישה לאיבר 1022 לפחות.</li>
 <li><strong>מקסימום 4090:</strong> עם <bdi dir="ltr">M = 2045</bdi> ניגשים רק לאיברים 0 ו-2045. הגישה הבאה, לאיבר 4090, לא קרתה – ולכן <bdi dir="ltr">N ≤ 4090</bdi>.</li>
-</ul>
-<p><strong>יש כאן כמה תשובות אפשריות.</strong> החישוב למעלה מניח שהמערך מתחיל ב-<code dir="ltr">0x2008</code>, כמו בסעיף (ב). הפתרון הרשמי לא מניח את זה, ולכן מתקבל שם מינימום 2 (המערך מתחיל 4 בתים לפני סוף דף 2) ומקסימום אחר.</p>
+</ul></div>
+<div class="st"><div class="st-l">יש כאן כמה תשובות אפשריות</div>
+<p>החישוב למעלה מניח שהמערך מתחיל ב-<code dir="ltr">0x2008</code>, כמו בסעיף (ב). הפתרון הרשמי לא מניח את זה, ולכן מתקבל שם מינימום 2 (המערך מתחיל 4 בתים לפני סוף דף 2) ומקסימום אחר.</p>
 <div class="kbox warn"><div class="kbox-h"><span>כותבים את ההנחה</span></div><div class="kbox-b">
-
-
 <p>אם המערך מתחיל בדיוק בתחילת דף 2, המקסימום הוא 4094:</p>
 <span class="fline">8KB / 4B = 2048 → indices 0 … 2047</span>
 <span class="fline">M = 2047 → accesses i = 0, i = 2047</span>
@@ -635,8 +643,8 @@ for (int i = 0; i &lt; N; i += step)
 <p>בפתרון הרשמי כתוב 4093, וזו כנראה טעות של 1.</p>
 <p><strong>למה המינימום הוא 2 ולא 1?</strong> משתנים מיושרים: <code dir="ltr">int</code> של 4 בתים מתחיל תמיד בכתובת שמתחלקת ב-4, ולכן הוא לא יכול להתפרס על שני דפים.</p>
 <p><strong>במבחן:</strong> כתבו במפורש איזו הנחה בחרתם על תחילת המערך.</p>
-</div></div>
-</div></details></div></div>
+</div></div></div>
+<div class="fin">(א) <bdi dir="ltr">4KB</bdi>. (ב) <bdi dir="ltr">0x11B008</bdi>. (ג) אם המערך מתחיל ב-<bdi dir="ltr">0x2008</bdi>, המינימום הוא 1023 והמקסימום 4090.</div></div></details></div></div>
 <div class="kbox summary"><div class="kbox-h"><span>סיכום החלק</span></div><div class="kbox-b"><ul><li><strong>בכל טבלה</strong> יש <span class="ltr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span> רשומות: גודל הדף חלקי גודל הרשומה.</li><li><strong>מספר הרמות</strong> הוא ביטי מספר הדף חלקי <span class="ltr"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>k</mi></mrow><annotation encoding="application/x-tex">\log_2 k</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></span>, מעוגל למעלה. הרמה העליונה מקבלת את השארית.</li><li><strong>כשכל הדפים בשימוש</strong>, טבלה היררכית גדולה מלינארית. היא חוסכת רק כשרוב המרחב ריק.</li><li><strong>במינימום</strong> כל הדפים נמצאים באותה טבלה תחתונה. <strong>במקסימום</strong> הם מפוזרים בין כמה שיותר טבלאות.</li><li><strong>הגדלת ה-<bdi dir="ltr">TLB</bdi></strong> לא תופסת מקום ב-<bdi dir="ltr">RAM</bdi>, ולא בהכרח מגדילה את שיעור הפגיעה.</li></ul></div></div>
 </section>
 <nav aria-label="מעבר בין נושאים" class="pager">
@@ -1108,8 +1116,7 @@ document.querySelectorAll('.tree').forEach(el => {
   addEventListener('scroll', upd, { passive: true }); upd();
 })();
 </script>
-
-<script type="application/json" id="work-data">{"rand":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[0.9,22.3,35.1,44.2,51.6,57.5,62.8,67.4,71.5,75.2,78.5,81.7,84.5,87.0,89.3,91.4,93.3,95.0,96.5,97.9,99.0],"LRU":[0.9,5.0,10.0,15.0,20.0,25.0,29.8,34.5,39.3,44.4,49.6,54.5,59.4,64.3,69.5,74.4,79.0,84.2,89.2,94.1,99.0],"FIFO":[0.9,5.0,10.2,14.7,20.0,24.6,29.5,34.6,39.6,44.5,49.4,54.3,58.9,63.8,69.3,74.9,79.4,84.8,89.1,94.0,99.0],"RAND":[0.9,4.8,9.5,15.0,20.1,24.9,29.2,35.2,39.7,43.9,49.9,54.4,59.8,64.5,69.1,74.4,78.6,84.6,89.5,94.5,99.0],"CLOCK":[0.9,5.0,10.1,14.8,19.6,24.9,29.6,34.3,39.4,44.3,49.5,54.4,59.4,64.2,69.0,74.1,79.2,84.0,89.1,94.2,99.0]},"8020":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[3.0,40.2,60.3,72.7,80.6,85.3,87.9,89.8,91.4,92.6,93.6,94.5,95.3,96.0,96.6,97.2,97.7,98.1,98.5,98.8,99.0],"LRU":[3.0,15.8,31.3,45.8,58.2,69.8,77.0,81.7,84.5,86.2,87.4,88.7,89.9,91.0,92.1,93.2,94.4,95.7,96.7,97.9,99.0],"FIFO":[3.0,15.4,29.9,42.1,52.6,60.5,66.4,71.2,75.4,78.5,81.3,83.8,86.0,88.0,89.8,91.3,93.0,94.7,96.5,97.5,99.0],"RAND":[3.0,16.0,29.8,43.1,52.8,61.1,66.9,72.3,75.7,78.2,82.1,83.9,85.9,88.0,89.8,91.7,93.5,95.0,96.2,97.5,99.0],"CLOCK":[3.0,15.5,30.5,43.9,56.0,66.3,73.6,79.0,82.5,85.2,87.0,88.5,89.8,91.1,92.1,93.2,94.5,95.5,96.7,97.9,99.0]},"loop":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[0.0,8.2,18.3,28.4,38.6,48.8,58.9,69.0,79.2,89.3,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"LRU":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"FIFO":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"RAND":[0.0,0.0,0.7,3.7,10.3,19.5,32.0,46.4,62.8,80.1,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"CLOCK":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5]}}</script>
+<script id="work-data" type="application/json">{"rand":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[0.9,22.3,35.1,44.2,51.6,57.5,62.8,67.4,71.5,75.2,78.5,81.7,84.5,87.0,89.3,91.4,93.3,95.0,96.5,97.9,99.0],"LRU":[0.9,5.0,10.0,15.0,20.0,25.0,29.8,34.5,39.3,44.4,49.6,54.5,59.4,64.3,69.5,74.4,79.0,84.2,89.2,94.1,99.0],"FIFO":[0.9,5.0,10.2,14.7,20.0,24.6,29.5,34.6,39.6,44.5,49.4,54.3,58.9,63.8,69.3,74.9,79.4,84.8,89.1,94.0,99.0],"RAND":[0.9,4.8,9.5,15.0,20.1,24.9,29.2,35.2,39.7,43.9,49.9,54.4,59.8,64.5,69.1,74.4,78.6,84.6,89.5,94.5,99.0],"CLOCK":[0.9,5.0,10.1,14.8,19.6,24.9,29.6,34.3,39.4,44.3,49.5,54.4,59.4,64.2,69.0,74.1,79.2,84.0,89.1,94.2,99.0]},"8020":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[3.0,40.2,60.3,72.7,80.6,85.3,87.9,89.8,91.4,92.6,93.6,94.5,95.3,96.0,96.6,97.2,97.7,98.1,98.5,98.8,99.0],"LRU":[3.0,15.8,31.3,45.8,58.2,69.8,77.0,81.7,84.5,86.2,87.4,88.7,89.9,91.0,92.1,93.2,94.4,95.7,96.7,97.9,99.0],"FIFO":[3.0,15.4,29.9,42.1,52.6,60.5,66.4,71.2,75.4,78.5,81.3,83.8,86.0,88.0,89.8,91.3,93.0,94.7,96.5,97.5,99.0],"RAND":[3.0,16.0,29.8,43.1,52.8,61.1,66.9,72.3,75.7,78.2,82.1,83.9,85.9,88.0,89.8,91.7,93.5,95.0,96.2,97.5,99.0],"CLOCK":[3.0,15.5,30.5,43.9,56.0,66.3,73.6,79.0,82.5,85.2,87.0,88.5,89.8,91.1,92.1,93.2,94.5,95.5,96.7,97.9,99.0]},"loop":{"sizes":[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100],"OPT":[0.0,8.2,18.3,28.4,38.6,48.8,58.9,69.0,79.2,89.3,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"LRU":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"FIFO":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"RAND":[0.0,0.0,0.7,3.7,10.3,19.5,32.0,46.4,62.8,80.1,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5],"CLOCK":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5,99.5]}}</script>
 <script>
 /* ================= virtual-memory widgets ================= */
 (function () {
@@ -1724,6 +1731,5 @@ document.querySelectorAll('.tree').forEach(el => {
 </script>
 </body>
 </html>
-
 </body>
 </html>

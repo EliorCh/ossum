@@ -1,8 +1,9 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <style>[hidden]{display:none!important}img{max-width:100%}
 /* ---- chapters 11-12 widgets ---- */
 .ds-in{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0}
@@ -22,20 +23,21 @@ table.raid td.hit{outline:2.5px solid var(--ink);outline-offset:-2.5px;font-weig
 .vs-map .i{background:var(--theory-bg)}
 .vs-map .d{background:var(--example-bg)}
 </style>
-<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+<script async="" data-goatcounter="https://eliorch.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link href="../main/site-theme.css" rel="stylesheet"/><script data-course="os" data-fam="os" data-footer="body" src="../main/site-theme.js"></script><!-- /mta-theme -->
 </head>
 <body>
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="cover" name="claude:viewport-fit-sides"/>
 <title>מנהלי התקן · מערכות הפעלה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 /* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
 :root{
@@ -263,8 +265,6 @@ main bdi, .tr-note bdi{white-space:nowrap}
 .hero{padding:8px 0 4px;border-bottom:2px solid var(--line)}
 .hero h1{font-size:38px;margin:4px 0 8px}
 </style>
-
-
 <style id="theme2">
 /* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
 :root{
@@ -403,36 +403,36 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-<nav class="side" aria-label="תוכן העניינים">
-  <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
-  <a class="ch" href="intro.html">1 · מבוא</a>
-  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
-  <a class="ch" href="processes.html">3 · תהליכים</a>
-  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
-  <a class="ch" href="scheduling.html">4 · תזמון</a>
-  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
-  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
-  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
-  <a class="ch" href="threads.html">8 · מקביליות</a>
-  <a class="ch" href="sync.html">9 · סנכרון</a>
-  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
-  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
-  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
-  <a class="ch" href="files.html">12 · מערכות קבצים</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
-  <a class="ch here" href="drivers.html" aria-current="page">🔌 מנהלי התקן</a>
-  <a class="sec" href="#dr-what" data-id="dr-what">מה זה דרייבר</a>
-  <a class="sec" href="#dr-file" data-id="dr-file">כל דבר הוא קובץ</a>
-  <a class="sec" href="#dr-steps" data-id="dr-steps">שלושת השלבים</a>
-  <a class="sec" href="#dr-ops" data-id="dr-ops">הפעולות על ההתקן</a>
-  <a class="sec" href="#dr-zero" data-id="dr-zero">דוגמה 1: התקן אפס</a>
-  <a class="sec" href="#dr-ioctl" data-id="dr-ioctl">ioctl</a>
-  <a class="sec" href="#dr-const" data-id="dr-const">דוגמה 2: ערך קבוע</a>
-  <a class="sec" href="#dr-caesar" data-id="dr-caesar">תרגיל: צופן קיסר</a>
-  <a class="sec" href="#dr-exam" data-id="dr-exam">שאלות ממבחנים</a>
-  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+<nav aria-label="תוכן העניינים" class="side">
+<a class="brand" href="index.html">מערכות הפעלה</a>
+<div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+<a class="ch" href="intro.html">1 · מבוא</a>
+<a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+<a class="ch" href="processes.html">3 · תהליכים</a>
+<a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+<a class="ch" href="scheduling.html">4 · תזמון</a>
+<a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+<a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+<a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+<a class="ch" href="threads.html">8 · מקביליות</a>
+<a class="ch" href="sync.html">9 · סנכרון</a>
+<a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+<a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+<a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+<a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
+<a class="ch" href="files.html">12 · מערכות קבצים</a>
+<a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+<a aria-current="page" class="ch here" href="drivers.html">🔌 מנהלי התקן</a>
+<a class="sec" data-id="dr-what" href="#dr-what">מה זה דרייבר</a>
+<a class="sec" data-id="dr-file" href="#dr-file">כל דבר הוא קובץ</a>
+<a class="sec" data-id="dr-steps" href="#dr-steps">שלושת השלבים</a>
+<a class="sec" data-id="dr-ops" href="#dr-ops">הפעולות על ההתקן</a>
+<a class="sec" data-id="dr-zero" href="#dr-zero">דוגמה 1: התקן אפס</a>
+<a class="sec" data-id="dr-ioctl" href="#dr-ioctl">ioctl</a>
+<a class="sec" data-id="dr-const" href="#dr-const">דוגמה 2: ערך קבוע</a>
+<a class="sec" data-id="dr-caesar" href="#dr-caesar">תרגיל: צופן קיסר</a>
+<a class="sec" data-id="dr-exam" href="#dr-exam">שאלות ממבחנים</a>
+<a class="ch xlink" href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
 <section class="chapter" style="margin-top:8px">
@@ -441,7 +441,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h1>מנהל התקן: כותבים אחד משלנו</h1>
 <p class="hook">איך גורמים להתקן להיראות כמו קובץ, כך שכל תוכנית תוכל לקרוא ממנו.</p>
 </div><p class="klead"><strong>מנהל התקן</strong> (<bdi dir="ltr">driver</bdi>) הוא קוד בקרנל שמתרגם בין הקרנל לרכיב חומרה. ב-<bdi dir="ltr">Linux</bdi> כל התקן מיוצג על ידי <strong>קובץ</strong> בתיקייה <code dir="ltr">/dev</code>, וכשתוכנית קוראת ממנו הקרנל מפעיל את הפונקציה של המנהל. כותבים אותו כ<a href="kmod.html">מודול גרעין</a>.</p>
-
 <h2 id="dr-what">מה זה דרייבר</h2>
 <div class="kbox theory"><div class="kbox-h"><span>שכבה בין הקרנל לחומרה</span></div><div class="kbox-b">
 <div class="tbl"><table>
@@ -680,13 +679,16 @@ ioctl 12345: Inappropriate ioctl for device</code></pre>
 <li>הערך, כלומר המפתח, נקבע בפקודת <code>ioctl</code> נוספת.</li>
 </ul>
 <details class="sol"><summary>רמז: על מה לחשוב לפני שכותבים</summary><div class="ans">
+<div class="st">
 <ul>
 <li><strong>גלובלי או פרטי?</strong> המערך, הגודל והמפתח שייכים להתקן עצמו ולכן גלובליים. ומה שמשותף לכמה תהליכים צריך מנעול.</li>
 <li><strong>קריאה בסוף המערך</strong> מחזירה 0, כלומר <bdi dir="ltr">EOF</bdi>. אם נשארו פחות בתים ממה שביקשו, מחזירים רק את מה שיש.</li>
 <li><strong>הקטנת המערך:</strong> ההיסט של קובץ פתוח יכול להיות עכשיו אחרי הסוף. לכן בודקים את ההיסט בכל פעולה.</li>
 <li><strong>שינוי גודל:</strong> מקצים מערך חדש, מעתיקים, ומשחררים את הישן. וב-<code>cleanup_module</code> משחררים את האחרון.</li>
-</ul></div></details>
-<details class="sol"><summary>פתרון: caesar.h</summary><div class="ans"><pre><code class="language-c">#ifndef CAESAR_H
+</ul></div></div></details>
+<details class="sol"><summary>פתרון: caesar.h</summary><div class="ans">
+<div class="st">
+<pre><code class="language-c">#ifndef CAESAR_H
 #define CAESAR_H
 #include &lt;linux/ioctl.h&gt;
 
@@ -695,8 +697,10 @@ ioctl 12345: Inappropriate ioctl for device</code></pre>
 #define SET_SIZE  _IOW(MAGIC, 1, unsigned long)
 #define SET_KEY   _IOW(MAGIC, 2, unsigned long)
 #define MAX_SIZE  (1UL &lt;&lt; 20)
-#endif</code></pre></div></details>
-<details class="sol"><summary>פתרון: caesar.c</summary><div class="ans"><pre><code class="language-c">#include &lt;linux/module.h&gt;
+#endif</code></pre></div></div></details>
+<details class="sol"><summary>פתרון: caesar.c</summary><div class="ans">
+<div class="st">
+<pre><code class="language-c">#include &lt;linux/module.h&gt;
 #include &lt;linux/kernel.h&gt;
 #include &lt;linux/fs.h&gt;
 #include &lt;linux/slab.h&gt;       /* kzalloc, kfree */
@@ -809,7 +813,7 @@ void cleanup_module(void)
     unregister_chrdev(major, DEV_NAME);
     kfree(data);
 }</code></pre>
-<p>הרצה לדוגמה: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></div></details>
+<p>הרצה לדוגמה: כתבנו <code>HELLO</code> עם מפתח 0, קבענו מפתח 3, וקראנו <code>KHOOR</code>. אחר כך כתבנו <code>KHOOR</code> עם מפתח 3, קבענו מפתח 0, וקראנו <code>HELLO</code>. קריאה בסוף המערך החזירה 0, ואחרי הגדלה מ-16 ל-32 אפשר היה לקרוא עוד 16 בתים.</p></div></div></details>
 </div></div>
 <h2 id="dr-exam">שאלות ממבחנים</h2>
 <div class="kbox exercise"><div class="kbox-h"><span>25BB שאלה 3</span></div><div class="kbox-b">
@@ -820,7 +824,10 @@ void cleanup_module(void)
 <li>ארגומנט הקובץ (<code>struct file</code>) מאפשר לשמור ערך פרטי לכל גישה.</li>
 <li>ארגומנט ההיסט בקריאה ובכתיבה מאפשר לשמור ערך פרטי.</li>
 <li>כל התשובות האחרות אינן נכונות.</li></ol>
-<details class="sol"><summary>פתרון</summary><div class="ans"><p><strong>ארגומנט הקובץ.</strong> זה השדה <code>private_data</code>. פרמטר של מודול משותף לכל ההתקנים, ו-<bdi dir="ltr">minor</bdi> משותף לכל מי שפתח את אותו התקן. ההיסט הוא המיקום בקובץ, ולא מקום לנתונים שלנו.</p></div></details></div></div>
+<details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st">
+<p><strong>ארגומנט הקובץ.</strong> זה השדה <code>private_data</code>. פרמטר של מודול משותף לכל ההתקנים, ו-<bdi dir="ltr">minor</bdi> משותף לכל מי שפתח את אותו התקן. ההיסט הוא המיקום בקובץ, ולא מקום לנתונים שלנו.</p></div>
+<div class="fin">ארגומנט הקובץ (<bdi dir="ltr">struct file</bdi>) מאפשר לשמור ערך פרטי לכל גישה.</div></div></details></div></div>
 <div class="kbox exercise"><div class="kbox-h"><span>25BA שאלה 3</span></div><div class="kbox-b">
 <p>איזו מהטענות הבאות נכונה לגבי מודול גרעין?</p>
 <ol style="list-style:hebrew">
@@ -829,7 +836,10 @@ void cleanup_module(void)
 <li>אפשר לבצע קריאות מערכת כרגיל, כי הן רצות ב-<bdi dir="ltr">kernel mode</bdi>.</li>
 <li>אחרי שנטען, אי אפשר להסיר מודול בלי להפעיל מחדש את המערכת.</li>
 <li>כל התשובות האחרות אינן נכונות.</li></ol>
-<details class="sol"><summary>פתרון</summary><div class="ans"><p><strong>כל התשובות האחרות אינן נכונות.</strong> המודול רץ במרחב של הקרנל, ניגש לזיכרון המשתמש רק עם <code>get_user</code> ו-<code>put_user</code>, לא מבצע קריאות מערכת כי הוא כבר בקרנל, ומוסר בחופשיות עם <code>rmmod</code>.</p></div></details></div></div>
+<details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st">
+<p>המודול רץ במרחב של הקרנל, ניגש לזיכרון המשתמש רק עם <code>get_user</code> ו-<code>put_user</code>, לא מבצע קריאות מערכת כי הוא כבר בקרנל, ומוסר בחופשיות עם <code>rmmod</code>.</p></div>
+<div class="fin">כל התשובות האחרות אינן נכונות.</div></div></details></div></div>
 <div class="kbox summary"><div class="kbox-h"><span>סיכום</span></div><div class="kbox-b"><ul>
 <li>דרייבר: ממשק קבוע כלפי הקרנל, ממשק ספציפי כלפי הרכיב. קובץ התקן: הדרך של תוכנית משתמש להגיע אליו.</li>
 <li>שלושה שלבים: <code>register_chrdev</code> במודול, <code>mknod</code>, ושימוש רגיל בקובץ. <bdi dir="ltr">major</bdi> מזהה דרייבר, <bdi dir="ltr">minor</bdi> מזהה התקן.</li>
@@ -844,14 +854,12 @@ void cleanup_module(void)
 </nav>
 </main>
 </div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
 <script>
 try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); hljs.highlightAll(); } catch (e) {}
 </script>
-
 <script id="gloss2">
 /* ===== glossary tooltips =====
    Hovering (or tapping) a course term shows a short definition.
@@ -1130,6 +1138,5 @@ try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); h
 </script>
 </body>
 </html>
-
 </body>
 </html>

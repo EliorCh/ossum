@@ -1,8 +1,9 @@
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <style>[hidden]{display:none!important}img{max-width:100%}
 /* ---- chapters 11-12 widgets ---- */
 .ds-in{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0}
@@ -22,20 +23,21 @@ table.raid td.hit{outline:2.5px solid var(--ink);outline-offset:-2.5px;font-weig
 .vs-map .i{background:var(--theory-bg)}
 .vs-map .d{background:var(--example-bg)}
 </style>
-<script data-goatcounter="https://eliorch.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<!-- mta-theme --><link rel="stylesheet" href="../main/site-theme.css"><script src="../main/site-theme.js" data-course="os" data-fam="os" data-footer="body"></script><!-- /mta-theme -->
+<script async="" data-goatcounter="https://eliorch.goatcounter.com/count" src="//gc.zgo.at/count.js"></script>
+<!-- mta-theme --><link href="../main/site-theme.css" rel="stylesheet"/><script data-course="os" data-fam="os" data-footer="body" src="../main/site-theme.js"></script><!-- /mta-theme -->
 </head>
 <body>
-<!doctype html>
-<html lang="he" dir="rtl">
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="cover" name="claude:viewport-fit-sides"/>
 <title>VSFS: מבנה והקצאה · מערכות הפעלה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;500;600;700;800&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&amp;family=Assistant:wght@400;500;600;700;800&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <style>
 /* Layout: right-side sticky chapter rail (like a man-page index) + one reading column; boxes are color-coded by role. */
 :root{
@@ -263,8 +265,6 @@ main bdi, .tr-note bdi{white-space:nowrap}
 .hero{padding:8px 0 4px;border-bottom:2px solid var(--line)}
 .hero h1{font-size:38px;margin:4px 0 8px}
 </style>
-
-
 <style id="theme2">
 /* ===== theme v2 — warm paper, indigo rail, vivid role colours (after the comsum summary site) ===== */
 :root{
@@ -403,32 +403,32 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </head>
 <body>
 <div class="wrap" dir="rtl" lang="he">
-<nav class="side" aria-label="תוכן העניינים">
-  <a class="brand" href="index.html">מערכות הפעלה</a>
-  <div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
-  <a class="ch" href="intro.html">1 · מבוא</a>
-  <a class="ch" href="workenv.html">2 · סביבת העבודה</a>
-  <a class="ch" href="processes.html">3 · תהליכים</a>
-  <a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
-  <a class="ch" href="scheduling.html">4 · תזמון</a>
-  <a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
-  <a class="ch" href="redir.html">6 · הפניות וצינורות</a>
-  <a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
-  <a class="ch" href="threads.html">8 · מקביליות</a>
-  <a class="ch" href="sync.html">9 · סנכרון</a>
-  <a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
-  <a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
-  <a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
-  <a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
-  <a class="ch here" href="vsfs.html" aria-current="page">12 · מערכות קבצים</a>
-  <a class="sec" href="#vs-layout" data-id="vs-layout">חלוקת הדיסק</a>
-  <a class="sec" href="#vs-alloc" data-id="vs-alloc">איפה הנתונים: שיטות הקצאה</a>
-  <a class="sec" href="#vs-index" data-id="vs-index">אינדקס רב-רמתי</a>
-  <a class="sec" href="#vs-free" data-id="vs-free">בלוקים פנויים ו-superblock</a>
-  <a class="sec" href="#vs-access" data-id="vs-access">כמה גישות לדיסק לכל פעולה</a>
-  <a class="ch" href="kmod.html">🔧 מודול גרעין</a>
-  <a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
-  <a class="ch xlink" href="https://eliorch.github.io/osque/" target="_blank" rel="noopener">✎ מעבר לאתר התרגול ↗</a>
+<nav aria-label="תוכן העניינים" class="side">
+<a class="brand" href="index.html">מערכות הפעלה</a>
+<div class="sub">מדריך לימוד · הרצאות 1–11 ומעבדות 1–6</div>
+<a class="ch" href="intro.html">1 · מבוא</a>
+<a class="ch" href="workenv.html">2 · סביבת העבודה</a>
+<a class="ch" href="processes.html">3 · תהליכים</a>
+<a class="ch" href="forklab.html">3+ · מעבדת עץ תהליכים</a>
+<a class="ch" href="scheduling.html">4 · תזמון</a>
+<a class="ch" href="signals.html">5 · זומבים וסיגנלים</a>
+<a class="ch" href="redir.html">6 · הפניות וצינורות</a>
+<a class="ch" href="vmem.html">7 · זיכרון וירטואלי</a>
+<a class="ch" href="threads.html">8 · מקביליות</a>
+<a class="ch" href="sync.html">9 · סנכרון</a>
+<a class="ch" href="deadlock.html">10 · באגים וקיפאון</a>
+<a class="ch" href="quiz2.html">📌 לקראת בוחן 2</a>
+<a class="ch" href="io.html">11 · קלט/פלט ודיסקים</a>
+<a class="ch" href="diskcalc.html">🧮 חישובי דיסק</a>
+<a aria-current="page" class="ch here" href="vsfs.html">12 · מערכות קבצים</a>
+<a class="sec" data-id="vs-layout" href="#vs-layout">חלוקת הדיסק</a>
+<a class="sec" data-id="vs-alloc" href="#vs-alloc">איפה הנתונים: שיטות הקצאה</a>
+<a class="sec" data-id="vs-index" href="#vs-index">אינדקס רב-רמתי</a>
+<a class="sec" data-id="vs-free" href="#vs-free">בלוקים פנויים ו-superblock</a>
+<a class="sec" data-id="vs-access" href="#vs-access">כמה גישות לדיסק לכל פעולה</a>
+<a class="ch" href="kmod.html">🔧 מודול גרעין</a>
+<a class="ch" href="drivers.html">🔌 מנהלי התקן</a>
+<a class="ch xlink" href="https://eliorch.github.io/osque/" rel="noopener" target="_blank">✎ מעבר לאתר התרגול ↗</a>
 </nav>
 <main>
 <section class="chapter" style="margin-top:8px">
@@ -437,8 +437,6 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <h1><bdi dir="ltr">VSFS</bdi>: מבנה של מערכת קבצים על הדיסק</h1>
 <p class="hook">אילו מבנים מערכת קבצים שומרת על הדיסק, וכמה מהם נוגעים בכל פעולה?</p>
 </div><p class="klead"><strong><bdi dir="ltr">VSFS</bdi></strong> היא מערכת קבצים פשוטה שמדגימה איך זה עובד. היא מחלקת את הדיסק ל<strong>בלוקים</strong> של <span class="ltr" style="white-space:nowrap">4KB</span>: חלק קטן לניהול (<strong><bdi dir="ltr">superblock</bdi></strong>, <strong><bdi dir="ltr">bitmaps</bdi></strong> וטבלת ה-<strong><bdi dir="ltr">inodes</bdi></strong>), וכל השאר לנתונים. קובץ גדול נשמר בעזרת מצביעים לבלוקים של מצביעים.</p>
-
-
 <h2 id="vs-layout">חלוקת הדיסק</h2>
 <p>לדוגמה, דיסק קטן של 64 בלוקים של <span class="ltr" style="white-space:nowrap">4KB</span>:</p>
 <div aria-label="64 בלוקים: superblock, שני bitmaps, 5 בלוקי inodes ו-56 בלוקי נתונים" class="vs-map">
@@ -486,8 +484,10 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <div class="kbox exercise"><div class="kbox-h"><span>תרגיל · כמה בלוקים קוראים? (לפי 24AC שאלה 3)</span></div><div class="kbox-b">
 <p>בלוק של 512 בתים, מצביע של 8 בתים. ב-<bdi dir="ltr">inode</bdi> יש 10 מצביעים ישירים, ומצביע עקיף, עקיף כפול ועקיף משולש, אחד מכל סוג. כמה בלוקים צריך לקרוא כדי לקרוא קובץ שלם של <bdi dir="ltr">100KB</bdi>, אם הקובץ כבר פתוח?</p>
 <details class="sol"><summary>פתרון</summary><div class="ans">
+<div class="st"><div class="st-l">כמה בלוקי נתונים יש</div>
 <span class="fline">k = 512 / 8 = 64</span>
-<span class="fline">data blocks = 100 KB / 512 B = 200</span>
+<span class="fline">data blocks = 100 KB / 512 B = 200</span></div>
+<div class="st"><div class="st-l">סופרים לפי סוג המצביע</div>
 <p>מחלקים את 200 הבלוקים לפי סדר המצביעים: 10 ישירים, 64 דרך העקיף, ו-126 הנותרים דרך העקיף הכפול. ‏126 בלוקים צריכים 2 בלוקים עקיפים מתחת לבלוק העקיף הכפול (64 + 62).</p>
 <div class="tbl"><table>
 <tr><th>מה קוראים</th><th class="num">בלוקים</th></tr>
@@ -497,8 +497,8 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 <tr><td>הבלוק העקיף הכפול, 2 בלוקים עקיפים, ו-126 בלוקי נתונים</td><td class="num mono">129</td></tr>
 <tr class="hl"><td>סך הכל</td><td class="num mono">205</td></tr>
 </table></div>
-<p>אפשר לבדוק במחשבון למטה.</p>
-</div></details></div></div>
+<p>אפשר לבדוק במחשבון למטה.</p></div>
+<div class="fin">צריך לקרוא 205 בלוקים.</div></div></details></div></div>
 <h3>מחשבון: גודל מקסימלי ובלוקים לקובץ</h3>
 <p>המחשבון מניח, כמו בפתרונות המבחנים, שכל ה-<bdi dir="ltr">bitmap</bdi> של הנתונים בבלוק אחד, שה-<bdi dir="ltr">inode</bdi> בבלוק משלו, ושהקובץ החדש נוצר בתיקייה קיימת שהנתיב שלה כבר במטמון.</p>
 <div class="icalc" id="icalc"></div>
@@ -535,14 +535,12 @@ table.unit td:first-child{white-space:nowrap;font-weight:700}
 </nav>
 </main>
 </div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
 <script>
 try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); hljs.highlightAll(); } catch (e) {}
 </script>
-
 <script>
 (function () {
   var root = document.getElementById('icalc'); if (!root) return;
@@ -851,6 +849,5 @@ try { hljs.configure({ cssSelector: 'pre:not(.tr-pre):not(.ls-pre) > code' }); h
 </script>
 </body>
 </html>
-
 </body>
 </html>
